@@ -1,9 +1,16 @@
-[gd_scene load_steps=12 format=3]
+[gd_scene load_steps=20 format=3]
 
 [ext_resource type="Script" path="res://scripts/gameplay/flight_test.gd" id="1_test"]
 [ext_resource type="PackedScene" path="res://scenes/aircraft/player_aircraft.tscn" id="2_aircraft"]
 [ext_resource type="Script" path="res://scripts/gameplay/chase_camera.gd" id="3_camera"]
 [ext_resource type="PackedScene" path="res://scenes/ui/flight_controls.tscn" id="4_controls"]
+[ext_resource type="Script" path="res://scripts/enemies/threat_manager.gd" id="5_threats"]
+[ext_resource type="PackedScene" path="res://scenes/enemies/air_to_air_missile.tscn" id="6_aam"]
+[ext_resource type="PackedScene" path="res://scenes/enemies/surface_to_air_missile.tscn" id="7_sam"]
+[ext_resource type="PackedScene" path="res://scenes/enemies/kamikaze_drone.tscn" id="8_drone"]
+[ext_resource type="Resource" path="res://resources/gameplay/threat_test_schedule.tres" id="9_schedule"]
+[ext_resource type="Script" path="res://scripts/effects/explosion_pool.gd" id="10_explosions"]
+[ext_resource type="Script" path="res://scripts/ui/resistance_gauge.gd" id="11_gauge"]
 
 [sub_resource type="ProceduralSkyMaterial" id="sky_mat"]
 sky_top_color = Color(0.25, 0.5, 0.85, 1)
@@ -69,3 +76,27 @@ far = 900.0
 script = ExtResource("3_camera")
 
 [node name="FlightControls" parent="." instance=ExtResource("4_controls")]
+
+[node name="ThreatManager" type="Node3D" parent="."]
+script = ExtResource("5_threats")
+air_to_air_scene = ExtResource("6_aam")
+surface_to_air_scene = ExtResource("7_sam")
+kamikaze_scene = ExtResource("8_drone")
+schedule = ExtResource("9_schedule")
+target_path = NodePath("../PlayerAircraft")
+
+[node name="Explosions" type="Node3D" parent="."]
+script = ExtResource("10_explosions")
+
+[node name="TestHud" type="CanvasLayer" parent="."]
+
+[node name="ResistanceGauge" type="ProgressBar" parent="TestHud"]
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = -300.0
+offset_top = 40.0
+offset_right = 300.0
+offset_bottom = 80.0
+grow_horizontal = 2
+mouse_filter = 2
+script = ExtResource("11_gauge")

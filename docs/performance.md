@@ -18,3 +18,14 @@ La fenêtre t=0–5 s inclut le boot et le changement de scène (pic à ~137 ms)
 Constats :
 - La cible de 30 FPS est atteinte en moyenne ; des pics isolés à ~42 ms (≈ 24 FPS) subsistent. Cause non identifiée (APK debug, pas de profilage GPU encore).
 - Prochaines pistes si nécessaire : ciel statique au lieu du ciel procédural, suppression du brouillard, profilage en build release (Phase 8).
+
+## 2026-11-27 — Phase 3, `flight_test.tscn` avec menaces (APK debug, rendu 75 %)
+
+Ajouts : 12 menaces poolées (≤ 6 actives), traînées MultiMesh, 8 explosions poolées, jauge. 54–73 draw calls.
+
+| Fenêtre | fps_avg | fps_min | Remarque |
+|---|---|---|---|
+| t=10–15 s | 45,1–45,3 | 30,5 | pendant `screenrecord` (charge supplémentaire) |
+| t=20–45 s | 49,8–52,0 | 23,9–31,9 | menaces actives, impacts, destruction |
+
+Cible de 30 FPS tenue en moyenne ; un pic isolé à 41,8 ms (≈ 24 FPS), déjà observé en Phase 2.

@@ -1,10 +1,16 @@
-[gd_scene load_steps=6 format=3]
+[gd_scene load_steps=10 format=3]
 
 [ext_resource type="Script" path="res://scripts/aircraft/player_aircraft.gd" id="1_aircraft"]
 [ext_resource type="Resource" path="res://resources/aircraft/f16_flight_profile.tres" id="2_profile"]
 [ext_resource type="Resource" path="res://resources/gameplay/flight_bounds_default.tres" id="3_bounds"]
 [ext_resource type="Script" path="res://scripts/aircraft/f16_placeholder_model.gd" id="4_model"]
 [ext_resource type="Script" path="res://scripts/aircraft/engine_effect.gd" id="5_engine"]
+[ext_resource type="Script" path="res://scripts/systems/aircraft_health.gd" id="6_health"]
+[ext_resource type="Resource" path="res://resources/aircraft/f16_resistance.tres" id="7_resistance"]
+[ext_resource type="Script" path="res://scripts/aircraft/aircraft_damage_feedback.gd" id="8_feedback"]
+
+[sub_resource type="BoxShape3D" id="hurtbox_shape"]
+size = Vector3(2.0, 0.6, 3.0)
 
 [node name="PlayerAircraft" type="Node3D"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 8, 0)
@@ -20,3 +26,18 @@ script = ExtResource("4_model")
 [node name="EngineEffect" type="Node3D" parent="Visual"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 1.6)
 script = ExtResource("5_engine")
+
+[node name="Hurtbox" type="Area3D" parent="."]
+collision_layer = 2
+collision_mask = 4
+monitorable = false
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Hurtbox"]
+shape = SubResource("hurtbox_shape")
+
+[node name="Health" type="Node" parent="."]
+script = ExtResource("6_health")
+profile = ExtResource("7_resistance")
+
+[node name="DamageFeedback" type="Node" parent="."]
+script = ExtResource("8_feedback")

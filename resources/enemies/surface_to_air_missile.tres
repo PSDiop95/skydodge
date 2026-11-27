@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="ThreatProfile" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/enemies/threat_profile.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+initial_speed = 20.0
+max_speed = 50.0
+acceleration = 40.0
+turn_rate_degrees = 45.0
+lock_cone_degrees = 120.0
+tracking_range = 400.0
+damage = 40.0
+lifetime = 9.0
+hit_radius = 0.8
+arming_delay = 1.2

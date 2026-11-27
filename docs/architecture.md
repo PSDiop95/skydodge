@@ -31,6 +31,12 @@ scripts/aircraft/        avion, modèle provisoire, effet moteur
 scripts/gameplay/        caméra, limites, scène de test
 scripts/ui/              joystick, boutons tactiles, couche de commandes
 scripts/utilities/       moniteur de performance
+scripts/systems/         résistance (dégâts), couches de collision
+scripts/enemies/         menaces, ThreatManager, profils
+scripts/effects/         traînées, explosions (provisoires)
+scenes/enemies/          scènes des 3 menaces
+resources/enemies/       profils de menaces (.tres)
+tests/enemies/           tests headless des menaces et dégâts
 tests/smoke/             smoke test headless
 tests/gameplay/          tests headless du pilotage
 docs/                    GDD, architecture, tests, preuves
@@ -85,6 +91,42 @@ FlightTest (scenes/gameplay/flight_test.tscn)
 - Boutons Boost/Flares/Esquive : pressent leur action InputMap, **aucune mécanique branchée** (Phase 4).
 - Classe nommée `TouchJoystick` : `VirtualJoystick` est une classe native de Godot 4.7.
 - Rendu 3D à 75 % sur mobile (`rendering/scaling_3d/scale.mobile=0.75`), interface à pleine résolution. Voir [performance.md](performance.md).
+
+## Menaces et dégâts (Phase 3)
+
+```text
+FlightTest
+├── PlayerAircraft
+│   ├── Hurtbox (Area3D)       couche player_hurtbox, masque threats, boîte 2×0,6×3 m
+│   ├── Health (AircraftHealth) point d'entrée UNIQUE des dégâts
+│   └── DamageFeedback         clignotement à l'impact, fumée DAMAGED, modèle masqué DESTROYED
+├── ThreatManager              pools pré-instanciés (4/type), apparitions selon ThreatSpawnSchedule
+│   ├── AirToAirMissile ×4     (hérite de Threat)
+│   ├── SurfaceToAirMissile ×4
+│   └── KamikazeDrone ×4
+├── Explosions (ExplosionPool) 8 sphères additives réutilisées
+└── TestHud/ResistanceGauge    jauge PROVISOIRE
+```
+
+**Couches de collision** (`scripts/systems/collision_layers.gd`, noms dans `project.godot`) : 1 `world` (réservé), 2 `player_hurtbox`, 3 `threats`, 4 `countermeasures` (réservé Phase 4). Seule la hurtbox surveille ; les menaces sont passives (`collision_mask = 0`) : aucun test menace↔menace.
+
+**Flux d'un impact** : `Hurtbox.area_entered` → `AircraftHealth` → `Threat.consume_impact()` (désarme et renvoie les dégâts du profil, une seule fois) → `apply_damage()` → signaux `damaged` / `state_changed` / `destroyed`. `ThreatManager` reçoit `impacted` et rend la menace au pool ; la scène déclenche flash + explosion.
+
+**États** : `NORMAL` → `DAMAGED` (résistance ≤ `damaged_ratio` × max) → `DESTROYED` (0). Après destruction, `apply_damage` renvoie 0 et la hurtbox est désactivée.
+
+**Threat (base)** : `activate` → `step` → impact ou expiration → `deactivate`. Poursuite arcade : `heading` tourné d'au plus `turn_rate` °/s vers la cible ; perte de verrouillage **définitive** hors cône ou hors portée (menace évitable). Expiration : durée de vie, altitude < -1, ou > 40 m derrière la cible. `heading` est distinct de `velocity` : l'oscillation du drone ne dévie pas le cap.
+
+| Menace | Comportement |
+|---|---|
+| Missile air-air | Apparaît devant sur un flanc (±30, +4, -220), poursuite, virage 40 °/s, cône 60° |
+| Missile sol-air | Lanceur au sol + voyant clignotant pendant 1,2 s, montée verticale 0,6 s, puis poursuite (cône 120°) |
+| Drone kamikaze | Apparaît à 200 m devant, plus lent (28 m/s) mais plus agile (70 °/s), oscillation latérale ±1,5 m |
+
+**Données** : `ThreatProfile` (`resources/enemies/*.tres`), `ThreatSpawnSchedule` (`resources/gameplay/threat_test_schedule.tres`, rythme FIXE de test, max 6 actives), `ResistanceProfile` (`resources/aircraft/f16_resistance.tres`, 100 pts, seuil DAMAGED 60 %). **Valeurs provisoires, à équilibrer.**
+
+**Effets PROVISOIRES** (ni particules ni lumières) : `TrailEffect` (MultiMesh, 1 draw call par traînée), `ExplosionPool`, propulsion du drone (réutilise `engine_effect.gd`), modèles primitifs `ThreatVisuals` à matériaux partagés, `visual_scale` = 2 (exagération arcade, sans effet sur la zone d'impact).
+
+**Réapparition de test** : après destruction, `flight_test.gd` fige l'avion, coupe les apparitions et remet l'avion en vol au bout de 3 s. Outil de test, remplacé par la fin de partie en Phase 5.
 
 ## Décisions validées (2026-11-27)
 

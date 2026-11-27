@@ -1,0 +1,8 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scripts/enemies/air_to_air_missile.gd" id="1_script"]
+[ext_resource type="Resource" path="res://resources/enemies/air_to_air_missile.tres" id="2_profile"]
+
+[node name="AirToAirMissile" type="Area3D"]
+script = ExtResource("1_script")
+profile = ExtResource("2_profile")

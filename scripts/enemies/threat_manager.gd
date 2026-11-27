@@ -1,0 +1,146 @@
+class_name ThreatManager
+extends Node3D
+## Gère l'apparition, le pooling et le nettoyage des menaces.
+## Chaque type a un pool pré-instancié (aucune instanciation pendant le jeu).
+## Ne connaît ni les dégâts ni l'UI : il émet des signaux, la scène les relie.
+
+enum Type { AIR_TO_AIR, SURFACE_TO_AIR, KAMIKAZE }
+
+signal threat_spawned(threat: Threat, type: Type)
+signal threat_impacted(threat: Threat)
+signal threat_expired(threat: Threat)
+
+@export var air_to_air_scene: PackedScene
+@export var surface_to_air_scene: PackedScene
+@export var kamikaze_scene: PackedScene
+@export var schedule: ThreatSpawnSchedule
+@export var target_path: NodePath
+@export_range(1, 16, 1) var pool_size_per_type: int = 4
+## Apparition automatique selon `schedule`. Désactivable (tests, destruction du joueur).
+@export var auto_spawn: bool = true
+
+var target: Node3D
+
+var _pools: Dictionary = {}  # Type -> Array[Threat]
+var _timers: Dictionary = {}  # Type -> float (temps restant)
+var _rng := RandomNumberGenerator.new()
+
+
+func _ready() -> void:
+	if not target_path.is_empty():
+		target = get_node(target_path) as Node3D
+	var scenes: Dictionary = {
+		Type.AIR_TO_AIR: air_to_air_scene,
+		Type.SURFACE_TO_AIR: surface_to_air_scene,
+		Type.KAMIKAZE: kamikaze_scene,
+	}
+	for type: Type in scenes:
+		var pool: Array[Threat] = []
+		var packed: PackedScene = scenes[type]
+		if packed:
+			for i: int in pool_size_per_type:
+				var t: Threat = packed.instantiate()
+				t.impacted.connect(_on_threat_impacted)
+				t.expired.connect(_on_threat_expired)
+				add_child(t)
+				pool.append(t)
+		_pools[type] = pool
+	reset_timers()
+
+
+func reset_timers() -> void:
+	for type: Type in Type.values():
+		_timers[type] = schedule.initial_delay + _interval(type) * 0.5 * float(type)
+
+
+func _process(delta: float) -> void:
+	if not auto_spawn or not is_instance_valid(target):
+		return
+	for type: Type in Type.values():
+		if _interval(type) <= 0.0:
+			continue
+		_timers[type] -= delta
+		if _timers[type] <= 0.0:
+			_timers[type] = _interval(type)
+			spawn_default(type)
+
+
+## Fait apparaître une menace à l'emplacement prévu par `schedule` autour de la cible.
+func spawn_default(type: Type) -> Threat:
+	if not is_instance_valid(target):
+		return null
+	var p: Vector3 = target.global_position
+	match type:
+		Type.AIR_TO_AIR:
+			var o: Vector3 = schedule.air_to_air_offset
+			var side: float = 1.0 if _rng.randf() < 0.5 else -1.0
+			var start := Vector3(p.x + o.x * side, p.y + o.y, p.z + o.z)
+			return spawn(type, start, p - start)
+		Type.SURFACE_TO_AIR:
+			var x: float = p.x + _rng.randf_range(-schedule.surface_to_air_spread, schedule.surface_to_air_spread)
+			return spawn(type, Vector3(x, 1.5, p.z - schedule.surface_to_air_distance), Vector3.UP)
+		Type.KAMIKAZE:
+			var s: Vector2 = schedule.kamikaze_spread
+			var start := Vector3(p.x + _rng.randf_range(-s.x, s.x), maxf(p.y + _rng.randf_range(-s.y, s.y), 3.0),
+				p.z - schedule.kamikaze_distance)
+			return spawn(type, start, p - start)
+	return null
+
+
+## Active une menace libre du pool. Retourne null si le pool ou le plafond est atteint.
+func spawn(type: Type, start: Vector3, direction: Vector3) -> Threat:
+	if active_count() >= schedule.max_active:
+		return null
+	for t: Threat in _pools[type]:
+		if not t.active:
+			t.activate(start, direction, target)
+			threat_spawned.emit(t, type)
+			return t
+	return null
+
+
+func active_count() -> int:
+	var n: int = 0
+	for type: Type in _pools:
+		for t: Threat in _pools[type]:
+			n += 1 if t.active else 0
+	return n
+
+
+func active_threats() -> Array[Threat]:
+	var out: Array[Threat] = []
+	for type: Type in _pools:
+		for t: Threat in _pools[type]:
+			if t.active:
+				out.append(t)
+	return out
+
+
+func pool(type: Type) -> Array[Threat]:
+	return _pools[type]
+
+
+## Retire immédiatement toutes les menaces actives (sans explosion).
+func clear_all() -> void:
+	for t: Threat in active_threats():
+		t.deactivate()
+
+
+func _interval(type: Type) -> float:
+	match type:
+		Type.AIR_TO_AIR:
+			return schedule.air_to_air_interval
+		Type.SURFACE_TO_AIR:
+			return schedule.surface_to_air_interval
+		_:
+			return schedule.kamikaze_interval
+
+
+func _on_threat_impacted(t: Threat) -> void:
+	threat_impacted.emit(t)
+	t.deactivate()
+
+
+func _on_threat_expired(t: Threat) -> void:
+	threat_expired.emit(t)
+	t.deactivate()

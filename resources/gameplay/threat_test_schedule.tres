@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="ThreatSpawnSchedule" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/enemies/threat_spawn_schedule.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+air_to_air_interval = 6.0
+surface_to_air_interval = 9.0
+kamikaze_interval = 5.0
+initial_delay = 3.0
+max_active = 6
+air_to_air_offset = Vector3(30, 4, -220)
