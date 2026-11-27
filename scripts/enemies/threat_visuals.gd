@@ -15,6 +15,8 @@ static func material(color: Color, emissive: bool = false) -> StandardMaterial3D
 	mat.albedo_color = color
 	if emissive:
 		mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+		# Les sources lumineuses traversent le brouillard : repérables de loin.
+		mat.disable_fog = true
 	_materials[key] = mat
 	return mat
 
@@ -44,11 +46,37 @@ static func build_missile(parent: Node3D, body: Color, length: float = 1.8) -> v
 	_add(parent, fin, fin_mat, Vector3(0, 0, length * 0.4), Vector3(0, 0, 90))
 	# Lueur de propulsion, non éclairée : lisible même dans l'ombre.
 	var glow := SphereMesh.new()
-	glow.radius = 0.16
-	glow.height = 0.32
+	glow.radius = 0.22
+	glow.height = 0.44
 	glow.radial_segments = 6
 	glow.rings = 3
 	_add(parent, glow, material(Color(1.0, 0.7, 0.25), true), Vector3(0, 0, length * 0.5 + 0.1))
+
+
+## Marqueur de détection carré à taille d'écran constante (`fixed_size`), non éclairé, hors brouillard.
+## `screen_size` : diamètre en fraction de la hauteur d'écran pour un FOV ~70°.
+static func build_marker(parent: Node3D, color: Color, screen_size: float) -> MeshInstance3D:
+	var key: String = "marker_%s" % color.to_html()
+	var mat: StandardMaterial3D = _materials.get(key)
+	if mat == null:
+		mat = StandardMaterial3D.new()
+		mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+		mat.albedo_color = color
+		mat.fixed_size = true
+		mat.billboard_mode = BaseMaterial3D.BILLBOARD_ENABLED
+		mat.disable_fog = true
+		_materials[key] = mat
+	# Avec fixed_size, 1 unité = hauteur visible à 1 m : 2·tan(35°) ≈ 1,4.
+	var quad := QuadMesh.new()
+	var side: float = screen_size * 1.4
+	quad.size = Vector2(side, side)
+	var mi := MeshInstance3D.new()
+	mi.name = &"DetectionMarker"
+	mi.mesh = quad
+	mi.material_override = mat
+	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	parent.add_child(mi)
+	return mi
 
 
 ## Drone kamikaze : fuselage court, aile delta, feu rouge avant.
@@ -71,7 +99,7 @@ static func build_drone(parent: Node3D) -> void:
 	_add(parent, eye, material(Color(1.0, 0.15, 0.1), true), Vector3(0, 0, -0.8))
 
 
-## Lanceur sol-air : socle et rampe inclinée. Retourne le nœud d'alerte (clignotant).
+## Lanceur sol-air (voir SamLauncher) : socle et rampe inclinée. Retourne le nœud d'alerte (clignotant).
 static func build_launcher(parent: Node3D) -> MeshInstance3D:
 	var base := BoxMesh.new()
 	base.size = Vector3(3.0, 0.8, 3.0)

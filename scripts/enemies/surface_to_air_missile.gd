@@ -3,6 +3,8 @@ extends Threat
 ## Missile sol-air : un lanceur au sol signale l'attaque (feu clignotant) pendant
 ## `arming_delay`, puis le missile monte verticalement pendant `climb_duration`
 ## avant de poursuivre le joueur (poursuite arcade, virage borné).
+## Le lanceur est un nœud frère (SamLauncher) : il survit à la désactivation du
+## missile et se retire progressivement au lieu de disparaître d'un coup.
 
 enum Phase { WARNING, CLIMB, PURSUIT }
 
@@ -15,8 +17,7 @@ enum Phase { WARNING, CLIMB, PURSUIT }
 var phase: Phase = Phase.WARNING
 var launch_position: Vector3 = Vector3.ZERO
 
-var _launcher: Node3D
-var _warning_light: MeshInstance3D
+var launcher: SamLauncher
 var _trail: TrailEffect
 
 
@@ -26,27 +27,46 @@ func _ready() -> void:
 	ThreatVisuals.build_missile(visual, body_color, 2.0)
 	_trail = TrailEffect.new()
 	_trail.start_size = 0.8
-	_trail.segment_count = 14
+	_trail.segment_count = 20
+	_trail.sample_interval = 0.05
+	_trail.color = Color(1.0, 0.97, 0.9, 0.9)
 	_trail.name = &"Trail"
 	add_child(_trail)
-	# Le lanceur reste fixe au sol pendant que le missile vole.
-	_launcher = Node3D.new()
-	_launcher.name = &"Launcher"
-	_launcher.top_level = true
-	add_child(_launcher)
-	_warning_light = ThreatVisuals.build_launcher(_launcher)
+	# Frère et non enfant : masquer le missile ne masque pas le lanceur.
+	launcher = SamLauncher.new()
+	launcher.name = &"%sLauncher" % name
+	_attach_launcher.call_deferred()
+
+
+func _attach_launcher() -> void:
+	if is_instance_valid(launcher) and is_inside_tree() and not launcher.is_inside_tree():
+		get_parent().add_child(launcher)
+
+
+func _notification(what: int) -> void:
+	# PREDELETE et non _exit_tree : un retrait temporaire de l'arbre ne détruit pas le lanceur.
+	if what == NOTIFICATION_PREDELETE and is_instance_valid(launcher):
+		if launcher.is_inside_tree():
+			launcher.queue_free()
+		else:
+			launcher.free()
+
+
+func deactivate() -> void:
+	super.deactivate()
+	if is_instance_valid(launcher) and launcher.is_inside_tree():
+		launcher.retire()
 
 
 func _on_activated() -> void:
 	launch_position = global_position
-	_launcher.global_position = Vector3(global_position.x, 0.0, global_position.z)
+	launcher.deploy(Vector3(global_position.x, 0.0, global_position.z))
 	phase = Phase.WARNING
 	speed = 0.0
 	heading = Vector3.UP
 	velocity = Vector3.UP * 0.001  # orientation verticale sur la rampe
 	_trail.clear()
 	_trail.emitting = false
-	_warning_light.visible = true
 
 
 func _update_behaviour(delta: float) -> void:
@@ -67,7 +87,4 @@ func _update_behaviour(delta: float) -> void:
 
 
 func _update_visual(_delta: float) -> void:
-	if phase == Phase.WARNING:
-		_warning_light.visible = fmod(age * warning_blink_hz, 1.0) < 0.5
-	else:
-		_warning_light.visible = false
+	launcher.set_warning(phase == Phase.WARNING and fmod(age * warning_blink_hz, 1.0) < 0.5)

@@ -15,7 +15,9 @@ func _ready() -> void:
 	ThreatVisuals.build_missile(visual, body_color)
 	_trail = TrailEffect.new()
 	_trail.start_size = 0.8
-	_trail.segment_count = 14
+	_trail.segment_count = 20
+	_trail.sample_interval = 0.05
+	_trail.color = Color(1.0, 0.97, 0.9, 0.9)
 	_trail.name = &"Trail"
 	add_child(_trail)
 

@@ -98,3 +98,35 @@ Limites :
 - **Lisibilité** : sur l'appareil, les menaces restent petites au loin et ne sont nettement lisibles que dans les ~2 dernières secondes, malgré l'agrandissement ×2 et les traînées. À valider en jeu.
 - **Esquive manuelle sous attaque non testée** : les essais sur appareil ont été faits sans toucher le joystick.
 - Pas d'alerte missile au HUD ni de secousse caméra (HUD et caméra hors périmètre de cette phase).
+
+### 2026-11-27 — Phase 3, corrections A (lisibilité) et B (lanceur sol-air)
+
+| Vérification | Résultat |
+|---|---|
+| Smoke | **14/14 OK** |
+| `flight_tests.gd` (pilotage, caméra) | **56/56 OK** — pilotage non modifié |
+| `threat_tests.gd` | **90/90 OK** (+27) |
+| Les nouveaux tests échouent sur l'ancien code | Vérifié : lanceur masqué brutalement → 3 FAIL ; anciennes distances → 2 FAIL (temps de réaction 2,6 s et 2,9 s) ; lanceur construit dans `_ready` → FAIL + `SCRIPT ERROR` null |
+| SM-A235F, captures fixes **sans enregistrement** | Marqueurs repérables dès l'apparition — [preuve](evidence/2026-11-27_phase3_lisibilite_sm-a235f.jpg) |
+| FPS SM-A235F (t=30–70 s) | moy. 49,5–50,8, min 31–33, un pic à 23,6 (42 ms) |
+| Erreurs logcat | Aucune |
+
+Nouveaux tests : temps de réaction ≥ 3 s par type (calculé depuis planning + profils + vitesse de l'avion), portée ≥ distance d'apparition, marqueur (taille écran fixe, billboard, hors brouillard, masqué < 45 m, hors du modèle, une couleur par type), lanceur (reste visible à la destruction du missile, voyant éteint, retrait sur 1,2 s sans saut > 0,2 m/frame, masqué en fin, redéploiement annule le retrait, activation dans la frame d'instanciation, libération avant ajout différé).
+
+Bug trouvé par la revue (agent `godot-gdscript-specialist`) puis reproduit par test : activation d'un missile sol-air avant l'entrée de son lanceur dans l'arbre → accès null, puis lanceur caché par son `_ready`. Corrigé (construction dans `_init`).
+
+Non vérifié automatiquement : l'animation d'enfoncement à l'écran de l'appareil (vérifiée par les tests seulement).
+
+## Protocole de test manuel — esquive (SM-A235F)
+
+APK : `build/android/skydodge_debug.apk` (installé). Accueil → TEST DE VOL. Les menaces arrivent après 3 s : air-air toutes les 6 s, sol-air 9 s, drone 5 s. Repères : losange **rouge** = air-air, **orange** = sol-air (après le clignotement du lanceur), **magenta** = drone.
+
+| # | Situation | Geste | Attendu |
+|---|---|---|---|
+| 1 | Losange rouge sur un flanc | Joystick vers le côté **opposé**, puis vers le missile au dernier moment | Le missile passe à côté (perte de verrouillage), jauge inchangée |
+| 2 | Lanceur clignotant au loin | Rester en place jusqu'au décollage, puis grand déplacement latéral ou vertical | Le missile corrige sans pouvoir suivre ; le lanceur s'enfonce dans l'eau après coup |
+| 3 | Losange magenta en face | Déplacement latéral franc ~1 s avant l'arrivée | Le drone passe derrière l'avion |
+| 4 | Aucun geste pendant 30 s | — | Impacts, jauge orange + fumée, destruction, réapparition 3 s |
+| 5 | Joystick tenu en continu pendant les attaques | — | Pilotage fluide, pas de saccade visible |
+
+À noter pour chaque cas : réussi / raté, et si raté, pourquoi (menace vue trop tard, joystick trop lent, collision injuste).

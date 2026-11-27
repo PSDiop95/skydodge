@@ -6,3 +6,4 @@
 [node name="SurfaceToAirMissile" type="Area3D"]
 script = ExtResource("1_script")
 profile = ExtResource("2_profile")
+marker_color = Color(1, 0.6, 0.1, 1)

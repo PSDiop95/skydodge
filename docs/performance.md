@@ -29,3 +29,14 @@ Ajouts : 12 menaces poolées (≤ 6 actives), traînées MultiMesh, 8 explosions
 | t=20–45 s | 49,8–52,0 | 23,9–31,9 | menaces actives, impacts, destruction |
 
 Cible de 30 FPS tenue en moyenne ; un pic isolé à 41,8 ms (≈ 24 FPS), déjà observé en Phase 2.
+
+## 2026-11-27 — Phase 3, après corrections de lisibilité (sans enregistrement d'écran)
+
+12 marqueurs ajoutés (quads non éclairés, matériaux partagés). 56–76 draw calls.
+
+| Fenêtre | fps_avg | fps_min |
+|---|---|---|
+| t=30–65 s | 49,5–50,8 | 31,0–33,2 |
+| t=70 s | 50,1 | 23,6 (pic isolé 42 ms) |
+
+Le pic isolé à ~42 ms persiste (déjà présent en Phase 2, sans menaces) : à profiler en Phase 8.

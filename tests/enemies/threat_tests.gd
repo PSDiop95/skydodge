@@ -25,6 +25,10 @@ func _run() -> void:
 	await _test_air_to_air()
 	await _test_surface_to_air()
 	await _test_kamikaze()
+	await _test_launcher_same_frame()
+	await _test_launcher_retire()
+	_test_detection_time()
+	await _test_detection_marker()
 	await _test_collision_damage()
 	await _test_single_hit_and_destroyed()
 	await _test_feedback()
@@ -234,13 +238,17 @@ func _test_surface_to_air() -> void:
 	t.activate(Vector3(0, 1.5, -200), Vector3.UP, target)
 	t.set_process(false)
 	var start: Vector3 = t.global_position
-	var launcher: Node3D = t.get_node("Launcher")
+	await process_frame  # le lanceur est ajouté en différé à côté du missile
+	t.activate(Vector3(0, 1.5, -200), Vector3.UP, target)
+	t.set_process(false)
+	var launcher: SamLauncher = t.launcher
+	_expect(launcher.get_parent() == t.get_parent() and launcher.visible, "lanceur frère du missile, visible")
 	_expect(t.phase == SurfaceToAirMissile.Phase.WARNING and launcher.global_position.y == 0.0,
 		"sol-air : phase d'alerte, lanceur au sol")
 	var blink_seen: Array[bool] = [false, false]
 	for i: int in int((t.profile.arming_delay - 0.1) / DT):
 		t.step(DT)
-		blink_seen[0 if t._warning_light.visible else 1] = true
+		blink_seen[0 if launcher.is_warning_visible() else 1] = true
 	_expect(t.global_position.distance_to(start) < 0.01, "immobile sur le lanceur pendant l'alerte")
 	_expect(blink_seen[0] and blink_seen[1], "voyant d'alerte clignotant")
 	for i: int in 12:
@@ -258,6 +266,8 @@ func _test_surface_to_air() -> void:
 	_expect(t.has_lock and t.global_position.distance_to(target.global_position) < d0, "sol-air poursuit le joueur")
 	_expect(launcher.global_position.z == -200.0, "le lanceur reste fixe au sol")
 	t.queue_free()
+	await process_frame
+	_expect(not is_instance_valid(launcher), "lanceur libéré avec son missile")
 	target.queue_free()
 	await process_frame
 
@@ -278,6 +288,115 @@ func _test_kamikaze() -> void:
 		"drone intercepte la cible (%.1f -> %.1f, lock=%s)" % [d0, t.global_position.distance_to(target.global_position), t.has_lock])
 	_expect(t.speed <= t.profile.max_speed + 0.001, "vitesse du drone bornée")
 	t.queue_free()
+	target.queue_free()
+	await process_frame
+
+
+func _test_launcher_same_frame() -> void:
+	# Régression : activation dans la frame d'instanciation, avant l'entrée du lanceur dans l'arbre.
+	var target: Node3D = _new_target(Vector3(0, 10, -40))
+	var t: SurfaceToAirMissile = _new_threat(SAM_SCENE)
+	t.activate(Vector3(3, 1.5, -200), Vector3.UP, target)
+	t.set_process(false)
+	t.step(DT)
+	await process_frame
+	var l: SamLauncher = t.launcher
+	_expect(l.is_inside_tree() and l.visible and l.global_position == Vector3(3, 0, -200),
+		"activation immédiate : lanceur visible et placé une fois dans l'arbre")
+	# Libération immédiate avant l'ajout différé : pas d'orphelin.
+	var t2: SurfaceToAirMissile = _new_threat(SAM_SCENE)
+	var l2: SamLauncher = t2.launcher
+	t2.free()
+	await process_frame
+	_expect(not is_instance_valid(l2), "missile libéré avant l'ajout différé : lanceur libéré")
+	t.queue_free()
+	target.queue_free()
+	await process_frame
+
+
+func _test_launcher_retire() -> void:
+	var target: Node3D = _new_target(Vector3(0, 10, -40))
+	var t: SurfaceToAirMissile = _new_threat(SAM_SCENE)
+	await process_frame
+	t.activate(Vector3(0, 1.5, -200), Vector3.UP, target)
+	t.set_process(false)
+	var launcher: SamLauncher = t.launcher
+	launcher.set_process(false)  # animation pilotée à la main
+	t.deactivate()
+	_expect(not t.visible and launcher.visible and launcher.retiring,
+		"missile détruit -> lanceur toujours visible, retrait lancé")
+	_expect(not launcher.is_warning_visible(), "voyant éteint au retrait")
+	var prev_y: float = launcher.global_position.y
+	var max_step: float = 0.0
+	var steps: int = 0
+	while launcher.visible and steps < 600:
+		launcher._process(DT)
+		max_step = maxf(max_step, prev_y - launcher.global_position.y)
+		prev_y = launcher.global_position.y
+		steps += 1
+	var expected: int = int(ceil(launcher.retire_duration / DT))
+	_expect(absi(steps - expected) <= 1, "retrait sur retire_duration (%d frames)" % steps)
+	_expect(max_step < 0.2, "enfoncement progressif, sans saut (pas max %.3f m)" % max_step)
+	_expect(not launcher.visible and not launcher.is_processing(), "lanceur masqué et inactif en fin de retrait")
+	# Réutilisation par le pool : redéploiement propre, même en plein retrait.
+	t.activate(Vector3(5, 1.5, -300), Vector3.UP, target)
+	t.set_process(false)
+	launcher.retire()
+	launcher._process(DT * 10)
+	t.activate(Vector3(8, 1.5, -320), Vector3.UP, target)
+	_expect(launcher.visible and not launcher.retiring and launcher.scale == Vector3.ONE
+		and launcher.global_position == Vector3(8, 0, -320), "redéploiement annule le retrait")
+	t.queue_free()
+	target.queue_free()
+	await process_frame
+
+
+## Temps de détection : délai entre l'apparition et l'arrivée sur le joueur,
+## calculé à partir des données réelles (planning, profils, vitesse de l'avion).
+const MIN_REACTION_TIME: float = 3.0
+
+
+func _test_detection_time() -> void:
+	var sched: ThreatSpawnSchedule = load(SCHEDULE)
+	var fwd: float = (load("res://resources/aircraft/f16_flight_profile.tres") as AircraftFlightProfile).forward_speed
+	var aam: ThreatProfile = load("res://resources/enemies/air_to_air_missile.tres")
+	var drone: ThreatProfile = load("res://resources/enemies/kamikaze_drone.tres")
+	var sam: ThreatProfile = load("res://resources/enemies/surface_to_air_missile.tres")
+	var t_aam: float = Vector2(sched.air_to_air_offset.x, sched.air_to_air_offset.z).length() / (aam.max_speed + fwd)
+	var t_drone: float = sched.kamikaze_distance / (drone.max_speed + fwd)
+	var t_sam: float = sam.arming_delay + sched.surface_to_air_distance / (sam.max_speed + fwd)
+	_expect(t_aam >= MIN_REACTION_TIME, "air-air : ≥ %.0f s avant impact (%.1f s)" % [MIN_REACTION_TIME, t_aam])
+	_expect(t_drone >= MIN_REACTION_TIME, "drone : ≥ %.0f s avant impact (%.1f s)" % [MIN_REACTION_TIME, t_drone])
+	_expect(t_sam >= MIN_REACTION_TIME, "sol-air : ≥ %.0f s avant impact (%.1f s)" % [MIN_REACTION_TIME, t_sam])
+	for p: ThreatProfile in [aam, drone, sam]:
+		_expect(p.tracking_range >= maxf(sched.kamikaze_distance, sched.surface_to_air_distance),
+			"portée de poursuite ≥ distance d'apparition (%s)" % p.resource_path.get_file())
+
+
+func _test_detection_marker() -> void:
+	var target: Node3D = _new_target(Vector3(0, 8, 0))
+	var all_ok: bool = true
+	for path: String in [AAM_SCENE, SAM_SCENE, DRONE_SCENE]:
+		var t: Threat = _new_threat(path)
+		await process_frame
+		t.activate(Vector3(0, 8, -250), Vector3.BACK, target)
+		t.set_process(false)
+		var marker: MeshInstance3D = t.get_node("DetectionMarker")
+		var mat: StandardMaterial3D = marker.material_override
+		all_ok = all_ok and mat.fixed_size and mat.disable_fog 			and mat.billboard_mode == BaseMaterial3D.BILLBOARD_ENABLED
+		_expect(t.is_marker_visible(), "%s : marqueur visible au loin" % path.get_file())
+		t.global_position = Vector3(0, 8, -t.marker_hide_distance + 5.0)
+		t.step(DT)
+		_expect(not t.is_marker_visible(), "%s : marqueur masqué de près" % path.get_file())
+		_expect(marker.get_parent() == t, "%s : marqueur hors du modèle (non agrandi)" % path.get_file())
+		t.queue_free()
+	_expect(all_ok, "marqueurs : taille écran fixe, billboard, hors brouillard")
+	var colors: Dictionary = {}
+	for path: String in [AAM_SCENE, SAM_SCENE, DRONE_SCENE]:
+		var t: Threat = (load(path) as PackedScene).instantiate()
+		colors[t.marker_color.to_html()] = true
+		t.free()
+	_expect(colors.size() == 3, "une couleur de marqueur par type de menace")
 	target.queue_free()
 	await process_frame
 

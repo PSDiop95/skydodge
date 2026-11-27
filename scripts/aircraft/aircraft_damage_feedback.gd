@@ -24,6 +24,7 @@ func _ready() -> void:
 	_smoke.start_size = 0.6
 	_smoke.segment_count = 12
 	_smoke.sample_interval = 0.03
+	_smoke.disable_fog = false
 	_visual.add_child(_smoke)
 	_smoke.emitting = false
 	_health.damaged.connect(_on_damaged)

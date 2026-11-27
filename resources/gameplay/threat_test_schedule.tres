@@ -9,4 +9,6 @@ surface_to_air_interval = 9.0
 kamikaze_interval = 5.0
 initial_delay = 3.0
 max_active = 6
-air_to_air_offset = Vector3(30, 4, -220)
+air_to_air_offset = Vector3(30, 4, -280)
+surface_to_air_distance = 300.0
+kamikaze_distance = 260.0

@@ -126,6 +126,10 @@ FlightTest
 
 **Effets PROVISOIRES** (ni particules ni lumières) : `TrailEffect` (MultiMesh, 1 draw call par traînée), `ExplosionPool`, propulsion du drone (réutilise `engine_effect.gd`), modèles primitifs `ThreatVisuals` à matériaux partagés, `visual_scale` = 2 (exagération arcade, sans effet sur la zone d'impact).
 
+**Lisibilité** : chaque menace porte un marqueur de détection (`DetectionMarker`) de taille constante à l'écran (`fixed_size` + billboard, ~16 px en 1080p), non affecté par le brouillard, d'une couleur par type (rouge air-air, orange sol-air, magenta drone), masqué à moins de 45 m où le modèle prend le relais. Les lueurs émissives et les traînées ignorent aussi le brouillard. Distances d'apparition : air-air 280 m, sol-air 300 m, drone 260 m ; vitesse max air-air 45 m/s. Temps de réaction garanti par test : ≥ 3 s.
+
+**Lanceur sol-air** (`SamLauncher`) : nœud frère du missile (ajouté au parent en différé, construit dans `_init`), donc indépendant de sa visibilité. À la désactivation du missile, il éteint son voyant et s'enfonce dans l'eau en 1,2 s. Libéré à la destruction du missile (`NOTIFICATION_PREDELETE`).
+
 **Réapparition de test** : après destruction, `flight_test.gd` fige l'avion, coupe les apparitions et remet l'avion en vol au bout de 3 s. Outil de test, remplacé par la fin de partie en Phase 5.
 
 ## Décisions validées (2026-11-27)

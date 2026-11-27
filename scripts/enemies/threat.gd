@@ -17,6 +17,14 @@ const MIN_ALTITUDE: float = -1.0
 ## Échelle du modèle visuel (exagération arcade pour la lisibilité à distance).
 ## N'affecte pas la zone d'impact, réglée par `profile.hit_radius`.
 @export_range(0.5, 5.0, 0.1) var visual_scale: float = 2.0
+## Marqueur de détection : point lumineux de taille CONSTANTE à l'écran
+## (indépendant de la distance et du brouillard), masqué quand la menace est proche
+## et donc lisible par son modèle. Permet de repérer la menace tôt sans agrandir le modèle.
+@export var marker_color: Color = Color(1.0, 0.2, 0.15)
+## Diamètre apparent du marqueur, en fraction de la hauteur d'écran (≈ 0,015 = 16 px en 1080p).
+@export_range(0.002, 0.05, 0.001) var marker_screen_size: float = 0.015
+## Distance à la cible en dessous de laquelle le marqueur est masqué.
+@export_range(0.0, 200.0, 1.0) var marker_hide_distance: float = 45.0
 
 var target: Node3D
 var velocity: Vector3 = Vector3.ZERO
@@ -30,6 +38,7 @@ var has_lock: bool = false
 
 var _armed: bool = false
 var _shape: CollisionShape3D
+var _marker: MeshInstance3D
 
 
 func _ready() -> void:
@@ -42,6 +51,7 @@ func _ready() -> void:
 	sphere.radius = profile.hit_radius
 	_shape.shape = sphere
 	add_child(_shape)
+	_marker = ThreatVisuals.build_marker(self, marker_color, marker_screen_size)
 	_set_enabled(false)
 
 
@@ -59,6 +69,7 @@ func activate(start: Vector3, direction: Vector3, new_target: Node3D) -> void:
 	_set_enabled(true)
 	_on_activated()
 	_orient()
+	_update_marker()
 
 
 ## Rend la menace au pool (invisible, sans traitement, sans collision).
@@ -95,6 +106,7 @@ func step(delta: float) -> void:
 	_update_behaviour(delta)
 	global_position += velocity * delta
 	_orient()
+	_update_marker()
 	_update_visual(delta)
 	if _should_expire():
 		_armed = false
@@ -121,6 +133,14 @@ func pursue(delta: float) -> void:
 				dir = dir.rotated(axis.normalized(), minf(angle, max_turn)).normalized()
 	heading = dir
 	velocity = dir * speed
+
+
+func is_marker_visible() -> bool:
+	return _marker.visible
+
+
+func _update_marker() -> void:
+	_marker.visible = not is_instance_valid(target) 		or global_position.distance_to(target.global_position) > marker_hide_distance
 
 
 func _should_expire() -> bool:

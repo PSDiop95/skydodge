@@ -7,6 +7,8 @@ extends MultiMeshInstance3D
 @export_range(0.005, 0.5, 0.005) var sample_interval: float = 0.04
 @export var start_size: float = 0.35
 @export var color: Color = Color(0.92, 0.92, 0.9, 0.8)
+## Traînée non atténuée par le brouillard (repérage à distance des menaces).
+@export var disable_fog: bool = true
 
 var emitting: bool = true:
 	set(value):
@@ -35,6 +37,7 @@ func _ready() -> void:
 	mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
 	mat.vertex_color_use_as_albedo = true
+	mat.disable_fog = disable_fog
 	mesh.material = mat
 	multimesh = MultiMesh.new()
 	multimesh.transform_format = MultiMesh.TRANSFORM_3D
