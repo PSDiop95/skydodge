@@ -130,3 +130,5 @@ APK : `build/android/skydodge_debug.apk` (installé). Accueil → TEST DE VOL. L
 | 5 | Joystick tenu en continu pendant les attaques | — | Pilotage fluide, pas de saccade visible |
 
 À noter pour chaque cas : réussi / raté, et si raté, pourquoi (menace vue trop tard, joystick trop lent, collision injuste).
+
+**Résultat 2026-11-27 : essai manuel validé par l'utilisateur sur SM-A235F. Phase 3 validée.**
