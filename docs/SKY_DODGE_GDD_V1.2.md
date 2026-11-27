@@ -589,23 +589,25 @@ Le catalogue des douze avions est une cible de contenu de lancement, pas une con
 
 # 22. ROADMAP
 
-Phase 0 : Préproduction et architecture.
+Ordre validé le 2026-11-27 : **gameplay d'abord avec des assets provisoires, production des assets définitifs ensuite.**
 
-Phase 1 : Audit Polyfork, validation du pipeline Three.js + Claude Code et configuration Rodin MCP.
+Phase 0 : Préproduction, audit et architecture.
 
-Phase 2 : Production des premiers assets via Polyfork, Three.js/Rodin et contrôle Blender.
+Phase 1 : Fondations techniques (structure, scène principale, états, configuration mobile, base de sauvegarde).
 
-Phase 3 : Prototype de vol.
+Phase 2 : Avion et pilotage — F-16 provisoire, avancement automatique, déplacements, limites, caméra de poursuite, contrôles tactiles.
 
-Phase 4 : Système de menaces et survie.
+Phase 3 : Menaces (missile air-air, missile sol-air, drone kamikaze), collisions et dégâts.
 
-Phase 5 : Missions et scoring.
+Phase 4 : Systèmes de survie (boost, leurres, esquive, recharge, HUD).
 
-Phase 6 : Collection et amélioration.
+Phase 5 : Boucle de jeu (score, difficulté progressive, fin de partie, résultats).
 
-Phase 7 : Optimisation et bêta.
+Phase 6 : Progression (missions, récompenses, crédits, première amélioration, sauvegarde, hangar simplifié).
 
-Phase 8 : Publication Android.
+Phase 7 : Production des assets définitifs (Polyfork, Three.js/Rodin, contrôle Blender), carte océan, audio et finition.
+
+Phase 8 : Optimisation, tests Android, bêta et préparation de la publication Android.
 
 Les appareils supplémentaires seront intégrés progressivement après validation du gameplay principal.
 

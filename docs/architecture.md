@@ -22,7 +22,17 @@ export_presets.cfg       préréglage Android (aucun secret : keystore debug de 
 scenes/main/boot.tscn    scène de démarrage (scène principale)
 scripts/autoload/        gestionnaires globaux (autoloads)
 scripts/main/            scripts des scènes de main/
+resources/aircraft/      profils de pilotage (.tres)
+resources/gameplay/      limites de vol (.tres)
+scenes/aircraft/         avion joueur (F-16 provisoire)
+scenes/gameplay/         scène de test de vol
+scenes/ui/               commandes tactiles
+scripts/aircraft/        avion, modèle provisoire, effet moteur
+scripts/gameplay/        caméra, limites, scène de test
+scripts/ui/              joystick, boutons tactiles, couche de commandes
+scripts/utilities/       moniteur de performance
 tests/smoke/             smoke test headless
+tests/gameplay/          tests headless du pilotage
 docs/                    GDD, architecture, tests, preuves
 .claude/                 agents et skills Claude Code Game Studios (MIT)
 ```
@@ -52,6 +62,29 @@ RESULTS   -> MAIN_MENU | HANGAR | PLAYING
 - `state_changed(previous, current)` est émis à chaque transition acceptée.
 - L'état `PAUSED` met l'arbre de scène en pause ; en sortir le relance.
 - Interruption mobile (`NOTIFICATION_APPLICATION_PAUSED` / `FOCUS_OUT`) pendant `PLAYING` → `PAUSED`.
+
+## Pilotage (Phase 2)
+
+```text
+FlightTest (scenes/gameplay/flight_test.tscn)
+├── PlayerAircraft      avancement -Z constant, X/Y lissés, clamp FlightBounds
+│   └── Visual          reçoit roulis/tangage/lacet (découplé du déplacement)
+│       ├── F16Placeholder   primitives, PROVISOIRE
+│       └── EngineEffect     cône additif pulsé, PROVISOIRE
+├── ChaseCamera         Z rigide, X/Y lissés (exp), 25 % du roulis, priorité 100
+├── Ocean               plan suivant l'avion, texture en coordonnées monde
+└── FlightControls      CanvasLayer (PROCESS_MODE_ALWAYS)
+    ├── Joystick        TouchJoystick flottant, 45 % gauche
+    ├── Boost/Flares/Esquive  TouchActionButton -> actions InputMap
+    └── PauseButton     -> GameManager PLAYING <-> PAUSED
+```
+
+- `PlayerAircraft.input_vector` est la seule entrée ; `FlightControls.get_flight_input()` choisit joystick (si tenu) ou clavier.
+- Réglages : `AircraftFlightProfile` (vitesses, réactivité, angles max) et `FlightBounds` (min/max X/Y), dans `resources/`.
+- Mouvement dans `_process` (pas de physique) ; la caméra est traitée après l'avion pour éviter tout décalage d'une frame.
+- Boutons Boost/Flares/Esquive : pressent leur action InputMap, **aucune mécanique branchée** (Phase 4).
+- Classe nommée `TouchJoystick` : `VirtualJoystick` est une classe native de Godot 4.7.
+- Rendu 3D à 75 % sur mobile (`rendering/scaling_3d/scale.mobile=0.75`), interface à pleine résolution. Voir [performance.md](performance.md).
 
 ## Décisions validées (2026-11-27)
 

@@ -5,7 +5,7 @@
 | Niveau | Outil | Quand |
 |---|---|---|
 | Smoke headless | `tests/smoke/smoke_test.gd` (SceneTree, sans dépendance externe) | À chaque modification |
-| Tests unitaires | À décider en Phase 2 (gdUnit4 ou lanceur maison) | Systèmes de gameplay |
+| Tests gameplay headless | `tests/gameplay/flight_tests.gd` (lanceur maison SceneTree, même format que le smoke) | À chaque modification du pilotage, de la caméra ou des commandes |
 | Appareil réel | APK debug sur Samsung SM-A235F | À chaque tâche touchant rendu, entrées ou export |
 
 Godot n'est pas dans le PATH : `C:\Program Files\Godot\Godot.exe`.
@@ -18,6 +18,10 @@ Godot n'est pas dans le PATH : `C:\Program Files\Godot\Godot.exe`.
 
 ```powershell
 & "C:\Program Files\Godot\Godot.exe" --headless --path . --script res://tests/smoke/smoke_test.gd
+```
+
+```powershell
+& "C:\Program Files\Godot\Godot.exe" --headless --path . --script res://tests/gameplay/flight_tests.gd
 ```
 
 ```powershell
@@ -48,3 +52,23 @@ Le smoke test renvoie le code de sortie `0` si tout passe, `1` sinon.
 | Affichage | Paysage 2408×1080, voir [preuve](evidence/2026-11-27_boot_sm-a235f.png) |
 
 Remarque : le premier lancement après installation a montré un écran noir pendant plusieurs secondes avant l'affichage (premier démarrage, non mesuré précisément). À mesurer en Phase 8.
+
+### 2026-11-27 — Phase 2 (avion et pilotage)
+
+| Vérification | Résultat |
+|---|---|
+| Smoke test (non-régression Phase 1) | **14/14 OK**, exit 0 |
+| `flight_tests.gd` | **56/56 OK**, exit 0 |
+| Les tests détectent une régression | Vérifié : clamp des limites désactivé → 7 FAIL, exit 1 |
+| Lancement `flight_test.tscn` headless (300 frames) | Exit 0, aucune erreur |
+| Export APK debug arm64 + `adb install` sur SM-A235F | Success |
+| Boot → bouton TEST DE VOL → scène de vol | OK |
+| Joystick (glisser `adb input swipe`) | Avion déplacé à droite / gauche / haut, butée sur les limites — [neutre](evidence/2026-11-27_phase2_vol_neutre.png), [virage](evidence/2026-11-27_phase2_virage_droite.png) |
+| Inclinaison | Roulis à droite en virage à droite, caméra reprend 25 % du roulis |
+| Bouton Pause (tap) | Pause puis reprise |
+| Retour à l'accueil puis relance | Partie en PAUSE, joystick relâché — [preuve](evidence/2026-11-27_phase2_pause_interruption.png) |
+| Erreurs logcat | Aucune |
+
+Couverture `flight_tests.gd` : InputMap, ressource de limites, avancement constant (avec et sans manœuvre), 4 directions, limites jamais dépassées sous entrée saturée 5 s, plafonnement de vitesse, signe du roulis/tangage, retour à plat, caméra (distance constante, sans dépassement, sans à-coup, avion dans l'axe), joystick (zone morte, borne, multitouch par index, perte de focus), bouton d'action ↔ InputMap, scène complète (PLAYING, avancement, pause figée, reprise).
+
+Limites : les événements tactiles sont livrés directement aux nœuds (en headless, `push_input` fausse les positions). Le tactile réel n'a été testé qu'à un doigt (`adb input`) : **le multitouch réel (joystick + bouton simultanés) reste à vérifier à la main.**

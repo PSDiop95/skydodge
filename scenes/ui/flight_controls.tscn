@@ -1,0 +1,123 @@
+[gd_scene load_steps=5 format=3]
+
+[ext_resource type="Script" path="res://scripts/ui/flight_controls.gd" id="1_controls"]
+[ext_resource type="Script" path="res://scripts/ui/touch_joystick.gd" id="2_joystick"]
+[ext_resource type="Script" path="res://scripts/ui/touch_action_button.gd" id="3_button"]
+[ext_resource type="Script" path="res://scripts/utilities/perf_monitor.gd" id="4_perf"]
+
+[node name="FlightControls" type="CanvasLayer"]
+script = ExtResource("1_controls")
+
+[node name="Joystick" type="Control" parent="."]
+unique_name_in_owner = true
+layout_mode = 3
+anchor_top = 0.25
+anchor_right = 0.45
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+script = ExtResource("2_joystick")
+
+[node name="BoostButton" type="Control" parent="." groups=["action_buttons"]]
+layout_mode = 3
+anchor_left = 1.0
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -330.0
+offset_top = -330.0
+offset_right = -70.0
+offset_bottom = -70.0
+grow_horizontal = 0
+grow_vertical = 0
+mouse_filter = 2
+script = ExtResource("3_button")
+action = &"boost"
+label = "BOOST"
+font_size = 40
+
+[node name="FlaresButton" type="Control" parent="." groups=["action_buttons"]]
+layout_mode = 3
+anchor_left = 1.0
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -580.0
+offset_top = -250.0
+offset_right = -380.0
+offset_bottom = -50.0
+grow_horizontal = 0
+grow_vertical = 0
+mouse_filter = 2
+script = ExtResource("3_button")
+action = &"flares"
+label = "FLARES"
+
+[node name="DodgeButton" type="Control" parent="." groups=["action_buttons"]]
+layout_mode = 3
+anchor_left = 1.0
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -300.0
+offset_top = -580.0
+offset_right = -100.0
+offset_bottom = -380.0
+grow_horizontal = 0
+grow_vertical = 0
+mouse_filter = 2
+script = ExtResource("3_button")
+action = &"dodge"
+label = "ESQUIVE"
+
+[node name="PauseButton" type="Control" parent="."]
+unique_name_in_owner = true
+layout_mode = 3
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -190.0
+offset_top = 40.0
+offset_right = -60.0
+offset_bottom = 170.0
+grow_horizontal = 0
+mouse_filter = 2
+script = ExtResource("3_button")
+action = &"pause"
+label = "II"
+font_size = 48
+
+[node name="PerfLabel" type="Label" parent="."]
+offset_left = 40.0
+offset_top = 30.0
+offset_right = 400.0
+offset_bottom = 90.0
+theme_override_font_sizes/font_size = 36
+script = ExtResource("4_perf")
+
+[node name="PauseOverlay" type="ColorRect" parent="."]
+unique_name_in_owner = true
+visible = false
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+color = Color(0, 0, 0, 0.45)
+
+[node name="PauseLabel" type="Label" parent="PauseOverlay"]
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -400.0
+offset_top = -80.0
+offset_right = 400.0
+offset_bottom = 80.0
+theme_override_font_sizes/font_size = 90
+text = "PAUSE"
+horizontal_alignment = 1
+vertical_alignment = 1
