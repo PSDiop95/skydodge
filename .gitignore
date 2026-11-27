@@ -1,0 +1,31 @@
+# Godot 4
+.godot/
+/android/
+*.translation
+export_credentials.cfg
+.import/
+
+# Builds
+build/
+*.apk
+*.aab
+*.idsig
+
+# Secrets — jamais versionnés
+*.keystore
+*.jks
+*.p12
+*.pem
+.env*
+export_presets.local.cfg
+
+# Claude Code / framework local
+.claude/settings.local.json
+project.local.yaml
+production/session-state/
+
+# OS / éditeurs
+.DS_Store
+Thumbs.db
+*.tmp
+.vscode/
