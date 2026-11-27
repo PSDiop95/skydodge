@@ -1,14 +1,23 @@
 class_name FlightControls
 extends CanvasLayer
 ## Couche de commandes mobiles : joystick à gauche, Boost / Flares / Esquive à droite,
-## Pause en haut. Phase 2 : les boutons d'action pressent leur action d'InputMap
-## mais aucune mécanique n'y est encore branchée (Phase 4).
+## Pause en haut. Les boutons d'action pressent leur action d'InputMap ; la scène
+## déclenche les mécaniques. `bind_survival` relie l'affichage des boutons aux
+## systèmes de survie (lecture seule : l'UI ne modifie jamais leur état).
 
 signal pause_requested
 
 @onready var joystick: TouchJoystick = %Joystick
 @onready var pause_button: TouchActionButton = %PauseButton
 @onready var pause_overlay: Control = %PauseOverlay
+@onready var boost_button: TouchActionButton = %BoostButton
+@onready var flares_button: TouchActionButton = %FlaresButton
+@onready var dodge_button: TouchActionButton = %DodgeButton
+
+var _boost: BoostController
+var _flares: FlareController
+var _dodge: DodgeController
+var _shown_stock: int = -1
 
 
 func _ready() -> void:
@@ -16,6 +25,42 @@ func _ready() -> void:
 	pause_button.pressed.connect(pause_requested.emit)
 	GameManager.state_changed.connect(_on_state_changed)
 	pause_overlay.visible = GameManager.current_state == GameManager.State.PAUSED
+	set_process(false)
+
+
+## Relie les boutons aux systèmes de survie de l'avion (jauge, stock, cooldown).
+func bind_survival(boost: BoostController, flares: FlareController, dodge: DodgeController) -> void:
+	_boost = boost
+	_flares = flares
+	_dodge = dodge
+	boost.started.connect(boost_button.flash)
+	boost.activation_refused.connect(boost_button.flash.bind(true))
+	flares.deployed.connect(func(_f: Flare, _n: int) -> void: flares_button.flash())
+	flares.activation_refused.connect(flares_button.flash.bind(true))
+	dodge.started.connect(func(_d: Vector2) -> void: dodge_button.flash())
+	dodge.activation_refused.connect(dodge_button.flash.bind(true))
+	set_process(true)
+	refresh_survival()
+
+
+func _process(_delta: float) -> void:
+	refresh_survival()
+
+
+## Met à jour l'état affiché des boutons (les setters ne redessinent que si besoin).
+func refresh_survival() -> void:
+	if _boost:
+		boost_button.progress = _boost.ratio()
+		boost_button.available = _boost.active or _boost.can_activate()
+	if _flares:
+		if _flares.stock != _shown_stock:  # évite une allocation de String par frame
+			_shown_stock = _flares.stock
+			flares_button.badge = str(_shown_stock)
+		flares_button.available = _flares.stock > 0
+		flares_button.progress = _flares.recharge_progress() if _flares.stock < _flares.profile.max_stock else -1.0
+	if _dodge:
+		dodge_button.available = _dodge.is_available()
+		dodge_button.progress = _dodge.availability() if not _dodge.is_available() else -1.0
 
 
 ## Entrée de pilotage combinée : joystick s'il est tenu, sinon clavier.

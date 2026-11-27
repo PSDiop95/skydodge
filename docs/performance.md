@@ -40,3 +40,17 @@ Cible de 30 FPS tenue en moyenne ; un pic isolé à 41,8 ms (≈ 24 FPS), déjà
 | t=70 s | 50,1 | 23,6 (pic isolé 42 ms) |
 
 Le pic isolé à ~42 ms persiste (déjà présent en Phase 2, sans menaces) : à profiler en Phase 8.
+
+## 2026-11-27 — Phase 4, systèmes de survie (APK debug, rendu 75 %, sans enregistrement)
+
+Ajouts : 4 leurres poolés (sphère additive + traînée MultiMesh), 4 `AudioStreamPlayer` (sons générés au démarrage), FOV variable, HUD redessiné seulement si besoin. 58–88 draw calls.
+Session de 75 s : boost tenu 1,5 s, leurre, joystick, esquive, en boucle (`adb input`), menaces actives.
+
+| Fenêtre | fps_avg | fps_min | frame_max |
+|---|---|---|---|
+| t=10–25 s | 46,8–47,4 | 23,2–31,6 | 43,2 ms |
+| t=30 s | 46,1 | 11,8 | **84,6 ms** (pic isolé) |
+| t=35–75 s | 46,4–49,3 | 23,8–32,3 | 42,0 ms |
+
+- Moyenne 46–49 FPS contre 49,5–50,8 en Phase 3 (−2 à −3 FPS, mécaniques sollicitées en continu). Cible de 30 FPS tenue en moyenne.
+- **Nouveau pic isolé à 84,6 ms**, cause non identifiée (candidats : première compilation d'un pipeline, ramasse-miettes, appels `adb input`). Le pic ~42 ms connu persiste. À profiler en Phase 8.

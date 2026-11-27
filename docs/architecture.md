@@ -38,7 +38,7 @@ scenes/enemies/          scènes des 3 menaces
 resources/enemies/       profils de menaces (.tres)
 tests/enemies/           tests headless des menaces et dégâts
 tests/smoke/             smoke test headless
-tests/gameplay/          tests headless du pilotage
+tests/gameplay/          tests headless du pilotage et des systèmes de survie
 docs/                    GDD, architecture, tests, preuves
 .claude/                 agents et skills Claude Code Game Studios (MIT)
 ```
@@ -88,7 +88,7 @@ FlightTest (scenes/gameplay/flight_test.tscn)
 - `PlayerAircraft.input_vector` est la seule entrée ; `FlightControls.get_flight_input()` choisit joystick (si tenu) ou clavier.
 - Réglages : `AircraftFlightProfile` (vitesses, réactivité, angles max) et `FlightBounds` (min/max X/Y), dans `resources/`.
 - Mouvement dans `_process` (pas de physique) ; la caméra est traitée après l'avion pour éviter tout décalage d'une frame.
-- Boutons Boost/Flares/Esquive : pressent leur action InputMap, **aucune mécanique branchée** (Phase 4).
+- Boutons Boost/Flares/Esquive : pressent leur action InputMap ; `flight_test.gd` les traduit en commandes de survie (Phase 4).
 - Classe nommée `TouchJoystick` : `VirtualJoystick` est une classe native de Godot 4.7.
 - Rendu 3D à 75 % sur mobile (`rendering/scaling_3d/scale.mobile=0.75`), interface à pleine résolution. Voir [performance.md](performance.md).
 
@@ -108,7 +108,7 @@ FlightTest
 └── TestHud/ResistanceGauge    jauge PROVISOIRE
 ```
 
-**Couches de collision** (`scripts/systems/collision_layers.gd`, noms dans `project.godot`) : 1 `world` (réservé), 2 `player_hurtbox`, 3 `threats`, 4 `countermeasures` (réservé Phase 4). Seule la hurtbox surveille ; les menaces sont passives (`collision_mask = 0`) : aucun test menace↔menace.
+**Couches de collision** (`scripts/systems/collision_layers.gd`, noms dans `project.godot`) : 1 `world` (réservé), 2 `player_hurtbox`, 3 `threats`, 4 `countermeasures` (réservé, inutilisé : les leurres ne passent pas par la physique). Seule la hurtbox surveille ; les menaces sont passives (`collision_mask = 0`) : aucun test menace↔menace.
 
 **Flux d'un impact** : `Hurtbox.area_entered` → `AircraftHealth` → `Threat.consume_impact()` (désarme et renvoie les dégâts du profil, une seule fois) → `apply_damage()` → signaux `damaged` / `state_changed` / `destroyed`. `ThreatManager` reçoit `impacted` et rend la menace au pool ; la scène déclenche flash + explosion.
 
@@ -131,6 +131,43 @@ FlightTest
 **Lanceur sol-air** (`SamLauncher`) : nœud frère du missile (ajouté au parent en différé, construit dans `_init`), donc indépendant de sa visibilité. À la désactivation du missile, il éteint son voyant et s'enfonce dans l'eau en 1,2 s. Libéré à la destruction du missile (`NOTIFICATION_PREDELETE`).
 
 **Réapparition de test** : après destruction, `flight_test.gd` fige l'avion, coupe les apparitions et remet l'avion en vol au bout de 3 s. Outil de test, remplacé par la fin de partie en Phase 5.
+
+## Systèmes de survie (Phase 4)
+
+```text
+PlayerAircraft
+├── Boost (BoostController)   jauge d'énergie, press()/release(), step() appelé par l'avion
+├── Flares (FlareController)  stock + recharge, pool de 4 Flare (top_level), largage
+├── Dodge (DodgeController)   manœuvre, fenêtre de protection, cooldown, step() appelé par l'avion
+└── SurvivalFeedback          flamme moteur ×2,3 pendant le boost, sons générés, bip de refus
+```
+
+- **Séparation** : les contrôleurs n'ont ni visuel ni UI ; ils émettent `started` / `stopped` / `deployed` / `finished` / `activation_refused`. `SurvivalFeedback` (effets), `FlightControls.bind_survival` (HUD) et `ChaseCamera` (FOV) ne font que lire.
+- **Ordre** : `PlayerAircraft.step()` avance `Boost` puis `Dodge` avant le déplacement (pas de décalage d'une frame, tests déterministes). `FlareController` a son propre `_process` (recharge).
+- **Entrées** : `flight_test.gd` lit les actions `boost` (état tenu : aucun relâchement perdu pendant la pause ou la destruction), `flares` et `dodge` (fronts). Aucun nouveau système de contrôle : mêmes boutons, même InputMap.
+- **Vitesse** : `velocity.z = -forward_speed × mult_boost`, X/Y ciblés × `move_multiplier`. La poussée d'esquive est ajoutée APRÈS (`position += (velocity + dodge_velocity()) × dt`) : jamais multipliée par le boost, jamais stockée dans `velocity`. Les limites `FlightBounds` s'appliquent ensuite comme avant.
+- **Leurres → menaces** : au largage, `FlareController` appelle `Threat.try_decoy(flare)` sur chaque menace active. La menace décide : `profile.heat_seeking`, verrouillage actif, leurre dans SA portée et SON cône, largage (`serial`) jamais utilisé sur elle. Détournée, elle poursuit le leurre avec la poursuite existante (`pursue`). `primary_target` garde le joueur (nettoyage, marqueur). Leurre éteint ou recyclé (autre `serial`) → retour à `primary_target`, verrouillage réévalué par `pursue` (hors cône = perdu définitivement, règle Phase 3). Missile à ≤ 3 m du leurre → explose (`detonated_on_decoy`, explosion visible).
+- **Protection d'esquive** : `AircraftHealth` ignore les menaces qui entrent dans la hurtbox pendant `DodgeController.is_invulnerable()` (signal `impact_avoided`, menace non consommée). À la fermeture de la fenêtre, les menaces encore superposées frappent normalement : la protection ne dépasse jamais la fenêtre configurée.
+- **HUD** : `TouchActionButton` gagne `available` (grisé, reste pressable pour signaler le refus), `progress` (anneau), `badge` (stock), `flash()` (impulsion blanche ou rouge 0,25 s). Redessin seulement si la valeur change d'au moins 1 % ; disposition inchangée.
+
+### Paramètres retenus (validés le 2026-11-27, `resources/aircraft/f16_*.tres`)
+
+| Système | Paramètre | Valeur |
+|---|---|---|
+| Boost | Vitesse avant / latérale et verticale | ×1,6 / ×1,25 |
+| Boost | Énergie max, consommation, régénération | 100, 35/s, 20/s |
+| Boost | Délai avant régénération, seuil d'activation | 0,5 s, 15 |
+| Boost | Énergie à 0 | arrêt automatique, nouvel appui requis |
+| Boost | FOV caméra (`ChaseCamera.boost_fov_bonus`) | +10° |
+| Leurres | Stock, recharge | 3, +1 toutes les 6 s |
+| Leurres | Sensibles / insensibles | air-air, sol-air / drone kamikaze |
+| Leurres | Durée de vie, rayon de détonation | 2,5 s, 3 m |
+| Leurres | Largage (offset, éjection, héritage, gravité) | (0, -0,8, 0,5), (0, -1, 0,5), 100 %, 1,5 m/s² — réglage technique pour rester au moins 1 s à l'écran |
+| Esquive | Durée, protection centrée, cooldown | 0,45 s, 0,20 s (0,125 → 0,325 s), 3 s |
+| Esquive | Poussée max (profil en sinus), tonneau | 26 m/s (≈ 7,4 m), 360° |
+| Esquive | Direction | joystick si ≥ 0,25, sinon côté du roulis, à plat : droite |
+
+Efficacité mesurée (test physique) : un leurre largué face à un missile air-air arrivant à 180 m évite l'impact ; en essai exploratoire, largué à ~60 m (≈ 0,7 s avant impact) il est trop tard.
 
 ## Décisions validées (2026-11-27)
 

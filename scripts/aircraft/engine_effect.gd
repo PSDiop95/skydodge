@@ -9,6 +9,9 @@ extends Node3D
 @export var flicker_speed: float = 22.0
 @export var color: Color = Color(1.0, 0.55, 0.15)
 
+## Multiplicateur de longueur de flamme (1 = normal), piloté par les retours de boost.
+var intensity: float = 1.0
+
 var _flame: MeshInstance3D
 var _time: float = 0.0
 
@@ -38,6 +41,6 @@ func _ready() -> void:
 func _process(delta: float) -> void:
 	_time += delta
 	var wave: float = 0.6 * sin(_time * flicker_speed) + 0.4 * sin(_time * flicker_speed * 2.7)
-	var length: float = base_length * (1.0 + flicker * wave)
+	var length: float = base_length * intensity * (1.0 + flicker * wave)
 	_flame.scale = Vector3(1.0, length, 1.0)
 	_flame.position = Vector3(0, 0, length * 0.5)

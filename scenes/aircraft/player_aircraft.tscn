@@ -1,4 +1,4 @@
-[gd_scene load_steps=10 format=3]
+[gd_scene load_steps=18 format=3]
 
 [ext_resource type="Script" path="res://scripts/aircraft/player_aircraft.gd" id="1_aircraft"]
 [ext_resource type="Resource" path="res://resources/aircraft/f16_flight_profile.tres" id="2_profile"]
@@ -8,6 +8,14 @@
 [ext_resource type="Script" path="res://scripts/systems/aircraft_health.gd" id="6_health"]
 [ext_resource type="Resource" path="res://resources/aircraft/f16_resistance.tres" id="7_resistance"]
 [ext_resource type="Script" path="res://scripts/aircraft/aircraft_damage_feedback.gd" id="8_feedback"]
+
+[ext_resource type="Script" path="res://scripts/aircraft/boost_controller.gd" id="9_boost"]
+[ext_resource type="Resource" path="res://resources/aircraft/f16_boost.tres" id="10_boost_profile"]
+[ext_resource type="Script" path="res://scripts/aircraft/flare_controller.gd" id="11_flares"]
+[ext_resource type="Resource" path="res://resources/aircraft/f16_flares.tres" id="12_flares_profile"]
+[ext_resource type="Script" path="res://scripts/aircraft/dodge_controller.gd" id="13_dodge"]
+[ext_resource type="Resource" path="res://resources/aircraft/f16_dodge.tres" id="14_dodge_profile"]
+[ext_resource type="Script" path="res://scripts/aircraft/survival_feedback.gd" id="15_survival_fx"]
 
 [sub_resource type="BoxShape3D" id="hurtbox_shape"]
 size = Vector3(2.0, 0.6, 3.0)
@@ -41,3 +49,18 @@ profile = ExtResource("7_resistance")
 
 [node name="DamageFeedback" type="Node" parent="."]
 script = ExtResource("8_feedback")
+
+[node name="Boost" type="Node" parent="."]
+script = ExtResource("9_boost")
+profile = ExtResource("10_boost_profile")
+
+[node name="Flares" type="Node" parent="."]
+script = ExtResource("11_flares")
+profile = ExtResource("12_flares_profile")
+
+[node name="Dodge" type="Node" parent="."]
+script = ExtResource("13_dodge")
+profile = ExtResource("14_dodge_profile")
+
+[node name="SurvivalFeedback" type="Node" parent="."]
+script = ExtResource("15_survival_fx")

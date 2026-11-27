@@ -117,6 +117,48 @@ Bug trouvé par la revue (agent `godot-gdscript-specialist`) puis reproduit par 
 
 Non vérifié automatiquement : l'animation d'enfoncement à l'écran de l'appareil (vérifiée par les tests seulement).
 
+### 2026-11-27 — Phase 4 (systèmes de survie)
+
+Commande : `& "C:\Program Files\Godot\Godot.exe" --headless --path . --script res://tests/gameplay/survival_tests.gd`
+
+| Vérification | Résultat |
+|---|---|
+| Smoke (non-régression Phase 1) | **14/14 OK** |
+| `flight_tests.gd` (pilotage, caméra) | **56/56 OK** |
+| `threat_tests.gd` (menaces, dégâts) | **90/90 OK** |
+| `survival_tests.gd` | **125/125 OK**, exit 0, aucune erreur de script |
+| `flight_test.tscn` headless (1500 frames) | Exit 0, aucune erreur |
+| Les tests détectent une régression (code volontairement cassé) | historique de leurre ignoré → 3 FAIL ; poussée d'esquive × boost → FAIL ; protection ignorée → FAIL ; détournement désactivé → 11 FAIL ; ancienne gestion du boost tenu à la réapparition → FAIL |
+| Bugs trouvés, test vu échouer AVANT correctif | menace restée dans la hurtbox après la fenêtre de protection (jamais de dégâts) ; boost relancé seul à la réapparition ; leurre invisible (0,48 s à l'écran) |
+| SM-A235F : boost, leurres, esquive (adb) | OK — [boost](evidence/2026-11-27_phase4_boost_sm-a235f.jpg), [leurre](evidence/2026-11-27_phase4_leurre_sm-a235f.jpg), [esquive](evidence/2026-11-27_phase4_esquive_sm-a235f.jpg) |
+| FPS SM-A235F (75 s, mécaniques sollicitées en boucle, sans capture) | moy. 46,1–49,3 ; min ≥ 30 hors 3 pics (84,6 / 43,2 / 42,0 ms) — voir performance.md |
+| Erreurs logcat | Aucune |
+
+Couverture `survival_tests.gd` : profils = valeurs validées ; boost (activation, consommation 35/s, délai puis régénération 20/s, plafond, arrêt automatique à 0 en 100/35 s, pas de redémarrage sans nouvel appui, seuil 15 inclus, refus, multiplicateurs ×1,6 / ×1,25, **dégâts pendant le boost via la physique**) ; leurres (stock, refus à vide, identifiants distincts, chute, recharge 6 s, plafond, grand pas de temps, progression conservée, détournement air-air et sol-air, drone insensible, sans verrouillage ou inactif refusé, **un seul détournement par largage**, nouveau largage autorisé, portée et cône du profil, reprise de poursuite, perte de verrouillage si joueur hors cône, leurre recyclé, détonation à 3 m, **scénario physique complet : impact sans leurre, aucun dégât avec leurre**) ; esquive (durée 0,45 s, cooldown 3 s, refus pendant manœuvre et cooldown, directions joystick / roulis / défaut, déplacement net, joystick actif pendant la manœuvre, tonneau, limites hautes et basses avec boost, **fenêtre de protection 0,125 → 0,325 s**, protection 0 et protection bornée, **collisions physiques pendant et hors fenêtre, menace superposée à la fermeture**) ; interactions (poussée non multipliée par le boost, boost + esquive simultanés, leurres indépendants) ; scène (actions InputMap → mécaniques, FOV caméra, HUD jauge / stock / cooldown, leurre au moins 1 s à l'écran, pause, relâchement pendant la pause, réapparition, bouton tenu pendant la destruction).
+
+Test instable corrigé avant le commit de référence (1 échec sur 5 à 8 exécutions) : le helper `_new_aircraft()` désactivait `_process` avant `add_child`, ce que `_ready` annule ; l'avion avançait un nombre variable de frames. Corrigé dans `survival_tests.gd` (15/15 exécutions vertes). La fin de la fenêtre de protection vérifie désormais le chevauchement géométriquement (boîte de la hurtbox contre rayon d'impact), indépendamment de `area_exited`. Le même défaut de helper existe dans `threat_tests.gd` (sans effet constaté) : à corriger avec l'adaptation des menaces.
+
+Revue de code : agent `godot-gdscript-specialist`. Corrigé : protection prolongée au-delà de la fenêtre (gravité moyenne), relance du boost à la réapparition, redessins et allocation de String par frame du HUD. Accepté : un missile détourné qui perd le leurre de son cône perd son verrouillage (règle Phase 3) ; ordre de mise à jour menace/leurre non garanti (écart ≤ 0,75 m, sans effet).
+
+Limites :
+- **`adb input` n'envoie qu'un seul doigt** : l'usage simultané joystick + bouton n'a pas été vérifié sur l'appareil → protocole manuel ci-dessous.
+- Sons générés (provisoires) : déclenchement vérifié par code, **audibilité non vérifiée** sur l'appareil.
+
+## Protocole de test manuel — systèmes de survie (SM-A235F)
+
+APK : `build/android/skydodge_debug.apk` (installé). Accueil → TEST DE VOL.
+
+| # | Geste | Attendu |
+|---|---|---|
+| 1 | Joystick tenu + BOOST tenu (2 doigts) | Avion accéléré, virage possible, anneau du bouton qui baisse, champ de vision élargi, flamme allongée |
+| 2 | BOOST tenu jusqu'à la jauge vide | Arrêt seul vers 2,9 s ; bouton grisé tant que la jauge < 15 ; nouvel appui nécessaire |
+| 3 | Losange rouge en approche, FLARES tôt (plus de 2 s avant) | Leurre lumineux sous l'avion ; le missile part vers le leurre ; compteur 3 → 2, anneau de recharge |
+| 4 | FLARES face à un drone (magenta) | Aucun effet sur le drone |
+| 5 | 4 appuis FLARES rapides | 3 leurres, le 4e refusé (flash rouge + bip) |
+| 6 | Joystick tenu + ESQUIVE | Tonneau rapide dans la direction du joystick, bouton grisé 3 s, anneau de cooldown |
+| 7 | ESQUIVE au dernier moment face à un missile | Évitement ; traversée pendant la fenêtre sans dégâts |
+| 8 | Sons | Souffle au boost et à l'esquive, « pop » au leurre, bip grave au refus |
+
 ## Protocole de test manuel — esquive (SM-A235F)
 
 APK : `build/android/skydodge_debug.apk` (installé). Accueil → TEST DE VOL. Les menaces arrivent après 3 s : air-air toutes les 6 s, sol-air 9 s, drone 5 s. Repères : losange **rouge** = air-air, **orange** = sol-air (après le clignotement du lanceur), **magenta** = drone.

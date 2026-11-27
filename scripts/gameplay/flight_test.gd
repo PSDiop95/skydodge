@@ -1,6 +1,6 @@
 extends Node3D
-## Scène de validation Phases 2-3 : pilotage + caméra au-dessus d'un océan provisoire,
-## menaces et dégâts. Combine les entrées (joystick prioritaire, clavier en secours),
+## Scène de validation Phases 2-4 : pilotage + caméra au-dessus d'un océan provisoire,
+## menaces, dégâts et systèmes de survie (boost, leurres, esquive). Combine les entrées (joystick prioritaire, clavier en secours),
 ## gère la pause, relie menaces/dégâts/effets par signaux et recycle des repères
 ## latéraux pour rendre la vitesse perceptible.
 ## Après destruction : réapparition automatique de TEST (la fin de partie est en Phase 5).
@@ -19,9 +19,13 @@ const TEST_RESPAWN_DELAY: float = 3.0
 @onready var explosions: ExplosionPool = $Explosions
 @onready var health: AircraftHealth = $PlayerAircraft/Health
 @onready var gauge: ResistanceGauge = $TestHud/ResistanceGauge
+@onready var boost: BoostController = $PlayerAircraft/Boost
+@onready var flares: FlareController = $PlayerAircraft/Flares
+@onready var dodge: DodgeController = $PlayerAircraft/Dodge
 
 var _markers: Array[MeshInstance3D] = []
 var _respawn_left: float = 0.0
+var _boost_held: bool = false
 
 
 func _ready() -> void:
@@ -33,6 +37,8 @@ func _ready() -> void:
 	health.destroyed.connect(_on_aircraft_destroyed)
 	threats.threat_impacted.connect(_on_threat_impacted)
 	threats.threat_expired.connect(_on_threat_expired)
+	flares.threat_source = threats
+	controls.bind_survival(boost, flares, dodge)
 
 
 func _enter_playing() -> void:
@@ -48,9 +54,32 @@ func _process(delta: float) -> void:
 		if _respawn_left <= 0.0:
 			respawn_for_test()
 	aircraft.input_vector = controls.get_flight_input()
+	_read_survival_input()
 	# L'océan suit l'avion ; sa texture est en coordonnées monde donc ne glisse pas.
 	ocean.global_position = Vector3(aircraft.global_position.x, 0.0, aircraft.global_position.z)
 	_recycle_markers()
+
+
+## Traduit les actions d'InputMap (boutons tactiles ou clavier) en commandes de survie.
+## Le boost suit l'état « tenu » (et non les fronts) : un relâchement pendant la pause
+## n'est jamais perdu.
+func _read_survival_input() -> void:
+	if health.is_destroyed():
+		boost.release()
+		# Mémorise l'état tenu : un bouton gardé appuyé pendant la destruction ne
+		# relance pas le boost à la réapparition (un nouvel appui est nécessaire).
+		_boost_held = Input.is_action_pressed(&"boost")
+		return
+	var held: bool = Input.is_action_pressed(&"boost")
+	if held and not _boost_held:
+		boost.press()
+	elif not held and _boost_held:
+		boost.release()
+	_boost_held = held
+	if Input.is_action_just_pressed(&"flares"):
+		flares.deploy()
+	if Input.is_action_just_pressed(&"dodge"):
+		dodge.try_dodge(aircraft.input_vector, aircraft.bank)
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -95,7 +124,7 @@ func _on_threat_impacted(threat: Threat) -> void:
 
 func _on_threat_expired(threat: Threat) -> void:
 	# Autodestruction visible seulement si la menace est encore devant le joueur.
-	if threat.global_position.z < aircraft.global_position.z:
+	if threat.detonated_on_decoy or threat.global_position.z < aircraft.global_position.z:
 		explosions.spawn(threat.global_position, 2.5, 0.45, Color(0.9, 0.8, 0.6))
 
 
@@ -113,6 +142,9 @@ func respawn_for_test() -> void:
 	threats.reset_timers()
 	threats.auto_spawn = true
 	health.reset()
+	boost.reset()
+	flares.reset()
+	dodge.reset()
 	aircraft.velocity = Vector3.ZERO
 	aircraft.position = Vector3(aircraft.bounds.center().x, aircraft.bounds.center().y, aircraft.position.z)
 	aircraft.set_process(true)

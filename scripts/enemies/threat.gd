@@ -8,6 +8,8 @@ extends Area3D
 
 signal impacted(threat: Threat)
 signal expired(threat: Threat)
+## Détournée par un leurre (Phase 4).
+signal decoyed(threat: Threat, flare: Flare)
 
 ## Les menaces qui finissent plus de cette distance derrière la cible sont retirées.
 const BEHIND_CLEANUP_DISTANCE: float = 40.0
@@ -26,7 +28,15 @@ const MIN_ALTITUDE: float = -1.0
 ## Distance à la cible en dessous de laquelle le marqueur est masqué.
 @export_range(0.0, 200.0, 1.0) var marker_hide_distance: float = 45.0
 
+## Cible poursuivie : le joueur, ou un leurre après détournement.
 var target: Node3D
+## Cible d'origine (joueur), conservée pendant un détournement. Sert au nettoyage,
+## au marqueur et à la reprise de poursuite quand le leurre disparaît.
+var primary_target: Node3D
+## Leurre qui détourne actuellement la menace (null sinon).
+var decoy: Flare
+## Vrai si la menace a explosé sur un leurre (pour l'effet visuel de la scène).
+var detonated_on_decoy: bool = false
 var velocity: Vector3 = Vector3.ZERO
 ## Cap de poursuite (unitaire), distinct de `velocity` : un décalage visuel ou une
 ## oscillation ajoutés à la vitesse ne modifient jamais le cap.
@@ -39,6 +49,9 @@ var has_lock: bool = false
 var _armed: bool = false
 var _shape: CollisionShape3D
 var _marker: MeshInstance3D
+var _decoy_serial: int = 0
+## Largages déjà évalués avec succès : un même largage ne détourne qu'une fois.
+var _decoy_history: PackedInt64Array = PackedInt64Array()
 
 
 func _ready() -> void:
@@ -59,6 +72,10 @@ func _ready() -> void:
 func activate(start: Vector3, direction: Vector3, new_target: Node3D) -> void:
 	global_position = start
 	target = new_target
+	primary_target = new_target
+	decoy = null
+	detonated_on_decoy = false
+	_decoy_history.clear()
 	speed = profile.initial_speed
 	heading = direction.normalized()
 	velocity = heading * speed
@@ -77,6 +94,8 @@ func deactivate() -> void:
 	active = false
 	_armed = false
 	target = null
+	primary_target = null
+	decoy = null
 	_set_enabled(false)
 
 
@@ -88,6 +107,29 @@ func consume_impact() -> float:
 	set_deferred(&"monitorable", false)
 	impacted.emit(self)
 	return profile.damage
+
+
+## Tente un détournement par `flare`. Conditions : menace active, à guidage thermique,
+## verrouillée, leurre dans SA portée et SON cône (ThreatProfile), largage jamais
+## utilisé sur cette menace. Retourne true si la menace poursuit désormais le leurre.
+func try_decoy(flare: Flare) -> bool:
+	if not active or not profile.heat_seeking or not has_lock:
+		return false
+	if flare == null or not flare.active or _decoy_history.has(flare.serial):
+		return false
+	var to_flare: Vector3 = flare.global_position - global_position
+	if to_flare.length() > profile.tracking_range 			or heading.angle_to(to_flare) > deg_to_rad(profile.lock_cone_degrees):
+		return false
+	_decoy_history.append(flare.serial)
+	decoy = flare
+	_decoy_serial = flare.serial
+	target = flare
+	decoyed.emit(self, flare)
+	return true
+
+
+func is_decoyed() -> bool:
+	return decoy != null
 
 
 func is_armed() -> bool:
@@ -102,12 +144,18 @@ func _process(delta: float) -> void:
 ## Avance la simulation de `delta` s. Appelée par `_process` et par les tests.
 func step(delta: float) -> void:
 	age += delta
+	_update_decoy()
 	speed = minf(speed + profile.acceleration * delta, profile.max_speed)
 	_update_behaviour(delta)
 	global_position += velocity * delta
 	_orient()
 	_update_marker()
 	_update_visual(delta)
+	if decoy and global_position.distance_to(decoy.global_position) <= decoy.profile.detonation_radius:
+		detonated_on_decoy = true
+		_armed = false
+		expired.emit(self)
+		return
 	if _should_expire():
 		_armed = false
 		expired.emit(self)
@@ -135,20 +183,29 @@ func pursue(delta: float) -> void:
 	velocity = dir * speed
 
 
+## Leurre éteint (ou recyclé pour un autre largage) : retour vers la cible d'origine.
+## Le verrouillage est réévalué normalement par `pursue` (portée, cône) : si le joueur
+## est hors du cône, la menace perd définitivement le verrouillage, sinon elle reprend.
+func _update_decoy() -> void:
+	if decoy and (not decoy.active or decoy.serial != _decoy_serial):
+		decoy = null
+		target = primary_target
+
+
 func is_marker_visible() -> bool:
 	return _marker.visible
 
 
 func _update_marker() -> void:
-	_marker.visible = not is_instance_valid(target) 		or global_position.distance_to(target.global_position) > marker_hide_distance
+	_marker.visible = not is_instance_valid(primary_target) 		or global_position.distance_to(primary_target.global_position) > marker_hide_distance
 
 
 func _should_expire() -> bool:
 	if age >= profile.lifetime or global_position.y < MIN_ALTITUDE:
 		return true
-	if is_instance_valid(target):
+	if is_instance_valid(primary_target):
 		# Axe d'avancement -Z : derrière la cible = z plus grand.
-		return global_position.z > target.global_position.z + BEHIND_CLEANUP_DISTANCE
+		return global_position.z > primary_target.global_position.z + BEHIND_CLEANUP_DISTANCE
 	return false
 
 

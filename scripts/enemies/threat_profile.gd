@@ -27,3 +27,5 @@ extends Resource
 @export_range(0.0, 20.0, 0.1) var wobble_amplitude: float = 0.0
 ## Fréquence d'oscillation (Hz).
 @export_range(0.0, 10.0, 0.05) var wobble_frequency: float = 0.0
+## Guidage thermique : la menace peut être détournée par un leurre (Flare).
+@export var heat_seeking: bool = false
