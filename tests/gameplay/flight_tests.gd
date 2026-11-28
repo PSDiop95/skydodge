@@ -1,5 +1,6 @@
 extends SceneTree
-## Tests headless Phase 2 (pilotage, limites, inclinaison, caméra, commandes tactiles).
+## Tests headless du pilotage en vol libre 3D (cap, assiette, roulis, zone de vol, eau,
+## caméra libre, commandes tactiles). Remplacent les tests du couloir de la Phase 2.
 ##   Godot --headless --path . --script res://tests/gameplay/flight_tests.gd
 ## Code de sortie 0 = succès, 1 = au moins un échec.
 
@@ -17,8 +18,9 @@ func _initialize() -> void:
 
 func _run() -> void:
 	_test_input_map()
-	_test_bounds_resource()
+	_test_zone_resource()
 	await _test_aircraft()
+	await _test_zone_limits()
 	await _test_camera()
 	await _test_joystick()
 	await _test_action_button()
@@ -38,8 +40,10 @@ func _expect(condition: bool, label: String) -> void:
 
 func _new_aircraft() -> PlayerAircraft:
 	var a: PlayerAircraft = (load(AIRCRAFT_SCENE) as PackedScene).instantiate()
-	a.set_process(false)  # simulation pilotée par step() uniquement
 	root.add_child(a)
+	# APRÈS add_child : avant, _ready réactive _process. Simulation pilotée par step() uniquement.
+	a.set_process(false)
+	(a.get_node("Flares") as Node).set_process(false)
 	return a
 
 
@@ -56,78 +60,201 @@ func _test_input_map() -> void:
 			"action %s définie avec touche" % action)
 
 
-func _test_bounds_resource() -> void:
-	var b: FlightBounds = load("res://resources/gameplay/flight_bounds_default.tres")
-	_expect(b != null and b.min_x < b.max_x and b.min_y < b.max_y, "limites par défaut cohérentes")
-	_expect(b.clamp_position(Vector3(99, -99, 5)) == Vector3(b.max_x, b.min_y, 5), "clamp_position")
+func _test_zone_resource() -> void:
+	var z: FlightZone = load("res://resources/gameplay/flight_zone_default.tres")
+	_expect(z != null and z.radius == 1500.0 and z.ceiling > z.min_altitude(), "zone de vol : rayon 1500 m, plafond > eau")
+	_expect(z.steer_weight(Vector3(0, 50, 0)) == 0.0 and z.steer_weight(Vector3(1500, 50, 0)) == 1.0,
+		"virage de retour : nul au centre, plein au rayon")
+	_expect(z.steer_input(Vector3(0, 50, -1400), 0.0) != 0.0 and absf(z.steer_input(Vector3(0, 50, -1400), PI)) < 0.01,
+		"virage de retour : vers le centre, nul si déjà orienté vers le centre")
+
+
+func _heading_delta(a: PlayerAircraft, input: Vector2, seconds: float) -> float:
+	var total: float = 0.0
+	a.input_vector = input
+	for i: int in int(round(seconds / DT)):
+		var h0: float = a.heading
+		a.step(DT)
+		total += wrapf(a.heading - h0, -PI, PI)
+	return total
 
 
 func _test_aircraft() -> void:
 	var a: PlayerAircraft = _new_aircraft()
 	await process_frame
 	var p: AircraftFlightProfile = a.profile
-	var b: FlightBounds = a.bounds
+	var start := Vector3(0, 100, 0)
 
-	# Avancement automatique constant, sans entrée.
-	var z0: float = a.position.z
-	var xy0 := Vector2(a.position.x, a.position.y)
+	# Croisière : vitesse constante selon l'axe avant local.
+	a.reset_orientation(start, 0.0)
 	_simulate(a, Vector2.ZERO, 2.0)
-	_expect(is_equal_approx(a.position.z - z0, -p.forward_speed * int(2.0 / DT) * DT),
-		"avancement constant sans entrée (%.2f)" % (a.position.z - z0))
-	_expect(Vector2(a.position.x, a.position.y).is_equal_approx(xy0), "aucune dérive X/Y sans entrée")
+	var d: Vector3 = a.position - start
+	_expect(is_equal_approx(d.length(), p.forward_speed * int(2.0 / DT) * DT) and d.normalized().is_equal_approx(Vector3.FORWARD),
+		"croisière sans entrée : 40 m/s tout droit (%.2f m)" % d.length())
+	_expect(is_equal_approx(a.heading, 0.0) and is_equal_approx(a.pitch, 0.0), "aucune dérive de cap ni d'assiette")
 
-	# Avancement identique quelle que soit l'entrée.
-	var dz_before: float = a.position.z
-	_simulate(a, Vector2(1, 1), 1.0)
-	_expect(is_equal_approx(a.position.z - dz_before, -p.forward_speed * int(1.0 / DT) * DT),
-		"avancement inchangé pendant les manœuvres")
-
-	# Quatre directions + limites jamais dépassées (entrée saturée prolongée).
-	var directions: Dictionary = {"droite": Vector2.RIGHT, "gauche": Vector2.LEFT,
-		"haut": Vector2(0, 1), "bas": Vector2(0, -1)}
-	for name: String in directions:
-		var dir: Vector2 = directions[name]
-		var start := Vector2(a.position.x, a.position.y)
-		var inside: bool = true
-		a.input_vector = dir
-		for i: int in int(0.3 / DT):
+	# La vitesse suit TOUJOURS l'axe avant local, à vitesse de croisière, pendant toute manœuvre.
+	var aligned: bool = true
+	var constant: bool = true
+	for input: Vector2 in [Vector2(1, 0), Vector2(-1, 0.6), Vector2(0.4, -1), Vector2(1, 1)]:
+		a.input_vector = input
+		for i: int in 40:
+			var before: Vector3 = a.position
 			a.step(DT)
-		var moved := Vector2(a.position.x, a.position.y) - start
-		_expect(moved.dot(dir) > 0.5, "déplacement vers la %s (%.2f)" % [name, moved.dot(dir)] if name != "haut" and name != "bas" else "déplacement vers le %s (%.2f)" % [name, moved.dot(dir)])
-		for i: int in int(5.0 / DT):
-			a.step(DT)
-			inside = inside and b.contains(a.position)
-		_expect(inside, "limites respectées en poussant vers %s pendant 5 s" % name)
-	_simulate(a, Vector2(1, 1), 3.0)
-	_expect(is_equal_approx(a.position.x, b.max_x) and is_equal_approx(a.position.y, b.max_y),
-		"plaqué exactement sur le coin haut-droit")
+			aligned = aligned and a.velocity.normalized().dot(-a.global_basis.z) > 0.9999
+			constant = constant and absf((a.position - before).length() - p.forward_speed * DT) < 0.001
+	_expect(aligned, "vitesse alignée sur l'axe avant local (avec roulis)")
+	_expect(constant, "vitesse de croisière conservée pendant les manœuvres")
 
-	# Entrée hors norme (diagonale > 1) bornée.
-	a.position = Vector3(0, b.center().y, a.position.z)
-	a.velocity = Vector3.ZERO
-	_simulate(a, Vector2(5, 0), 2.0)
-	_expect(a.velocity.x <= p.lateral_speed + 0.001, "vitesse latérale plafonnée")
+	# Virages gauche/droite et changement de cap complet à 360°.
+	a.reset_orientation(start, 0.0)
+	_expect(_heading_delta(a, Vector2(1, 0), 1.0) < -deg_to_rad(40.0), "joystick à droite : virage à droite (cap décroissant)")
+	a.reset_orientation(start, 0.0)
+	_expect(_heading_delta(a, Vector2(-1, 0), 1.0) > deg_to_rad(40.0), "joystick à gauche : virage à gauche")
+	a.reset_orientation(start, 0.0)
+	var full: float = _heading_delta(a, Vector2(1, 0), 6.0)
+	_expect(full < -TAU, "virage complet à 360° en moins de 6 s (%.0f°)" % rad_to_deg(full))
+	# Demi-tour : la trajectoire s'inverse réellement.
+	a.reset_orientation(start, 0.0)
+	var f0: Vector3 = a.forward()
+	var turned: float = 0.0
+	a.input_vector = Vector2(-1, 0)
+	while turned < PI and turned < 10.0:
+		var h0: float = a.heading
+		a.step(DT)
+		turned += wrapf(a.heading - h0, -PI, PI)
+	a.input_vector = Vector2.ZERO
+	for i: int in 60:
+		a.step(DT)
+	_expect(a.velocity.normalized().dot(f0) < -0.9, "demi-tour : l'avion vole dans la direction opposée")
 
-	# Inclinaison : virage à droite = aile droite basse (roulis négatif).
-	a.position = Vector3(0, b.center().y, a.position.z)
-	a.velocity = Vector3.ZERO
-	a.bank = 0.0
-	_simulate(a, Vector2.RIGHT, 0.5)
-	_expect(a.bank < -deg_to_rad(20.0), "roulis négatif en virage à droite (%.1f°)" % rad_to_deg(a.bank))
-	_expect(absf(a.bank) <= deg_to_rad(p.max_bank_degrees) + 0.001, "roulis ≤ max")
-	var visual: Node3D = a.get_node("Visual")
-	_expect(is_equal_approx(visual.rotation.z, a.bank), "le modèle reçoit le roulis")
-	a.position.x = 0.0
-	_simulate(a, Vector2.LEFT, 0.6)
-	_expect(a.bank > deg_to_rad(20.0), "roulis positif en virage à gauche")
-	_simulate(a, Vector2(0, 1), 0.6)
-	_expect(a.pitch > deg_to_rad(5.0), "cabré en montée")
-	_simulate(a, Vector2.ZERO, 1.5)
+	# Montée / descente et assiette bornée.
+	a.reset_orientation(start, 0.0)
+	_simulate(a, Vector2(0, 1), 1.0)
+	_expect(a.pitch > deg_to_rad(20.0) and a.position.y > start.y + 5.0, "joystick haut : montée (%.1f°)" % rad_to_deg(a.pitch))
+	_simulate(a, Vector2(0, 1), 4.0)
+	_expect(a.pitch <= deg_to_rad(p.max_climb_degrees) + 0.0001, "assiette de montée bornée à %d°" % p.max_climb_degrees)
+	a.reset_orientation(start, 0.0)
+	_simulate(a, Vector2(0, -1), 1.0)
+	_expect(a.pitch < -deg_to_rad(20.0) and a.position.y < start.y - 5.0, "joystick bas : descente")
+
+	# Roulis réel en virage.
+	a.reset_orientation(start, 0.0)
+	_simulate(a, Vector2(1, 0), 1.0)
+	_expect(a.bank < -deg_to_rad(30.0) and a.global_basis.x.y < -0.4,
+		"virage à droite : roulis réel aile droite basse (%.0f°)" % rad_to_deg(a.bank))
+	_expect(absf(a.bank) <= deg_to_rad(p.max_bank_degrees) + 0.0001, "roulis ≤ max")
+	_simulate(a, Vector2(-1, 0), 1.5)
+	_expect(a.bank > deg_to_rad(30.0), "virage à gauche : roulis inverse")
+
+	# Retour progressif à l'horizontale au relâchement.
+	_simulate(a, Vector2(-1, 1), 1.0)
+	_simulate(a, Vector2.ZERO, 3.0)
 	_expect(absf(a.bank) < deg_to_rad(1.0) and absf(a.pitch) < deg_to_rad(1.0),
-		"retour à plat sans entrée")
-	# Contre une limite, l'avion revient à plat (pas d'inclinaison figée).
-	_simulate(a, Vector2.RIGHT, 4.0)
-	_expect(absf(a.bank) < deg_to_rad(1.0), "à plat quand bloqué contre la limite")
+		"joystick relâché : retour à l'horizontale (roulis %.2f°, assiette %.2f°)" % [rad_to_deg(a.bank), rad_to_deg(a.pitch)])
+	# ... qui n'empêche jamais une commande volontaire, même faible.
+	a.reset_orientation(start, 0.0)
+	_simulate(a, Vector2(0, 0.12), 3.0)
+	_expect(a.pitch > deg_to_rad(15.0), "faible commande de montée tenue : l'assiette monte (%.1f°)" % rad_to_deg(a.pitch))
+	var last_pitch: float = a.pitch
+	_simulate(a, Vector2(0, 0.12), 1.0)
+	_expect(a.pitch >= last_pitch - 0.0001, "aucun retour à plat pendant la commande")
+
+	# Option de commandes inversées.
+	a.reset_orientation(start, 0.0)
+	a.invert_vertical = true
+	_simulate(a, Vector2(0, 1), 1.0)
+	_expect(a.pitch < -deg_to_rad(20.0), "commandes inversées : haut = descendre")
+	a.invert_vertical = false
+
+	# Entrée hors norme bornée.
+	a.reset_orientation(start, 0.0)
+	_simulate(a, Vector2(5, 0), 2.0)
+	_expect(absf(a.yaw_rate) <= deg_to_rad(p.turn_rate_degrees) + 0.0001, "vitesse de virage plafonnée")
+	_expect(a.get_node("Visual").rotation.is_zero_approx(), "modèle sans rotation propre hors esquive")
+	a.queue_free()
+	await process_frame
+
+
+func _test_zone_limits() -> void:
+	var a: PlayerAircraft = _new_aircraft()
+	await process_frame
+	var z: FlightZone = a.zone
+	var h: AircraftHealth = a.get_node("Health")
+
+	# Rayon : cap vers l'extérieur, joystick au neutre puis contre le retour.
+	for adversarial: bool in [false, true]:
+		a.reset_orientation(Vector3(0, 100, -(z.radius - 400.0)), 0.0)  # cap 0 = -Z = vers l'extérieur
+		var max_d: float = 0.0
+		var max_step: float = 0.0
+		for i: int in int(40.0 / DT):
+			if adversarial:
+				a.input_vector = Vector2(-z.steer_input(a.position, a.heading), 0.0)
+			var before: Vector3 = a.position
+			a.step(DT)
+			max_d = maxf(max_d, z.horizontal_distance(a.position))
+			max_step = maxf(max_step, (a.position - before).length())
+		_expect(max_d <= z.radius, "rayon de 1500 m jamais dépassé%s (max %.0f m)" % [" en luttant contre le retour" if adversarial else "", max_d])
+		_expect(max_step <= a.profile.forward_speed * DT + 0.001, "retour progressif : ni téléport ni à-coup")
+	a.input_vector = Vector2.ZERO
+	_expect(a.forward().dot(-a.position.normalized()) > 0.0, "après le retour, l'avion se dirige vers la zone")
+
+	# Plafond infranchissable, poussée progressive.
+	a.reset_orientation(Vector3(0, z.ceiling - 30.0, 0), 0.0)
+	var max_y: float = 0.0
+	for i: int in int(8.0 / DT):
+		a.input_vector = Vector2(0, 1)
+		a.step(DT)
+		max_y = maxf(max_y, a.position.y)
+	_expect(max_y <= z.ceiling + 0.0001, "plafond jamais dépassé (max %.1f m)" % max_y)
+
+	# Eau : jamais traversée, dégâts au contact puis à intervalle, aucune remontée assistée.
+	h.reset()
+	var contacts: Array[float] = []
+	a.water_contact.connect(func(dmg: float) -> void: contacts.append(dmg))
+	a.reset_orientation(Vector3(0, 6, 0), 0.0)
+	var min_y: float = 999.0
+	a.input_vector = Vector2(0, -1)
+	var t_contact: float = -1.0
+	var t: float = 0.0
+	while t < 3.0:
+		a.step(DT)
+		t += DT
+		min_y = minf(min_y, a.position.y)
+		if t_contact < 0.0 and not contacts.is_empty():
+			t_contact = t
+			_expect(is_equal_approx(h.resistance, h.profile.max_resistance - z.water_damage),
+				"premier contact avec l'eau : %d de dégâts" % z.water_damage)
+	_expect(min_y >= z.min_altitude() - 0.0001, "l'eau n'est jamais traversée (min %.3f m)" % min_y)
+	_expect(contacts.size() >= 2 and contacts.size() <= int((3.0 - t_contact) / z.water_damage_interval) + 1,
+		"contact prolongé : dégâts répétés toutes les %.1f s (%d contacts)" % [z.water_damage_interval, contacts.size()])
+	a.input_vector = Vector2.ZERO
+	var y_surface: float = a.position.y
+	for i: int in 60:
+		a.step(DT)
+	_expect(a.position.y <= y_surface + 0.001, "aucune remontée assistée sans commande")
+	a.input_vector = Vector2(0, 1)
+	for i: int in 60:
+		a.step(DT)
+	_expect(a.position.y > y_surface + 1.0 and not a.touching_water, "le joueur remonte en tirant le joystick")
+	# Rebonds rapides sur l'eau (pouce qui tremble) : jamais plus d'un dégât par intervalle.
+	contacts.clear()
+	a.reset_orientation(Vector3(0, 50, 0), 0.0)
+	a.input_vector = Vector2(0, -1)
+	var touches: int = 0
+	for frame_i: int in int(2.0 / DT):
+		if frame_i % 4 == 0:
+			# Décolle légèrement puis replonge : nouveau contact toutes les 4 frames.
+			a.position.y = z.min_altitude() + 0.6
+			a.pitch = deg_to_rad(-20.0)
+		var was: bool = a.touching_water
+		a.step(DT)
+		if a.touching_water and not was:
+			touches += 1
+	var max_hits: int = int(2.0 / z.water_damage_interval) + 1
+	_expect(touches >= 20 and contacts.size() >= 1 and contacts.size() <= max_hits,
+		"%d rebonds sur l'eau en 2 s : au plus %d dégâts (%d)" % [touches, max_hits, contacts.size()])
+	a.input_vector = Vector2.ZERO
 	a.queue_free()
 	await process_frame
 
@@ -138,33 +265,71 @@ func _test_camera() -> void:
 	root.add_child(cam)
 	await process_frame
 	cam.set_process(false)
+	a.reset_orientation(Vector3(0, 150, 0), 0.0)
 	cam.set_target(a)
-	_expect(cam.global_position.is_equal_approx(a.global_position + cam.offset), "caméra en position d'équilibre")
+	_expect(cam.global_position.is_equal_approx(a.global_position + a.flight_basis() * cam.offset),
+		"caméra en position d'équilibre (repère de trajectoire)")
 	_expect(cam.offset.y > 0.0 and cam.offset.z > 0.0, "caméra derrière et surélevée")
 
-	# Suivi en virage : distance Z constante, pas de dépassement, pas d'à-coups.
+	# Manœuvres 3D enchaînées : distance constante, avion toujours visé, sans à-coup.
+	var dist_ok: bool = true
+	var in_view: bool = true
 	var max_jerk: float = 0.0
-	var prev_step: Vector3 = Vector3.ZERO
+	var max_rot: float = 0.0
+	var prev_step := Vector3.ZERO
 	var prev_pos: Vector3 = cam.global_position
-	var overshoot: bool = false
-	var z_stable: bool = true
-	a.input_vector = Vector2(1, 0.5)
-	for i: int in int(4.0 / DT):
+	var prev_q: Quaternion = cam.global_basis.get_rotation_quaternion()
+	var climb_view: float = 0.0
+	var n: int = 0
+	for input: Vector2 in [Vector2(1, 0), Vector2(1, 0.7), Vector2(-1, -0.6), Vector2(0, 1), Vector2.ZERO]:
+		a.input_vector = input
+		for i: int in int(2.0 / DT):
+			a.step(DT)
+			cam.follow(DT)
+			var step_vec: Vector3 = cam.global_position - prev_pos
+			if n > 0:
+				max_jerk = maxf(max_jerk, (step_vec - prev_step).length())
+			n += 1
+			prev_step = step_vec
+			prev_pos = cam.global_position
+			var q: Quaternion = cam.global_basis.get_rotation_quaternion()
+			max_rot = maxf(max_rot, prev_q.angle_to(q))
+			prev_q = q
+			dist_ok = dist_ok and absf(cam.global_position.distance_to(a.global_position) - cam.offset.length()) < 0.001
+			var to_plane: Vector3 = (a.global_position - cam.global_position).normalized()
+			in_view = in_view and (-cam.global_basis.z).dot(to_plane) > 0.9 and cam.is_position_in_frustum(a.global_position)
+		if input == Vector2(0, 1):
+			climb_view = (-cam.global_basis.z).y
+	_expect(dist_ok, "distance de poursuite constante pendant toutes les manœuvres")
+	_expect(in_view, "l'avion reste au centre du champ (virages, montées, descentes)")
+	_expect(max_jerk < 0.05, "mouvement caméra sans à-coup (Δ² max %.4f m)" % max_jerk)
+	_expect(max_rot < deg_to_rad(4.0), "rotation caméra fluide (max %.2f°/frame)" % rad_to_deg(max_rot))
+	_expect(climb_view > 0.5, "caméra non bloquée à l'horizontale : vise vers le haut en montée (%.2f)" % climb_view)
+
+	# Changement de cap complet : la caméra se replace derrière l'avion.
+	a.reset_orientation(Vector3(0, 150, 0), 0.0)
+	cam.snap()
+	a.input_vector = Vector2(1, 0)
+	for i: int in int(2.6 / DT):
 		a.step(DT)
 		cam.follow(DT)
-		var step_vec: Vector3 = cam.global_position - prev_pos
-		if i > 0:
-			max_jerk = maxf(max_jerk, (step_vec - prev_step).length())
-		prev_step = step_vec
-		prev_pos = cam.global_position
-		z_stable = z_stable and is_equal_approx(cam.global_position.z - a.global_position.z, cam.offset.z)
-		overshoot = overshoot or cam.global_position.x > a.global_position.x + cam.offset.x + 0.001
-	_expect(z_stable, "distance de poursuite constante")
-	_expect(not overshoot, "aucun dépassement latéral")
-	_expect(max_jerk < 0.05, "mouvement caméra sans à-coup (Δ² max %.4f)" % max_jerk)
-	_expect(cam.global_position.x > 0.5, "la caméra suit latéralement")
-	var to_plane: Vector3 = (a.global_position - cam.global_position).normalized()
-	_expect((-cam.global_basis.z).dot(to_plane) > 0.9, "l'avion reste dans l'axe de visée")
+	a.input_vector = Vector2.ZERO
+	for i: int in int(1.5 / DT):
+		a.step(DT)
+		cam.follow(DT)
+	_expect(a.forward().dot(Vector3.FORWARD) < -0.5, "l'avion a fait demi-tour")
+	_expect((-cam.global_basis.z).dot(a.forward()) > 0.95, "après le demi-tour, la caméra est derrière l'avion")
+
+	# Roulis partiel.
+	a.input_vector = Vector2(1, 0)
+	for i: int in int(1.5 / DT):
+		a.step(DT)
+		cam.follow(DT)
+	# Inclinaison de l'horizon caméra = angle de son axe droit sous le plan horizontal du repère.
+	var cam_tilt: float = asin(clampf(cam.global_basis.x.dot(a.flight_basis().y), -1.0, 1.0))
+	var plane_tilt: float = asin(clampf(a.global_basis.x.dot(a.flight_basis().y), -1.0, 1.0))
+	_expect(plane_tilt < 0.0 and cam_tilt < 0.0 and absf(cam_tilt) < absf(plane_tilt) * 0.5,
+		"la caméra reprend une fraction du roulis, même sens (%.1f° pour %.1f°)" % [rad_to_deg(cam_tilt), rad_to_deg(plane_tilt)])
 	cam.queue_free()
 	a.queue_free()
 	await process_frame
@@ -258,19 +423,43 @@ func _test_flight_scene() -> void:
 	var gm: Node = root.get_node("GameManager")
 	_expect(gm.current_state == gm.State.PLAYING, "scène de vol -> état PLAYING")
 	var a: PlayerAircraft = scene.get_node("PlayerAircraft")
-	var z: float = a.position.z
+	var start: Vector3 = a.position
 	for i: int in 10:
 		await process_frame
-	_expect(a.position.z < z, "l'avion avance dans la scène")
+	_expect((a.position - start).dot(a.forward()) > 0.0, "l'avion avance selon son cap dans la scène")
 	var cam: Camera3D = scene.get_node("ChaseCamera")
 	_expect(cam.current, "caméra de poursuite active")
 	scene.call("_toggle_pause")
 	_expect(gm.current_state == gm.State.PAUSED and paused, "pause via bouton")
-	var zp: float = a.position.z
+	var zp: Vector3 = a.position
 	for i: int in 5:
 		await process_frame
-	_expect(is_equal_approx(a.position.z, zp), "avion figé en pause")
+	_expect(a.position.is_equal_approx(zp), "avion figé en pause")
 	scene.call("_toggle_pause")
 	_expect(gm.current_state == gm.State.PLAYING and not paused, "reprise")
+	# Repères en grille recyclée autour de l'avion, quel que soit le cap.
+	var mk: ReferenceMarkers = scene.get("markers")
+	_expect(mk != null and mk.multimesh.instance_count == mk.grid_size * mk.grid_size,
+		"repères : une seule MultiMesh de %d bouées (1 draw call)" % (mk.grid_size * mk.grid_size))
+	var around: bool = true
+	var on_water: bool = true
+	for spot: Vector3 in [Vector3(800, 60, -600), Vector3(-1200, 30, 400), Vector3(37, 200, 1333)]:
+		a.reset_orientation(spot, 2.0)
+		mk.update_markers()
+		for i: int in mk.multimesh.instance_count:
+			var m: Vector3 = mk.marker_position(i)
+			around = around and absf(m.x - spot.x) <= mk.span() * 0.5 + 0.01 and absf(m.z - spot.z) <= mk.span() * 0.5 + 0.01
+			on_water = on_water and is_equal_approx(m.y, mk.marker_size.y * 0.5)
+	_expect(around, "repères recentrés autour de l'avion dans toutes les directions")
+	_expect(on_water, "repères posés sur l'eau")
+	await process_frame
+	var ocean: Node3D = scene.get_node("Ocean")
+	_expect(is_equal_approx(ocean.global_position.x, a.global_position.x) and is_equal_approx(ocean.global_position.z, a.global_position.z),
+		"l'océan suit l'avion")
+	# Réapparition de test : centre de la zone, à plat.
+	a.reset_orientation(Vector3(900, 3, 900), 1.0)
+	scene.call("respawn_for_test")
+	_expect(a.position.is_equal_approx(scene.get("RESPAWN_POSITION")) and a.pitch == 0.0 and a.bank == 0.0,
+		"réapparition au centre de la zone, à plat")
 	scene.queue_free()
 	await process_frame

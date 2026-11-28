@@ -88,6 +88,11 @@ func _reset_visual() -> void:
 	queue_redraw()
 
 
+## Zone dessinée courante (base du stick), en coordonnées globales du canevas.
+func visual_rect() -> Rect2:
+	return Rect2(get_global_rect().position + _base - Vector2(radius, radius), Vector2(radius, radius) * 2.0)
+
+
 func _to_local(screen_pos: Vector2) -> Vector2:
 	return get_global_transform_with_canvas().affine_inverse() * screen_pos
 

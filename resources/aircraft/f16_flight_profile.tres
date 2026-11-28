@@ -5,10 +5,11 @@
 [resource]
 script = ExtResource("1")
 forward_speed = 40.0
-lateral_speed = 14.0
-vertical_speed = 10.0
-responsiveness = 7.0
-max_bank_degrees = 45.0
-max_pitch_degrees = 14.0
-max_yaw_degrees = 6.0
-tilt_responsiveness = 8.0
+turn_rate_degrees = 70.0
+pitch_rate_degrees = 55.0
+max_climb_degrees = 70.0
+rate_responsiveness = 6.0
+max_bank_degrees = 60.0
+bank_responsiveness = 5.0
+level_rate_degrees = 35.0
+input_deadzone = 0.08

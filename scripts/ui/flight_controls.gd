@@ -13,6 +13,8 @@ signal pause_requested
 @onready var boost_button: TouchActionButton = %BoostButton
 @onready var flares_button: TouchActionButton = %FlaresButton
 @onready var dodge_button: TouchActionButton = %DodgeButton
+@onready var threat_indicators: ThreatIndicators = %ThreatIndicators
+@onready var perf_label: Control = $PerfLabel
 
 var _boost: BoostController
 var _flares: FlareController
@@ -61,6 +63,17 @@ func refresh_survival() -> void:
 	if _dodge:
 		dodge_button.available = _dodge.is_available()
 		dodge_button.progress = _dodge.availability() if not _dodge.is_available() else -1.0
+
+
+## Branche les indicateurs hors écran. `extra_obstacles` : éléments de HUD extérieurs à
+## cette couche (ex. jauge de résistance) à ne jamais recouvrir.
+func bind_threats(camera: Camera3D, source: ThreatManager, extra_obstacles: Array[Control] = []) -> void:
+	threat_indicators.camera = camera
+	threat_indicators.source = source
+	threat_indicators.joystick = joystick
+	var obs: Array[Control] = [boost_button, flares_button, dodge_button, pause_button, perf_label]
+	obs.append_array(extra_obstacles)
+	threat_indicators.obstacles = obs
 
 
 ## Entrée de pilotage combinée : joystick s'il est tenu, sinon clavier.

@@ -67,9 +67,12 @@ func deploy() -> Flare:
 		return null
 	_set_stock(stock - 1)
 	var flare: Flare = _free_flare()
-	var origin: Vector3 = (_aircraft.global_position if _aircraft else Vector3.ZERO) + profile.eject_offset
+	# Repère de trajectoire (cap + assiette, sans roulis) : comme la caméra, le leurre
+	# reste « sous et derrière » l'avion quel que soit son cap.
+	var frame: Basis = _aircraft.flight_basis() if _aircraft else Basis.IDENTITY
+	var origin: Vector3 = (_aircraft.global_position if _aircraft else Vector3.ZERO) + frame * profile.eject_offset
 	var inherited: Vector3 = (_aircraft.velocity if _aircraft else Vector3.ZERO) * profile.inherit_velocity
-	flare.launch(origin, inherited + profile.eject_velocity, _next_serial, profile)
+	flare.launch(origin, inherited + frame * profile.eject_velocity, _next_serial, profile)
 	_next_serial += 1
 	var diverted: int = 0
 	if threat_source:

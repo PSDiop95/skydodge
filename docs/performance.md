@@ -54,3 +54,52 @@ Session de 75 s : boost tenu 1,5 s, leurre, joystick, esquive, en boucle (`adb i
 
 - Moyenne 46–49 FPS contre 49,5–50,8 en Phase 3 (−2 à −3 FPS, mécaniques sollicitées en continu). Cible de 30 FPS tenue en moyenne.
 - **Nouveau pic isolé à 84,6 ms**, cause non identifiée (candidats : première compilation d'un pipeline, ramasse-miettes, appels `adb input`). Le pic ~42 ms connu persiste. À profiler en Phase 8.
+
+## 2026-11-27 — Refonte vol libre 3D (APK debug, rendu 75 %, sans enregistrement)
+
+Ajouts : 64 bouées en un MultiMesh, `ThreatIndicators` (un `Control`, dessin immédiat), anticipation sol-air, poursuite en vol libre. 45–85 draw calls.
+Session de 80 s (`build/device_session.sh`) : **phase A 0–30 s sans aucune entrée adb**, puis phase B en boucle : virage serré 4 s (demi-tour), boost tenu 1,5 s, leurre, montée, esquive, descente, virage à gauche. Menaces actives en permanence. Captures prises dans une session distincte.
+
+| Fenêtre | fps_avg | fps_min | frame_max |
+|---|---|---|---|
+| t=0–5 s (chargement) | 43,2 | 7,5 | 134,0 ms |
+| t=5–35 s, phase A (sans entrée) | 44,4–46,2 | 23,7–31,2 (11,0 à t=20) | 42,2 / **91,1** ms |
+| t=35–80 s, phase B (manœuvres) | 44,4–51,0 | 23,6–32,0 (12,8 à t=40) | 31,3–42,4 / **77,9** ms |
+
+**Seconde session, APK final (après corrections de revue)**, même protocole :
+
+| Fenêtre | fps_avg | fps_min | frame_max |
+|---|---|---|---|
+| t=5–35 s, phase A | 47,2–49,3 | 20,0–31,3 | 50,0 ms (t=17,01 s, 1 pipeline) |
+| t=35–80 s, phase B | 44,1–55,8 | 30,5–40,0 (13,8 à t=40) | 72,6 ms (t=35,53 s, 1 pipeline) |
+
+Moyenne 44–51 FPS (Phase 4 : 46–49) : la refonte ne dégrade pas la moyenne. Hors pics, fps_min ≥ 30 sauf des frames isolées à ~42 ms (≈ 24 FPS).
+
+### Analyse du pic de 84,6 ms (Phase 4)
+
+`PerfMonitor` journalise désormais chaque frame > 50 ms (ligne `SPIKE`) avec le nombre de pipelines de rendu compilés depuis la frame précédente (`Performance.PIPELINE_COMPILATIONS_*`).
+
+| t | frame | pipelines compilés | contexte |
+|---|---|---|---|
+| 0,12–3,37 s | 65–134 ms | 9, 0, 3, 1, 0 | chargement de la scène, premières apparitions |
+| 17,00 s | 91,1 ms | 1 | phase A, **aucune entrée adb** : première apparition d'un élément (menace, lanceur ou explosion) |
+| 35,47 s | 77,9 ms | 1 | phase B : premier boost / leurre / esquive |
+
+Reproductible : la seconde session donne les mêmes pics aux mêmes instants (t≈17 s et t≈35,5 s), chacun avec exactement 1 pipeline compilé.
+
+Conclusion : **toutes les frames longues hors chargement coïncident avec la compilation d'un pipeline de shader au premier usage** d'un matériau ou d'une variante ; l'injection `adb input` est écartée (pic à t=17 s sans entrée). Le pic de 84,6 ms de la Phase 4 est de même nature (un nouveau matériau à la première utilisation des leurres, du boost ou d'une explosion). Correctif recommandé (Phase 8, non appliqué ici) : préchauffer les pipelines au chargement en affichant une frame chaque matériau d'effet (leurre, flamme de boost, explosion, lanceur, traînées) hors champ, puis mesurer à nouveau.
+
+Les frames isolées à ~42 ms (déjà présentes en Phase 2) ne s'accompagnent d'aucune compilation et restent sous le seuil de journalisation : cause non identifiée (candidats : synchronisation verticale manquée à 60 Hz, pilote GPU) — profilage GPU en Phase 8.
+
+## 2026-11-27 — Correctif missile air-air (APK debug, rendu 75 %, sans enregistrement)
+
+`build/device_session.sh` (phase A 0-30 s sans entrée, phase B manœuvres, boost, leurres, esquive). Logcat : aucune erreur de script.
+
+| Mesure | Valeur |
+|---|---|
+| FPS moyen par fenêtre de 5 s | 43,9 – 51,5 |
+| FPS min hors pics | 23,8 – 32,1 |
+| Draw calls | 39 – 85 |
+| Pics > 50 ms | t = 0,1 / 3,2-3,3 / 12,0 / 35,5 s, tous avec compilation de pipelines (sauf la frame qui suit, même `process_ms`) |
+
+Inchangé par rapport à la refonte vol libre : le guidage anticipé ne coûte rien de mesurable (un calcul de racine par menace et par frame). Pré-compilation des shaders toujours prévue en Phase 8.

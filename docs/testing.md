@@ -144,6 +144,128 @@ Limites :
 - **`adb input` n'envoie qu'un seul doigt** : l'usage simultané joystick + bouton n'a pas été vérifié sur l'appareil → protocole manuel ci-dessous.
 - Sons générés (provisoires) : déclenchement vérifié par code, **audibilité non vérifiée** sur l'appareil.
 
+### 2026-11-27 — Refonte vol libre 3D à 360°
+
+Point de retour : commit `7446fcd` (« Phase 4 - Survival Systems - World Axes Baseline »). Nouvelle suite : `tests/ui/indicator_tests.gd`.
+
+| Suite | Avant (7446fcd) | Après | Exit |
+|---|---|---|---|
+| Smoke | 14/14 | **14/14** | 0 |
+| `flight_tests.gd` (pilotage, caméra, zone, scène) | 56/56 | **77/77** | 0 |
+| `threat_tests.gd` (menaces, dégâts) | 90/90 | **122/122** | 0 |
+| `survival_tests.gd` (boost, leurres, esquive) | 125/125 | **135/135** | 0 |
+| `indicator_tests.gd` (indicateurs hors écran) | — | **23/23** | 0 |
+| `flight_test.tscn` headless (1800 frames) | exit 0 | exit 0, aucune erreur | 0 |
+
+Sur SM-A235F (APK debug) :
+
+| Vérification | Résultat |
+|---|---|
+| Virages, demi-tours, montées/descentes, boost, leurres, esquive avec menaces actives (`adb input`, 4 cycles) | Exécuté sans erreur logcat |
+| Indicateurs hors écran (catégories, bord d'écran, hors commandes) | Vu sur captures — [demi-tour](evidence/2026-11-27_volLibre_03_demi_tour_indicateurs_sm-a235f.jpg), [montée](evidence/2026-11-27_volLibre_04_montee_sm-a235f.jpg), [suite](evidence/2026-11-27_volLibre_06_suite_sm-a235f.jpg) |
+| FPS (80 s, sans enregistrement) | moy. 44,4–51,0 ; min ≥ 30 hors pics de compilation de shaders et frames isolées ~42 ms — voir performance.md |
+| Joystick + bouton simultanés | **Non vérifiable par adb (un seul doigt)** : protocole manuel ci-dessous |
+| Sons audibles | **Non vérifiable automatiquement** : protocole manuel ci-dessous |
+
+Aucun test supprimé sans équivalent : les tests en axes monde (limites X/Y `FlightBounds`, vitesse `velocity.z`, déplacement `position.x`) ont été réécrits dans le repère de l'avion, avec un cap ≠ 0 (`TEST_HEADING` = 2 rad) pour prouver l'indépendance aux axes monde ; les limites d'esquive portent désormais sur plafond, eau et rayon.
+
+Couverture ajoutée :
+- **Pilotage** : vitesse toujours selon l'axe avant local et constante en manœuvre ; virages gauche/droite, 360° en < 6 s, demi-tour réel ; montée/descente, assiette bornée ; roulis réel ; retour à l'horizontale au relâchement mais jamais pendant une commande (même 12 %) ; commandes inversées ; entrée saturée bornée.
+- **Zone** : rayon 1 500 m jamais dépassé, au neutre comme en luttant contre le retour, sans à-coup ; plafond infranchissable ; eau jamais traversée, dégâts au contact puis chaque seconde ; aucune remontée assistée ; remontée au joystick.
+- **Caméra** : distance constante, avion visé, rotation ≤ 4°/frame, vue vers le haut en montée, derrière l'avion après un demi-tour, roulis partiel dans le même sens.
+- **Repères** : MultiMesh, recentrage dans toutes les directions, posés sur l'eau, océan sans retard.
+- **Menaces** : apparitions dans le repère du cap à 0°, 90°, 180°, -135° (assiette et roulis de la cible ignorés) ; missile qui garde le verrouillage pendant un demi-tour complet du joueur puis le rattrape ; nettoyage par distance réelle (menace en approche à z monde > cible conservée, sans verrouillage qui s'éloigne retirée, au-delà de 700 m retirée) ; temps d'interception (exact, nul sans solution, borné) ; sol-air anticipé qui intercepte un avion qui le croise depuis 3 positions (0,6–0,7 m contre 3,9–24,9 m en poursuite pure).
+- **Survie** : boost ×1,6 selon l'axe avant en virage et en montée, maniabilité ×1,25 bornée ; esquive le long de l'axe gauche local et de l'axe haut incliné en montée ; largage du leurre dans le repère de trajectoire ; esquive + boost sous le plafond et au ras de l'eau ; dépassement du rayon par esquives répétées borné à une course puis retour ; visibilité du leurre selon le virage.
+- **Indicateurs** : masqué si visible ; bon côté (droite, gauche, dessus, dessous, derrière) et sur le contour ; une forme et une couleur par catégorie ; 6 menaces dans la même direction sans chevauchement ; priorité à la plus proche ; balayage 3D (252 directions) sans chevauchement d'obstacle ni sortie d'écran ; 6 menaces vers les commandes ; scène réelle : branchement, menace derrière l'avion signalée, aucun chevauchement avec le HUD réel ni le joystick (240 directions).
+
+Tests vus échouer sur du code volontairement cassé (mutants) :
+
+| Mutant | Détecté par |
+|---|---|
+| Retour à plat forcé pendant la commande | `flight_tests` |
+| Pas de virage de retour au rayon | `flight_tests` |
+| Remontée assistée à l'eau | `flight_tests` |
+| Vitesse en axe monde | `flight_tests` |
+| Caméra bloquée à l'horizontale | `flight_tests` |
+| Apparitions en axes monde | `threat_tests` : 9 FAIL |
+| Ancien nettoyage « z > cible + 40 » | `threat_tests` : 3 FAIL |
+| Leurre largué en axes monde | `survival_tests` |
+| Poussée d'esquive en axes monde | `survival_tests` : 2 FAIL |
+| Boost sans gain de maniabilité | `survival_tests` |
+| Indicateurs : obstacles ignorés / emplacements réutilisés / jamais masqués / catégorie sol-air perdue | `indicator_tests` : 3 / 2 / 2 / 2 FAIL |
+
+Défauts de test trouvés en vérifiant les mutants, corrigés : hors manager, l'expiration d'une menace n'émet que `expired` (elle reste `active`) — deux tests lisaient `active` et ne voyaient pas le mutant « nettoyage Z » ; le test d'esquive vers le haut en montée projetait le déplacement hors de l'axe avant, ce qui rend le haut monde indiscernable du haut de trajectoire (remplacé par la mesure directe de la poussée) ; une direction de test erronée (`BACK` au lieu de `FORWARD`). Le helper `_new_aircraft()` de `threat_tests.gd` désactive désormais `_process` après `add_child`.
+
+Revue de code (agent `godot-gdscript-specialist`, lecture seule) — aucun bug bloquant. Corrigé :
+- **Dégâts d'eau sur rebonds** : sortir de l'eau une frame relançait les dégâts sans attendre l'intervalle (30 dégâts en 2 s de rebonds). Test de régression vu échouer avant correctif (30 contacts), vert après (≤ 3). La première version du test ne touchait jamais l'eau (fixture non discriminante) : corrigée avant de lui faire confiance.
+- Indicateurs : emplacements recalculés seulement s'il y a une menace hors écran et si la taille ou un obstacle a changé.
+- Explosion d'expiration limitée aux menaces à moins de 250 m (plus d'effet lointain lors d'un retrait à 700 m).
+- Tests renforcés : fixture de nettoyage sans verrouillage (discrimine l'ancien critère Z), contrôle des apparitions par un cap explicite indépendant de la formule de production, leurre comparé à la position de l'avion, HUD de la scène recensé indépendamment de `bind_threats`.
+
+Non corrigé (signalé) : assiette ramenée à 0 en une frame au contact de l'eau ou du plafond (à-coup possible) ; saut de roulis du modèle de missile quand sa direction passe à 8° de la verticale (préexistant, Phase 3) ; missile sol-air sans guidage si le joueur vole au-dessus d'environ 265 m (distance 3D > portée de 400 m) — décision de design.
+
+Point ouvert mesuré : le leurre reste dans le champ 1,37 s en vol rectiligne, 1,27 s en virage léger, 0,50 s en montée, ~0,43–0,50 s en virage serré (il garde la trajectoire tangente pendant que la caméra suit l'avion). Les réglages de largage validés en Phase 4 n'ont pas été modifiés : décision à prendre.
+
+Fuite `ObjectDB` à la fin de `survival_tests` (7 instances `AudioStreamWAV`/`AudioStreamPlaybackWAV` : sons encore en lecture à la fermeture) : préexistante, 6 instances au commit `7446fcd`, vérifié dans un worktree temporaire.
+
+### 2026-11-27 — Correctif missile air-air (guidage anticipé)
+
+Anomalie : le missile air-air ne touchait jamais un avion en ligne droite (poursuite pure, perte de verrouillage par le cône à ~3 m, raté à 2,6 m). Correctif : `lead_factor = 1.0` dans `air_to_air_missile.tres` (mécanisme d'interception du sol-air réutilisé), aucun autre paramètre modifié.
+
+Nouvelle suite : `tests/enemies/pursuit_scenarios.gd` — profils, planning, `PlayerAircraft`, esquive et leurres RÉELS ; impact = recouvrement rayon d'impact / boîte de la hurtbox, ignoré pendant la protection de l'esquive. Trace détaillée (distance, vitesses, angle de poursuite, verrouillage, raison de fin, toutes les 0,25 s) : `build/diagnostics/pursuit_trace.txt`. Option `-- --probe` : balayage des distances de déclenchement.
+
+Commande : `& "C:\Program Files\Godot\Godot.exe" --headless --path . --script res://tests/enemies/pursuit_scenarios.gd`
+
+| Scénario (air-air, approche droite / gauche) | Résultat mesuré |
+|---|---|
+| A ligne droite | impact 3,37 s / 3,37 s, sans perte de verrouillage, angle de poursuite max 5,6° |
+| B montée 20° | impact 3,53 s / 3,53 s (angle d'anticipation 18,5°) |
+| C descente 20° | impact 3,57 s / 3,57 s (20,0°) |
+| D virage 90° dès 1,5 s | impact / évité (durée de vie, passage à 13,8 m) — dépend du côté |
+| E demi-tour dès 1,5 s | évité / évité (passage à 25,7 m / 37,0 m) |
+| F esquive tardive à 30 m (≈ 0,35 s) | évité / évité (verrouillage perdu par le cône, passage à 4,9 m) |
+| G leurre à 120 m | missile détourné, explose sur le leurre / idem |
+| H virage serré à 60 m | trop tard : impact / impact |
+| H virage serré à 100 m | évité / évité (cône dépassé, passage à 5,7 m / 9,7 m) |
+| Rotation | jamais plus de 40 °/s (max mesuré 40,0) sur toutes les trajectoires |
+| Nettoyage après raté | menace conservée jusqu'à 40 m réels puis retirée (4 ratés) ; durée de vie respectée |
+| Accumulation | 90 s d'apparitions en virage continu : max 6 actives (= `max_active`), 16 nœuds constants (pool) |
+
+Balayage (`--probe`) : esquive efficace de 15 à 50 m ; virage serré efficace à partir de ~80 m ; leurre efficace à 80, 120 et 160 m.
+
+Le critère « poursuite stable » tolère 30° (moitié du cône) : avec l'anticipation, le cap vise le point d'interception et non l'avion ; l'angle mesuré vaut l'angle d'anticipation (≈ 20° en montée/descente). Un premier seuil de 10° (non justifié) a échoué sur B et C et a été remplacé.
+
+Mutants (code volontairement cassé, suite relancée, code restauré) : 5/5 détectés.
+
+| Mutant | Échecs |
+|---|---|
+| air-air en poursuite pure (`lead_factor` 0) | 9 (A, B, C) |
+| nettoyage à 10 m au lieu de 40 m | 1 (nettoyage) |
+| virage non borné | 5 (rotation 883 °/s, esquive, virage 100 m, nettoyage) |
+| leurre sans effet | 2 (G) |
+| cône supprimé | 3 (virage 100 m, nettoyage) |
+
+Non-régression : smoke 14/14, vol 77/77, survie 135/135, menaces 122/122 (attente `lead_factor` air-air 1,0), indicateurs 23/23, poursuite 30/30 ; scène `flight_test.tscn` headless sans erreur.
+
+Appareil SM-A235F (APK debug) : sans aucune entrée, le premier air-air apparaît (marqueur rouge), converge et touche l'avion en ligne droite (barre de vie −35 % = dégâts air-air) entre 8,3 et 10 s après le lancement. Leurre tapé à ~7,1 s : aucun dégât ; à ~7,6 s : trop tard. Esquive tapée à ~7,0 s : le missile passe à côté, aucun dégât ; à 7,2-8,6 s (6 essais) : trop tard. Latence de `adb input` non mesurée (~0,2-0,4 s), donc les instants exacts sont approximatifs.
+
+## Protocole de test manuel — vol libre (SM-A235F)
+
+APK : `build/android/skydodge_debug.apk` (installé). Accueil → TEST DE VOL.
+
+| # | Geste | Attendu |
+|---|---|---|
+| 1 | Joystick tenu à droite + BOOST tenu (2 doigts) | Virage plus serré et plus rapide, anneau du bouton qui baisse, champ de vision élargi |
+| 2 | Joystick tenu + ESQUIVE, puis + FLARES (2 doigts) | Tonneau dans la direction du joystick, leurre sous l'avion, le virage continue |
+| 3 | Demi-tour complet avec un losange rouge en approche | Le missile suit le demi-tour ; un virage serré peut lui faire perdre le verrouillage |
+| 4 | Lanceur orange qui clignote, passer en travers | Le missile sol-air vise devant l'avion (anticipation) ; virage serré ou leurre pour l'éviter |
+| 5 | Menace hors écran (derrière, au-dessus) | Icône au bord de l'écran (flèche rouge / losange orange / carré magenta), jamais sous un bouton ; disparaît quand la menace est visible |
+| 6 | Voler tout droit vers le bord (~1 min) | Virage de retour progressif, sans à-coup |
+| 7 | Piquer jusqu'à l'eau et relâcher | L'avion glisse sur l'eau, jauge qui baisse chaque seconde, aucune remontée seule ; tirer le joystick pour remonter |
+| 8 | Monter jusqu'au plafond | L'assiette est ramenée vers le bas, plafond infranchissable |
+| 9 | Relâcher le joystick en virage montant | Retour progressif à l'horizontale |
+| 10 | Sons (volume du téléphone monté) | Souffle au boost et à l'esquive, « pop » au leurre, bip grave au refus : **audibles ?** |
+
 ## Protocole de test manuel — systèmes de survie (SM-A235F)
 
 APK : `build/android/skydodge_debug.apk` (installé). Accueil → TEST DE VOL.

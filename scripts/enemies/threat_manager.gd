@@ -70,21 +70,35 @@ func spawn_default(type: Type) -> Threat:
 	if not is_instance_valid(target):
 		return null
 	var p: Vector3 = target.global_position
+	# Repère horizontal du cap de la cible : les décalages du planning (X droite,
+	# Y haut, Z négatif = devant) suivent l'orientation du joueur.
+	var hb: Basis = heading_basis()
 	match type:
 		Type.AIR_TO_AIR:
 			var o: Vector3 = schedule.air_to_air_offset
 			var side: float = 1.0 if _rng.randf() < 0.5 else -1.0
-			var start := Vector3(p.x + o.x * side, p.y + o.y, p.z + o.z)
+			var start: Vector3 = p + hb * Vector3(o.x * side, o.y, o.z)
 			return spawn(type, start, p - start)
 		Type.SURFACE_TO_AIR:
-			var x: float = p.x + _rng.randf_range(-schedule.surface_to_air_spread, schedule.surface_to_air_spread)
-			return spawn(type, Vector3(x, 1.5, p.z - schedule.surface_to_air_distance), Vector3.UP)
+			var x: float = _rng.randf_range(-schedule.surface_to_air_spread, schedule.surface_to_air_spread)
+			var ground: Vector3 = p + hb * Vector3(x, 0.0, -schedule.surface_to_air_distance)
+			return spawn(type, Vector3(ground.x, 1.5, ground.z), Vector3.UP)
 		Type.KAMIKAZE:
 			var s: Vector2 = schedule.kamikaze_spread
-			var start := Vector3(p.x + _rng.randf_range(-s.x, s.x), maxf(p.y + _rng.randf_range(-s.y, s.y), 3.0),
-				p.z - schedule.kamikaze_distance)
+			var start: Vector3 = p + hb * Vector3(_rng.randf_range(-s.x, s.x), _rng.randf_range(-s.y, s.y),
+				-schedule.kamikaze_distance)
+			start.y = maxf(start.y, 3.0)
 			return spawn(type, start, p - start)
 	return null
+
+
+## Rotation horizontale correspondant au cap de la cible (avant = -Z local).
+func heading_basis() -> Basis:
+	var f: Vector3 = -target.global_basis.z
+	f.y = 0.0
+	if f.length_squared() < 0.0001:
+		return Basis.IDENTITY
+	return Basis.looking_at(f.normalized(), Vector3.UP)
 
 
 ## Active une menace libre du pool. Retourne null si le pool ou le plafond est atteint.

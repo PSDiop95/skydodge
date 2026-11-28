@@ -28,6 +28,10 @@ func _run() -> void:
 	await _test_launcher_same_frame()
 	await _test_launcher_retire()
 	_test_detection_time()
+	await _test_spawn_relative_to_heading()
+	await _test_pursuit_after_u_turn()
+	await _test_cleanup_real_distance()
+	await _test_surface_to_air_lead()
 	await _test_detection_marker()
 	await _test_collision_damage()
 	await _test_single_hit_and_destroyed()
@@ -48,8 +52,9 @@ func _expect(condition: bool, label: String) -> void:
 
 func _new_aircraft() -> PlayerAircraft:
 	var a: PlayerAircraft = (load(AIRCRAFT_SCENE) as PackedScene).instantiate()
-	a.set_process(false)
 	root.add_child(a)
+	# Après add_child : `_ready` réactiverait le processing.
+	a.set_process(false)
 	return a
 
 
@@ -489,6 +494,168 @@ func _test_feedback() -> void:
 
 # --- Intégration dans la scène de vol ---------------------------------------
 
+# --- Vol libre : menaces relatives au cap ------------------------------------
+
+## Coordonnées de `p` dans le repère horizontal du cap de `target` (Z- = devant).
+func _local_to_heading(target: Node3D, p: Vector3) -> Vector3:
+	var f: Vector3 = -target.global_basis.z
+	f.y = 0.0
+	var hb := Basis.looking_at(f.normalized(), Vector3.UP)
+	return hb.inverse() * (p - target.global_position)
+
+
+func _test_spawn_relative_to_heading() -> void:
+	var target: Node3D = _new_target(Vector3(200, 60, -300))
+	var m: ThreatManager = _new_manager(target)
+	await physics_frame
+	var sched: ThreatSpawnSchedule = m.schedule
+	for deg: float in [0.0, 90.0, 180.0, -135.0]:
+		target.rotation = Vector3(deg_to_rad(15.0), deg_to_rad(deg), deg_to_rad(-30.0))  # assiette + roulis ignorés
+		m.clear_all()
+		var aam: Threat = m.spawn_default(ThreatManager.Type.AIR_TO_AIR)
+		var sam: Threat = m.spawn_default(ThreatManager.Type.SURFACE_TO_AIR)
+		var drone: Threat = m.spawn_default(ThreatManager.Type.KAMIKAZE)
+		var la: Vector3 = _local_to_heading(target, aam.global_position)
+		var ls: Vector3 = _local_to_heading(target, sam.global_position)
+		var ld: Vector3 = _local_to_heading(target, drone.global_position)
+		_expect(is_equal_approx(la.z, sched.air_to_air_offset.z) and is_equal_approx(absf(la.x), absf(sched.air_to_air_offset.x)),
+			"cap %d° : air-air devant, sur un flanc, dans le repère du joueur" % deg)
+		_expect(is_equal_approx(ls.z, -sched.surface_to_air_distance) and absf(ls.x) <= sched.surface_to_air_spread + 0.01
+			and sam.global_position.y < 3.0, "cap %d° : sol-air au sol devant le joueur" % deg)
+		_expect(is_equal_approx(ld.z, -sched.kamikaze_distance), "cap %d° : drone devant le joueur" % deg)
+		# Contrôle indépendant du repère : cap explicite (avant = (-sin, 0, -cos)).
+		var fwd_h := Vector3(-sin(deg_to_rad(deg)), 0.0, -cos(deg_to_rad(deg)))
+		var tp: Vector3 = target.global_position
+		_expect((aam.global_position - tp).dot(fwd_h) > 200.0 and (sam.global_position - tp).dot(fwd_h) > 200.0
+			and (drone.global_position - tp).dot(fwd_h) > 200.0, "cap %d° : les 3 menaces devant selon le cap explicite" % deg)
+		_expect(aam.velocity.normalized().dot((target.global_position - aam.global_position).normalized()) > 0.99
+			and drone.velocity.normalized().dot((target.global_position - drone.global_position).normalized()) > 0.99,
+			"cap %d° : menaces lancées vers le joueur" % deg)
+	m.queue_free()
+	target.queue_free()
+	await process_frame
+
+
+## Missile qui poursuit l'avion par l'arrière ; l'avion fait un demi-tour complet.
+func _test_pursuit_after_u_turn() -> void:
+	var a: PlayerAircraft = _new_aircraft()
+	await process_frame
+	a.reset_orientation(Vector3(0, 100, 0), 0.0)
+	var t: Threat = _new_threat(AAM_SCENE)
+	await process_frame
+	t.activate(Vector3(0, 100, 120), Vector3.FORWARD, a)
+	t.set_process(false)
+	# Hors manager, l'expiration n'émet que le signal (pas de désactivation).
+	var expired: Array[bool] = [false]
+	t.expired.connect(func(_t: Threat) -> void: expired[0] = true)
+	var d0: float = t.global_position.distance_to(a.global_position)
+	var turned: float = 0.0
+	var alive: bool = true
+	var locked: bool = true
+	a.input_vector = Vector2(-1, 0)
+	var min_d: float = d0
+	for i: int in int(6.0 / DT):
+		var h0: float = a.heading
+		a.step(DT)
+		turned += wrapf(a.heading - h0, -PI, PI)
+		if turned >= PI:
+			a.input_vector = Vector2.ZERO
+		t.step(DT)
+		if turned < PI:
+			alive = alive and not expired[0]
+			locked = locked and t.has_lock
+		min_d = minf(min_d, t.global_position.distance_to(a.global_position))
+	_expect(turned >= PI, "l'avion a effectué un demi-tour (%.0f°)" % rad_to_deg(turned))
+	_expect(alive and locked, "verrouillage conservé, missile jamais retiré pendant le demi-tour (nettoyage hors axe Z)")
+	_expect(min_d < 15.0, "le missile poursuit et rattrape l'avion après le demi-tour (min %.1f m)" % min_d)
+	t.queue_free()
+	a.queue_free()
+	await process_frame
+
+
+func _test_cleanup_real_distance() -> void:
+	var target: Node3D = _new_target(Vector3(0, 50, 0))
+	target.rotation.y = PI  # le joueur vole vers +Z : l'ancien critère « z > cible + 40 » serait faux
+	var t: Threat = _new_threat(DRONE_SCENE)
+	await process_frame
+	var expired: Array[bool] = [false]
+	t.expired.connect(func(_t: Threat) -> void: expired[0] = true)
+	# Devant le joueur, en approche, à z > cible, SANS verrouillage : conservée
+	# (l'ancien critère « z > cible + 40 » la retirerait).
+	t.activate(Vector3(0, 50, 200), Vector3.FORWARD, target)
+	t.set_process(false)
+	t.has_lock = false
+	for i: int in 10:
+		t.step(DT)
+	_expect(not expired[0], "menace en approche devant le joueur (z monde > cible) conservée")
+	# Sans verrouillage et s'éloignant au-delà de 40 m : retirée.
+	t.activate(Vector3(0, 50, -60), Vector3.FORWARD, target)
+	t.set_process(false)
+	t.has_lock = false
+	t.step(DT)
+	_expect(expired[0], "menace sans verrouillage qui s'éloigne : retirée")
+	# Sans verrouillage mais en approche : conservée.
+	expired[0] = false
+	t.activate(Vector3(0, 50, -60), Vector3.BACK, target)
+	t.set_process(false)
+	t.has_lock = false
+	t.step(DT)
+	_expect(not expired[0], "menace sans verrouillage en approche : conservée")
+	# Trop loin dans n'importe quelle direction : retirée.
+	t.activate(Vector3(Threat.DESPAWN_DISTANCE + 10.0, 50, 0), Vector3.LEFT, target)
+	t.set_process(false)
+	t.step(DT)
+	_expect(expired[0], "menace au-delà de %.0f m : retirée" % Threat.DESPAWN_DISTANCE)
+	t.queue_free()
+	target.queue_free()
+	await process_frame
+
+
+## Distance minimale d'un missile sol-air déjà en poursuite (200 m de haut, vitesse max)
+## contre un avion qui le croise à 40 m/s.
+func _sam_min_distance(lead: float, start_x: float) -> float:
+	var a: PlayerAircraft = _new_aircraft()
+	await process_frame
+	a.reset_orientation(Vector3(start_x, 60, -250), -PI * 0.5)  # vole vers +X
+	var t: SurfaceToAirMissile = _new_threat(SAM_SCENE)
+	await process_frame
+	t.profile = t.profile.duplicate()
+	t.profile.lead_factor = lead
+	var start := Vector3(0, 60, 0)
+	t.activate(start, a.global_position - start, a)
+	t.set_process(false)
+	t.phase = SurfaceToAirMissile.Phase.PURSUIT
+	t.speed = t.profile.max_speed
+	t.heading = (a.global_position - start).normalized()
+	var min_d: float = INF
+	for i: int in int(8.0 / DT):
+		a.step(DT)
+		t.step(DT)
+		min_d = minf(min_d, t.global_position.distance_to(a.global_position))
+	t.queue_free()
+	a.queue_free()
+	await process_frame
+	return min_d
+
+
+func _test_surface_to_air_lead() -> void:
+	var sam: ThreatProfile = load("res://resources/enemies/surface_to_air_missile.tres")
+	var aam: ThreatProfile = load("res://resources/enemies/air_to_air_missile.tres")
+	var drone: ThreatProfile = load("res://resources/enemies/kamikaze_drone.tres")
+	_expect(sam.lead_factor == 1.0 and aam.lead_factor == 1.0 and drone.lead_factor == 0.0,
+		"anticipation : missiles sol-air et air-air (1,0), drone en poursuite pure")
+	# Temps d'interception : cible fixe = distance / vitesse ; cible plus rapide qui fuit = 0.
+	_expect(is_equal_approx(Threat.intercept_time(Vector3(0, 0, -100), Vector3.ZERO, 50.0), 2.0)
+		and Threat.intercept_time(Vector3(0, 0, -100), Vector3(0, 0, -64), 50.0) == 0.0
+		and Threat.intercept_time(Vector3(0, 0, -1000), Vector3(40, 0, 0), 50.0) == Threat.MAX_LEAD_TIME,
+		"temps d'interception : exact, nul sans solution, borné")
+	for sx: float in [-100.0, -200.0, -300.0]:
+		var pure: float = await _sam_min_distance(0.0, sx)
+		var lead: float = await _sam_min_distance(sam.lead_factor, sx)
+		_expect(lead < 2.0 and lead < pure,
+			"sol-air anticipé intercepte un avion qui croise depuis x=%d (%.1f m contre %.1f m en poursuite pure)" % [sx, lead, pure])
+
+
 func _test_flight_scene() -> void:
 	var scene: Node = (load(FLIGHT_SCENE) as PackedScene).instantiate()
 	root.add_child(scene)
@@ -510,9 +677,10 @@ func _test_flight_scene() -> void:
 	scene.call("respawn_for_test")
 	_expect(a.is_processing() and tm.auto_spawn and tm.active_count() == 0
 		and h.state == AircraftHealth.State.NORMAL, "réapparition de test")
-	var z: float = a.position.z
+	var p0: Vector3 = a.position
+	var f0: Vector3 = a.forward()
 	for i: int in 10:
 		await process_frame
-	_expect(a.position.z < z, "pilotage toujours actif après réapparition")
+	_expect((a.position - p0).dot(f0) > 0.0, "pilotage toujours actif après réapparition")
 	scene.queue_free()
 	await process_frame

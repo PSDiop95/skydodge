@@ -195,25 +195,36 @@ func _test_boost_refusal() -> void:
 	await process_frame
 
 
+## Cap quelconque (≠ 0) : prouve que les tests ne dépendent d'aucun axe monde.
+const TEST_HEADING: float = 2.0
+const TEST_START: Vector3 = Vector3(0, 100, 0)
+
+
 func _test_boost_speed() -> void:
 	var a: PlayerAircraft = _new_aircraft()
 	var p: AircraftFlightProfile = a.profile
+	var turn: float = deg_to_rad(p.turn_rate_degrees)
+	a.reset_orientation(TEST_START, TEST_HEADING)
 	a.input_vector = Vector2(1, 0)
 	_steps(a, 1.5)
-	var normal_x: float = a.velocity.x
-	_expect(_near(a.velocity.z, -p.forward_speed), "sans boost : vitesse avant normale")
-	a.position = Vector3(a.bounds.center().x, a.bounds.center().y, a.position.z)
+	_expect(_near(a.velocity.length(), p.forward_speed) and a.velocity.normalized().dot(a.forward()) > 0.9999,
+		"sans boost : vitesse de croisière selon l'axe avant local")
+	_expect(_near(absf(a.yaw_rate), turn, 0.01), "sans boost : virage au taux nominal")
 	a.boost.press()
 	_steps(a, 0.5)
-	_expect(_near(a.velocity.z, -p.forward_speed * 1.6), "boost : vitesse avant ×1,6 (%.1f)" % a.velocity.z)
-	a.position = Vector3(a.bounds.center().x - 3.0, a.bounds.center().y, a.position.z)
-	a.velocity.x = normal_x
+	_expect(_near(a.velocity.length(), p.forward_speed * 1.6) and a.velocity.normalized().dot(a.forward()) > 0.9999,
+		"boost en virage : ×1,6 selon l'axe avant local (%.1f m/s)" % a.velocity.length())
 	_steps(a, 0.6)
-	_expect(a.velocity.x > normal_x + 1.0 and a.velocity.x <= p.lateral_speed * 1.25 + 0.01,
-		"boost : vitesse latérale vers ×1,25, bornée (%.2f)" % a.velocity.x)
+	_expect(absf(a.yaw_rate) > turn * 1.15 and absf(a.yaw_rate) <= turn * 1.25 + 0.0001,
+		"boost : maniabilité vers ×1,25, bornée (%.1f°/s)" % rad_to_deg(absf(a.yaw_rate)))
+	# Boost en montée : toujours le long de l'axe avant (aucune composante monde imposée).
+	a.input_vector = Vector2(0, 1)
+	_steps(a, 0.5)
+	_expect(a.pitch > deg_to_rad(15.0) and a.velocity.normalized().dot(a.forward()) > 0.9999
+		and a.velocity.y > 0.0, "boost en montée : accélération le long de l'axe avant incliné")
 	a.boost.release()
 	a.step(DT)
-	_expect(_near(a.velocity.z, -p.forward_speed), "après boost : vitesse avant normale")
+	_expect(_near(a.velocity.length(), p.forward_speed), "après boost : vitesse de croisière")
 	a.queue_free()
 	await process_frame
 
@@ -225,7 +236,7 @@ func _test_boost_not_invulnerable() -> void:
 	var h: AircraftHealth = a.get_node("Health")
 	a.boost.press()
 	_expect(not h.is_protected(), "boost actif : aucune protection")
-	var t: Threat = m.spawn(ThreatManager.Type.AIR_TO_AIR, a.global_position + Vector3(0, 0, -12), Vector3.BACK)
+	var t: Threat = m.spawn(ThreatManager.Type.AIR_TO_AIR, a.global_position + a.forward() * 12.0, -a.forward())
 	for i: int in 90:
 		await physics_frame
 		if not t.active:
@@ -252,13 +263,27 @@ func _test_flare_stock() -> void:
 		"chaque largage a un identifiant distinct")
 	_expect(fc.deploy() == null and fc.stock == 0 and refused[0] == 1, "stock vide : largage refusé")
 	_expect(launched[0].visible and launched[0].active, "leurre largué visible et actif")
-	var z0: float = launched[0].global_position.z
+	var p0: Vector3 = launched[0].global_position
 	var y0: float = launched[0].global_position.y
 	for i: int in 30:
+		a.step(DT)
 		launched[0].step(DT)
+	_expect((launched[0].global_position - a.global_position).dot(a.forward()) < 0.0,
+		"après 0,5 s, le leurre est derrière l'avion")
 	_expect(launched[0].global_position.y < y0, "le leurre tombe (animation de largage)")
-	_expect(launched[0].global_position.z > z0 - a.profile.forward_speed * 0.5,
+	_expect((launched[0].global_position - p0).dot(a.forward()) < a.profile.forward_speed * 0.5,
 		"le leurre reste en arrière de l'avion")
+	# Largage dans le repère de trajectoire : cap quelconque, en montée.
+	fc.reset()
+	a.reset_orientation(TEST_START, TEST_HEADING)
+	a.pitch = deg_to_rad(30.0)
+	a.step(0.0)
+	var fp: FlareProfile = fc.profile
+	var frame: Basis = a.flight_basis()
+	var f: Flare = fc.deploy()
+	_expect(f.global_position.is_equal_approx(a.global_position + frame * fp.eject_offset)
+		and f.velocity.is_equal_approx(a.velocity * fp.inherit_velocity + frame * fp.eject_velocity),
+		"largage : point et vitesse d'éjection dans le repère local de l'avion")
 	fc.reset()
 	_expect(fc.stock == 3, "reset : stock plein")
 	a.queue_free()
@@ -536,23 +561,45 @@ func _test_dodge_direction_and_control() -> void:
 	_expect(d.resolve_direction(Vector2(0.1, 0.0), -0.4) == Vector2.RIGHT, "joystick neutre, roulis à droite : droite")
 	_expect(d.resolve_direction(Vector2.ZERO, 0.4) == Vector2.LEFT, "joystick neutre, roulis à gauche : gauche")
 	_expect(d.resolve_direction(Vector2.ZERO, 0.0) == Vector2.RIGHT, "à plat et au neutre : droite par défaut")
-	var x0: float = a.position.x
+	# Esquive selon l'orientation de l'avion : déplacement le long de son axe droit local.
+	a.reset_orientation(TEST_START, TEST_HEADING)
+	var right: Vector3 = a.flight_basis().x
+	var p0: Vector3 = a.position
 	d.try_dodge(Vector2.ZERO, 0.4)
 	_steps(a, 0.5)
-	var dx: float = a.position.x - x0
-	_expect(dx < -4.0, "esquive à gauche : déplacement net (%.2f m)" % dx)
-	# Contrôle conservé : joystick opposé pendant la manœuvre réduit la course.
-	a.position.x = a.bounds.center().x
-	a.velocity = Vector3.ZERO
+	var moved: Vector3 = a.position - p0
+	var lateral: Vector3 = moved - a.forward() * moved.dot(a.forward())
+	var dx: float = moved.dot(right)
+	_expect(dx < -4.0 and lateral.normalized().dot(-right) > 0.99,
+		"esquive à gauche : déplacement net le long de l'axe gauche local (%.2f m)" % dx)
+	# Esquive vers le haut en montée : suit l'axe haut (incliné) de la trajectoire.
+	a.reset_orientation(TEST_START, TEST_HEADING)
 	d.reset()
-	x0 = a.position.x
+	a.pitch = deg_to_rad(40.0)
+	a.step(0.0)
+	var up: Vector3 = a.flight_basis().y
+	var fwd: Vector3 = a.forward()
+	p0 = a.position
+	d.try_dodge(Vector2(0, 1), 0.0)
+	a.input_vector = Vector2(0, 1)  # assiette tenue (pas de retour à plat)
+	_steps(a, 0.1)
+	# Poussée mesurée directement : une projection du déplacement hors de l'axe avant
+	# ne distinguerait pas le haut monde du haut de trajectoire.
+	var thrust: Vector3 = a.dodge_velocity()
+	_expect(thrust.length() > 1.0 and thrust.normalized().dot(a.flight_basis().y) > 0.999 and absf(up.y) < 0.9,
+		"esquive vers le haut en montée : poussée selon l'axe haut incliné de la trajectoire")
+	# Contrôle conservé : joystick opposé pendant la manœuvre réduit la course.
+	a.reset_orientation(TEST_START, TEST_HEADING)
+	d.reset()
+	p0 = a.position
 	d.try_dodge(Vector2.ZERO, 0.4)
 	a.input_vector = Vector2(1, 0)
 	_steps(a, 0.5)
-	var dx_ctrl: float = a.position.x - x0
-	_expect(dx_ctrl > dx + 1.0 and a.velocity.x > 0.0,
+	var dx_ctrl: float = (a.position - p0).dot(right)
+	_expect(dx_ctrl > dx + 1.0 and a.velocity.dot(right) > 0.0,
 		"joystick actif pendant l'esquive (%.2f m contre %.2f m)" % [dx_ctrl, dx])
 	_expect(absf(d.roll_angle()) < 0.001 and not d.active, "roulis d'esquive nul après la manœuvre")
+	a.input_vector = Vector2.ZERO
 	d.reset()
 	d.try_dodge(Vector2.RIGHT, 0.0)
 	_steps(a, 0.225)
@@ -563,25 +610,43 @@ func _test_dodge_direction_and_control() -> void:
 
 func _test_dodge_bounds() -> void:
 	var a: PlayerAircraft = _new_aircraft()
-	var fb: FlightBounds = a.bounds
-	var bmax := Vector2(fb.max_x, fb.max_y)
-	a.position = Vector3(bmax.x - 0.5, bmax.y - 0.5, 0.0)
+	var z: FlightZone = a.zone
+	# Plafond : esquive vers le haut + boost juste sous le plafond.
+	a.reset_orientation(Vector3(0, z.ceiling - 0.5, 0), TEST_HEADING)
 	a.dodge.try_dodge(Vector2(1, 1), 0.0)
 	a.boost.press()
 	var ok: bool = true
 	for i: int in 40:
 		a.step(DT)
-		ok = ok and a.position.x <= bmax.x + 0.0001 and a.position.y <= bmax.y + 0.0001
-	_expect(ok, "esquive + boost contre la limite : limites jamais dépassées")
-	var bmin := Vector2(fb.min_x, fb.min_y)
+		ok = ok and a.position.y <= z.ceiling + 0.0001
+	_expect(ok, "esquive + boost sous le plafond : plafond jamais dépassé")
+	# Eau : esquive vers le bas au ras de l'eau.
+	a.boost.release()
 	a.dodge.reset()
-	a.position = Vector3(bmin.x + 0.5, bmin.y + 0.5, a.position.z)
+	a.reset_orientation(Vector3(0, z.min_altitude() + 0.5, 0), TEST_HEADING)
 	a.dodge.try_dodge(Vector2(-1, -1), 0.0)
 	ok = true
 	for i: int in 40:
 		a.step(DT)
-		ok = ok and a.position.x >= bmin.x - 0.0001 and a.position.y >= bmin.y - 0.0001
-	_expect(ok, "esquive vers le bas-gauche : limites basses respectées")
+		ok = ok and a.position.y >= z.min_altitude() - 0.0001
+	_expect(ok, "esquive vers le bas au ras de l'eau : l'eau n'est jamais traversée")
+	# Rayon : esquives répétées vers l'extérieur depuis le bord. Pas de mur (décision
+	# validée) : le dépassement est borné par une course d'esquive, puis le virage de
+	# retour ramène l'avion.
+	var dp: DodgeProfile = a.dodge.profile
+	var course: float = dp.thrust_speed * dp.duration
+	a.dodge.reset()
+	a.reset_orientation(Vector3(z.radius - 1.0, 100, 0), 0.0)  # cap 0 : axe droit = +X = extérieur
+	var max_d: float = 0.0
+	for i: int in int(12.0 / DT):
+		if a.dodge.is_available():
+			var outward: bool = a.flight_basis().x.dot(Vector3(a.position.x, 0.0, a.position.z)) > 0.0
+			a.dodge.try_dodge(Vector2.RIGHT if outward else Vector2.LEFT, 0.0)
+		a.step(DT)
+		max_d = maxf(max_d, z.horizontal_distance(a.position))
+	_expect(max_d <= z.radius + course,
+		"esquives vers l'extérieur : dépassement du rayon borné à une course (max %.1f m, course %.1f m)" % [max_d, course])
+	_expect(z.horizontal_distance(a.position) < z.radius, "le virage de retour ramène l'avion dans la zone")
 	a.queue_free()
 	await process_frame
 
@@ -675,20 +740,23 @@ func _test_interactions() -> void:
 	# Poussée d'esquive identique avec ou sans boost.
 	var a: PlayerAircraft = _new_aircraft()
 	var b: PlayerAircraft = _new_aircraft()
+	a.reset_orientation(TEST_START, TEST_HEADING)
+	b.reset_orientation(TEST_START, TEST_HEADING)
 	a.boost.press()
 	a.dodge.try_dodge(Vector2.RIGHT, 0.0)
 	b.dodge.try_dodge(Vector2.RIGHT, 0.0)
 	var same: bool = true
-	var xa0: float = a.position.x
-	var xb0: float = b.position.x
+	var right: Vector3 = a.flight_basis().x
+	var pa0: Vector3 = a.position
+	var pb0: Vector3 = b.position
 	for i: int in 27:
 		a.step(DT)
 		b.step(DT)
 		same = same and a.dodge_velocity().is_equal_approx(b.dodge_velocity())
 	_expect(same, "poussée d'esquive non multipliée par le boost")
-	_expect(_near(a.position.x - xa0, b.position.x - xb0, 0.001),
+	_expect(_near((a.position - pa0).dot(right), (b.position - pb0).dot(right), 0.001),
 		"joystick neutre : même déplacement latéral avec ou sans boost")
-	_expect(a.boost.active and a.dodge.active == b.dodge.active and a.velocity.z < b.velocity.z,
+	_expect(a.boost.active and a.dodge.active == b.dodge.active and a.velocity.length() > b.velocity.length(),
 		"boost et esquive simultanés : les deux actifs, avance plus rapide avec boost")
 	# Leurres indépendants.
 	var fc: FlareController = a.get_node("Flares")
@@ -710,6 +778,27 @@ func _test_interactions() -> void:
 
 
 # --- Scène de vol et HUD -----------------------------------------------------
+
+## Durée (s) pendant laquelle un leurre largué en virage reste dans le champ de la caméra.
+func _flare_seen(a: PlayerAircraft, fc: FlareController, cam: ChaseCamera, input: Vector2) -> float:
+	fc.reset()
+	a.reset_orientation(TEST_START, TEST_HEADING)
+	a.input_vector = input
+	for i: int in 30:
+		a.step(DT)
+	cam.snap()
+	var f: Flare = fc.deploy()
+	var seen: float = 0.0
+	var t: float = 0.0
+	while f.active and t < 3.0:
+		if cam.is_position_in_frustum(f.global_position):
+			seen += DT
+		a.step(DT)
+		f.step(DT)
+		cam.follow(DT)
+		t += DT
+	return seen
+
 
 func _test_flight_scene_integration() -> void:
 	var scene: Node = (load(FLIGHT_SCENE) as PackedScene).instantiate()
@@ -757,6 +846,17 @@ func _test_flight_scene_integration() -> void:
 		cam.follow(DT)
 		t_flare += DT
 	_expect(seen >= 1.0, "leurre visible à la caméra pendant au moins 1 s (%.2f s)" % seen)
+	# Visibilité du leurre selon le virage, cap quelconque. Le leurre garde la trajectoire
+	# tangente pendant que la caméra suit l'avion : plus le virage est serré, plus il sort
+	# tôt du champ (mesuré : 1,37 s en ligne droite, 0,50 s joystick à fond). Seuil de
+	# 1 s exigé en virage léger ; plancher de 0,4 s en virage serré (point ouvert).
+	var light: float = _flare_seen(a, fc, cam, Vector2(0.1, 0.0))
+	_expect(light >= 1.0, "virage léger, cap quelconque : leurre visible au moins 1 s (%.2f s)" % light)
+	var climb: float = _flare_seen(a, fc, cam, Vector2(0.0, 0.5))
+	_expect(climb >= 0.4, "montée : leurre visible au moins 0,4 s (%.2f s)" % climb)
+	var hard: float = _flare_seen(a, fc, cam, Vector2(1.0, 0.4))
+	_expect(hard >= 0.4, "virage serré : leurre visible au moins 0,4 s (%.2f s)" % hard)
+	a.input_vector = Vector2.ZERO
 	Input.action_press(&"dodge")
 	await process_frame
 	Input.action_release(&"dodge")

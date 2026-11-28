@@ -1,13 +1,12 @@
 extends Node3D
-## Scène de validation Phases 2-4 : pilotage + caméra au-dessus d'un océan provisoire,
-## menaces, dégâts et systèmes de survie (boost, leurres, esquive). Combine les entrées (joystick prioritaire, clavier en secours),
-## gère la pause, relie menaces/dégâts/effets par signaux et recycle des repères
-## latéraux pour rendre la vitesse perceptible.
+## Scène de validation : vol libre 3D au-dessus d'un océan provisoire, menaces, dégâts
+## et systèmes de survie (boost, leurres, esquive). Combine les entrées (joystick
+## prioritaire, clavier en secours), gère la pause, relie menaces/dégâts/effets par
+## signaux. Des bouées en grille recyclée rendent la vitesse et les virages perceptibles.
 ## Après destruction : réapparition automatique de TEST (la fin de partie est en Phase 5).
 
-const MARKER_SPACING: float = 40.0
-const MARKER_COUNT: int = 16
-const MARKER_SIDE_X: float = 20.0
+## Point de réapparition de test (centre de la zone, à plat, cap 0).
+const RESPAWN_POSITION: Vector3 = Vector3(0.0, 40.0, 0.0)
 ## Délai avant la réapparition de test après destruction (s).
 const TEST_RESPAWN_DELAY: float = 3.0
 
@@ -23,7 +22,7 @@ const TEST_RESPAWN_DELAY: float = 3.0
 @onready var flares: FlareController = $PlayerAircraft/Flares
 @onready var dodge: DodgeController = $PlayerAircraft/Dodge
 
-var _markers: Array[MeshInstance3D] = []
+var markers: ReferenceMarkers
 var _respawn_left: float = 0.0
 var _boost_held: bool = false
 
@@ -32,13 +31,19 @@ func _ready() -> void:
 	_enter_playing()
 	camera.set_target(aircraft)
 	controls.pause_requested.connect(_toggle_pause)
-	_spawn_markers()
+	markers = ReferenceMarkers.new()
+	markers.name = &"ReferenceMarkers"
+	add_child(markers)
+	markers.ocean = ocean
+	markers.set_target(aircraft)
 	gauge.bind(health)
 	health.destroyed.connect(_on_aircraft_destroyed)
 	threats.threat_impacted.connect(_on_threat_impacted)
 	threats.threat_expired.connect(_on_threat_expired)
 	flares.threat_source = threats
 	controls.bind_survival(boost, flares, dodge)
+	var hud_obstacles: Array[Control] = [gauge]
+	controls.bind_threats(camera, threats, hud_obstacles)
 
 
 func _enter_playing() -> void:
@@ -55,9 +60,6 @@ func _process(delta: float) -> void:
 			respawn_for_test()
 	aircraft.input_vector = controls.get_flight_input()
 	_read_survival_input()
-	# L'océan suit l'avion ; sa texture est en coordonnées monde donc ne glisse pas.
-	ocean.global_position = Vector3(aircraft.global_position.x, 0.0, aircraft.global_position.z)
-	_recycle_markers()
 
 
 ## Traduit les actions d'InputMap (boutons tactiles ou clavier) en commandes de survie.
@@ -94,37 +96,21 @@ func _toggle_pause() -> void:
 		GameManager.change_state(GameManager.State.PLAYING)
 
 
-func _spawn_markers() -> void:
-	var mesh := BoxMesh.new()
-	mesh.size = Vector3(1.2, 24.0, 1.2)
-	var mat := StandardMaterial3D.new()
-	mat.albedo_color = Color(0.95, 0.45, 0.2)
-	mesh.material = mat
-	for i: int in MARKER_COUNT:
-		var m := MeshInstance3D.new()
-		m.mesh = mesh
-		m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-		var side: float = MARKER_SIDE_X if i % 2 == 0 else -MARKER_SIDE_X
-		m.position = Vector3(side, 12.0, -float(i / 2) * MARKER_SPACING)
-		add_child(m)
-		_markers.append(m)
-
-
-func _recycle_markers() -> void:
-	var span: float = float(MARKER_COUNT / 2) * MARKER_SPACING
-	for m: MeshInstance3D in _markers:
-		if m.position.z > aircraft.position.z + 20.0:
-			m.position.z -= span
-
-
 func _on_threat_impacted(threat: Threat) -> void:
 	explosions.flash(aircraft.global_position)
 	explosions.spawn(threat.global_position, 3.5, 0.5)
 
 
+## Distance maximale à laquelle l'expiration d'une menace produit une explosion visible.
+const EXPIRY_EXPLOSION_RANGE: float = 250.0
+
+
 func _on_threat_expired(threat: Threat) -> void:
-	# Autodestruction visible seulement si la menace est encore devant le joueur.
-	if threat.detonated_on_decoy or threat.global_position.z < aircraft.global_position.z:
+	# Autodestruction visible seulement si la menace est devant le joueur (selon son cap)
+	# et assez proche pour être vue (pas pour un retrait par distance, à 700 m).
+	var rel: Vector3 = threat.global_position - aircraft.global_position
+	var ahead: bool = rel.dot(aircraft.forward()) > 0.0 and rel.length() < EXPIRY_EXPLOSION_RANGE
+	if threat.detonated_on_decoy or ahead:
 		explosions.spawn(threat.global_position, 2.5, 0.45, Color(0.9, 0.8, 0.6))
 
 
@@ -145,7 +131,6 @@ func respawn_for_test() -> void:
 	boost.reset()
 	flares.reset()
 	dodge.reset()
-	aircraft.velocity = Vector3.ZERO
-	aircraft.position = Vector3(aircraft.bounds.center().x, aircraft.bounds.center().y, aircraft.position.z)
+	aircraft.reset_orientation(RESPAWN_POSITION, 0.0)
 	aircraft.set_process(true)
 	camera.snap()

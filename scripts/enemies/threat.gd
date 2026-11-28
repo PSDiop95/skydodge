@@ -11,8 +11,13 @@ signal expired(threat: Threat)
 ## Détournée par un leurre (Phase 4).
 signal decoyed(threat: Threat, flare: Flare)
 
-## Les menaces qui finissent plus de cette distance derrière la cible sont retirées.
+## Une menace sans verrouillage qui s'éloigne de la cible au-delà de cette distance est retirée.
 const BEHIND_CLEANUP_DISTANCE: float = 40.0
+## Au-delà de cette distance de la cible, toute menace est retirée (vol libre : la cible
+## peut s'éloigner dans n'importe quelle direction).
+const DESPAWN_DISTANCE: float = 700.0
+## Anticipation maximale (s) pour les menaces à guidage anticipé (`lead_factor`).
+const MAX_LEAD_TIME: float = 3.0
 const MIN_ALTITUDE: float = -1.0
 
 @export var profile: ThreatProfile
@@ -171,7 +176,7 @@ func pursue(delta: float) -> void:
 				or dir.angle_to(to_target) > deg_to_rad(profile.lock_cone_degrees):
 			has_lock = false
 		elif dist > 0.001:
-			var desired: Vector3 = to_target / dist
+			var desired: Vector3 = _aim_direction(to_target, dist)
 			var angle: float = dir.angle_to(desired)
 			var max_turn: float = deg_to_rad(profile.turn_rate_degrees) * delta
 			if angle > 0.0001:
@@ -181,6 +186,46 @@ func pursue(delta: float) -> void:
 				dir = dir.rotated(axis.normalized(), minf(angle, max_turn)).normalized()
 	heading = dir
 	velocity = dir * speed
+
+
+## Direction visée : la cible, ou son point d'interception anticipé si `lead_factor` > 0
+## (position + vitesse × temps de vol estimé, borné). Le cône de verrouillage reste
+## évalué sur la position RÉELLE de la cible.
+func _aim_direction(to_target: Vector3, dist: float) -> Vector3:
+	if profile.lead_factor <= 0.0:
+		return to_target / dist
+	var target_velocity := Vector3.ZERO
+	if target is PlayerAircraft:
+		target_velocity = (target as PlayerAircraft).velocity
+	elif target is Flare:
+		target_velocity = (target as Flare).velocity
+	var t_go: float = intercept_time(to_target, target_velocity, profile.max_speed)
+	var aim: Vector3 = to_target + target_velocity * t_go * profile.lead_factor
+	return aim.normalized() if aim.length_squared() > 0.000001 else to_target / dist
+
+
+## Temps (s) au bout duquel un projectile à `missile_speed` rejoint une cible au
+## décalage `rel` et de vitesse `target_velocity` constante :
+## |rel + v·t| = vm·t  ->  (v·v − vm²) t² + 2 (rel·v) t + rel·rel = 0.
+## Plus petite racine positive, bornée à MAX_LEAD_TIME ; sans solution (cible plus
+## rapide qui s'éloigne), 0 : poursuite pure.
+static func intercept_time(rel: Vector3, target_velocity: Vector3, missile_speed: float) -> float:
+	var a: float = target_velocity.length_squared() - missile_speed * missile_speed
+	var b: float = 2.0 * rel.dot(target_velocity)
+	var c: float = rel.length_squared()
+	var t: float = -1.0
+	if absf(a) < 0.0001:
+		t = -c / b if absf(b) > 0.0001 else -1.0
+	else:
+		var disc: float = b * b - 4.0 * a * c
+		if disc >= 0.0:
+			var sq: float = sqrt(disc)
+			var t1: float = (-b - sq) / (2.0 * a)
+			var t2: float = (-b + sq) / (2.0 * a)
+			var lo: float = minf(t1, t2)
+			var hi: float = maxf(t1, t2)
+			t = lo if lo > 0.0 else hi
+	return minf(t, MAX_LEAD_TIME) if t > 0.0 else 0.0
 
 
 ## Leurre éteint (ou recyclé pour un autre largage) : retour vers la cible d'origine.
@@ -204,8 +249,12 @@ func _should_expire() -> bool:
 	if age >= profile.lifetime or global_position.y < MIN_ALTITUDE:
 		return true
 	if is_instance_valid(primary_target):
-		# Axe d'avancement -Z : derrière la cible = z plus grand.
-		return global_position.z > primary_target.global_position.z + BEHIND_CLEANUP_DISTANCE
+		# Distance et direction réelles (aucun axe monde privilégié).
+		var to_target: Vector3 = primary_target.global_position - global_position
+		var dist: float = to_target.length()
+		if dist > DESPAWN_DISTANCE:
+			return true
+		return not has_lock and dist > BEHIND_CLEANUP_DISTANCE and velocity.dot(to_target) < 0.0
 	return false
 
 

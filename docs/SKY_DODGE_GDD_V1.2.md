@@ -10,6 +10,7 @@
 **Développement :** Solo  
 **Assets :** Polyfork + Hyper3D Rodin MCP + Blender  
 **Multijoueur :** Hors périmètre initial
+**Révision 2026-11-27 :** pilotage en vol libre 3D à 360° (décision validée, remplace le couloir à avancement fixe) — §3.2, §3.3, §3.5, §4, §5, §17
 
 ---
 
@@ -61,21 +62,20 @@ Les missions et factions restent fictives. Le jeu ne représente pas un conflit 
 
 ## 3.2 Pilotage
 
-Pilotage arcade simplifié.
+Pilotage arcade simplifié, en **vol libre 3D à 360°** : l'avion peut virer, faire demi-tour, monter et descendre dans toutes les directions. Ce n'est pas un simulateur.
 
-- Avancement automatique.
-- Déplacement gauche/droite.
-- Montée/descente.
-- Inclinaison visuelle.
-- Boost.
-- Esquive.
-- Leurres.
+- Avancement automatique, toujours selon l'axe avant de l'avion : 40 m/s minimum, pas de frein.
+- Joystick (mode arcade) : gauche/droite = virer, haut = monter, bas = descendre.
+- Au relâchement du joystick, retour progressif à l'horizontale, qui ne bloque jamais une manœuvre volontaire.
+- Inclinaison (roulis) réelle dans les virages.
+- Option de commandes inversées prévue (haut = descendre).
+- Boost, esquive et leurres suivent l'orientation de l'avion.
 
 Les commandes sont conçues pour le tactile.
 
 ## 3.3 Caméra
 
-Vue troisième personne, arrière de l'avion, légèrement surélevée.
+Vue troisième personne, arrière de l'avion, légèrement surélevée, qui suit sa trajectoire dans toutes les directions (virages, demi-tours, montées, descentes) à distance constante.
 
 Caméra fluide avec :
 - Suivi dynamique.
@@ -94,6 +94,13 @@ L'avion possède une jauge de résistance.
 
 Les impacts sont signalés visuellement et par le HUD.
 
+## 3.5 Zone de vol
+
+- Rayon maximal de 1 500 m : à l'approche de la limite, l'avion est ramené par un virage progressif (ni mur, ni téléportation).
+- Plafond d'altitude configurable (400 m pour le prototype), approché par une poussée progressive vers le bas.
+- L'eau est la limite basse : la toucher inflige des dégâts (20 par contact, répétés chaque seconde de contact). Aucune remontée assistée : c'est au joueur de reprendre de l'altitude.
+- Des repères visuels sur l'eau rendent la vitesse et les virages perceptibles (provisoires jusqu'au décor définitif).
+
 # 4. MENACES
 
 | Menace | Fonction |
@@ -109,16 +116,20 @@ Les appareils et systèmes ennemis sont fictifs ou stylisés.
 
 Les attaques doivent être lisibles et évitables.
 
+En vol libre, les menaces apparaissent par rapport à l'orientation du joueur et le poursuivent même après un changement complet de cap. Leur rotation reste limitée et imparfaite : un virage serré peut leur faire perdre le verrouillage. Les missiles sol-air et air-air anticipent la trajectoire du joueur (un avion qui vole droit est touché) ; le drone kamikaze le poursuit directement, plus lent mais plus agile : monter ou descendre franchement le distance.
+
+Les menaces hors écran sont signalées au bord de l'écran par un indicateur propre à chaque catégorie, masqué dès que la menace est visible.
+
 # 5. MÉCANIQUES D'ESQUIVE
 
 ## 5.1 Leurres
 Détournent certaines menaces. Stock limité et recharge.
 
 ## 5.2 Boost
-Accélération temporaire avec consommation d'énergie.
+Accélération temporaire avec consommation d'énergie, selon l'axe avant de l'avion (×1,6, soit 64 m/s) ; maniabilité accrue (×1,25) pendant le boost.
 
 ## 5.3 Esquive
-Manœuvre rapide avec temps de recharge.
+Manœuvre rapide avec temps de recharge, selon les axes de l'avion (droite/gauche, haut/bas de sa trajectoire).
 
 ## 5.4 Résistance
 Dégâts progressifs et destruction de l'appareil.
@@ -489,6 +500,7 @@ HUD :
 - Résistance.
 - Radar simplifié.
 - Alerte missile.
+- Indicateurs de menaces hors écran (par catégorie, au bord de l'écran, sans chevaucher les commandes).
 - Distance.
 - Score.
 - Chronomètre.
@@ -599,7 +611,7 @@ Phase 2 : Avion et pilotage — F-16 provisoire, avancement automatique, déplac
 
 Phase 3 : Menaces (missile air-air, missile sol-air, drone kamikaze), collisions et dégâts.
 
-Phase 4 : Systèmes de survie (boost, leurres, esquive, recharge, HUD).
+Phase 4 : Systèmes de survie (boost, leurres, esquive, recharge, HUD), puis refonte du pilotage en vol libre 3D à 360° (zone de vol, caméra libre, menaces relatives au cap, indicateurs hors écran).
 
 Phase 5 : Boucle de jeu (score, difficulté progressive, fin de partie, résultats).
 

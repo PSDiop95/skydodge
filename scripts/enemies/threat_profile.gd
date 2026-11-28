@@ -29,3 +29,7 @@ extends Resource
 @export_range(0.0, 10.0, 0.05) var wobble_frequency: float = 0.0
 ## Guidage thermique : la menace peut être détournée par un leurre (Flare).
 @export var heat_seeking: bool = false
+## Guidage anticipé (0 = poursuite pure, 1 = vise le point d'interception estimé).
+## Missiles : 1. En poursuite pure, un missile lancé de face sature son virage dans
+## les derniers mètres et rate un avion qui vole droit (diagnostic du 2026-11-27).
+@export_range(0.0, 1.5, 0.05) var lead_factor: float = 0.0
