@@ -115,18 +115,30 @@ func _on_threat_expired(threat: Threat) -> void:
 
 
 func _on_aircraft_destroyed() -> void:
-	explosions.spawn(aircraft.global_position, 9.0, 1.1)
-	aircraft.set_process(false)
-	threats.auto_spawn = false
+	_play_destruction()
 	_respawn_left = TEST_RESPAWN_DELAY
 
 
-## Outil de TEST : remet l'avion en vol (remplacé par la fin de partie en Phase 5).
+## Explosion de l'avion, avion figé, apparitions automatiques coupées.
+## Partagé avec la fin de partie du mode Survie (survival_level.gd).
+func _play_destruction() -> void:
+	explosions.spawn(aircraft.global_position, 9.0, 1.1)
+	aircraft.set_process(false)
+	threats.auto_spawn = false
+
+
+## Outil de TEST : remet l'avion en vol (le mode Survie utilise la fin de partie).
 func respawn_for_test() -> void:
 	_respawn_left = 0.0
-	threats.clear_all()
+	_reset_world()
 	threats.reset_timers()
 	threats.auto_spawn = true
+
+
+## Monde remis à neuf : menaces retirées, avion et systèmes de survie réinitialisés
+## au point de départ, caméra recalée. Ne relance aucune apparition.
+func _reset_world() -> void:
+	threats.clear_all()
 	health.reset()
 	boost.reset()
 	flares.reset()

@@ -1,0 +1,168 @@
+[gd_scene load_steps=5 format=3]
+
+[ext_resource type="Script" path="res://scripts/ui/results_screen.gd" id="1_results"]
+
+[sub_resource type="StyleBoxFlat" id="panel_style"]
+bg_color = Color(0.05, 0.11, 0.2, 0.94)
+border_width_left = 4
+border_width_top = 4
+border_width_right = 4
+border_width_bottom = 4
+border_color = Color(0.45, 0.75, 1, 0.8)
+corner_radius_top_left = 24
+corner_radius_top_right = 24
+corner_radius_bottom_right = 24
+corner_radius_bottom_left = 24
+
+[sub_resource type="StyleBoxFlat" id="button_normal"]
+bg_color = Color(0.95, 0.55, 0.12, 1)
+corner_radius_top_left = 20
+corner_radius_top_right = 20
+corner_radius_bottom_right = 20
+corner_radius_bottom_left = 20
+
+[sub_resource type="StyleBoxFlat" id="button_pressed"]
+bg_color = Color(0.75, 0.4, 0.05, 1)
+corner_radius_top_left = 20
+corner_radius_top_right = 20
+corner_radius_bottom_right = 20
+corner_radius_bottom_left = 20
+
+[node name="ResultsScreen" type="CanvasLayer"]
+layer = 10
+script = ExtResource("1_results")
+
+[node name="Dim" type="ColorRect" parent="."]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0, 0.02, 0.06, 0.6)
+
+[node name="Panel" type="PanelContainer" parent="."]
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -520.0
+offset_top = -400.0
+offset_right = 520.0
+offset_bottom = 400.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_styles/panel = SubResource("panel_style")
+
+[node name="Margin" type="MarginContainer" parent="Panel"]
+layout_mode = 2
+theme_override_constants/margin_left = 48
+theme_override_constants/margin_top = 36
+theme_override_constants/margin_right = 48
+theme_override_constants/margin_bottom = 40
+
+[node name="Content" type="VBoxContainer" parent="Panel/Margin"]
+layout_mode = 2
+theme_override_constants/separation = 12
+alignment = 1
+
+[node name="Title" type="Label" parent="Panel/Margin/Content"]
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.45, 0.35, 1)
+theme_override_font_sizes/font_size = 56
+text = "AVION DÉTRUIT"
+horizontal_alignment = 1
+
+[node name="ScoreCaption" type="Label" parent="Panel/Margin/Content"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.7, 0.82, 0.95, 1)
+theme_override_font_sizes/font_size = 34
+text = "SCORE"
+horizontal_alignment = 1
+
+[node name="ScoreValue" type="Label" parent="Panel/Margin/Content"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_font_sizes/font_size = 128
+text = "0"
+horizontal_alignment = 1
+
+[node name="Stats" type="HBoxContainer" parent="Panel/Margin/Content"]
+layout_mode = 2
+theme_override_constants/separation = 24
+alignment = 1
+
+[node name="Time" type="VBoxContainer" parent="Panel/Margin/Content/Stats"]
+custom_minimum_size = Vector2(280, 0)
+layout_mode = 2
+
+[node name="Caption" type="Label" parent="Panel/Margin/Content/Stats/Time"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.7, 0.82, 0.95, 1)
+theme_override_font_sizes/font_size = 30
+text = "TEMPS"
+horizontal_alignment = 1
+
+[node name="TimeValue" type="Label" parent="Panel/Margin/Content/Stats/Time"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_font_sizes/font_size = 56
+text = "00:00"
+horizontal_alignment = 1
+
+[node name="Distance" type="VBoxContainer" parent="Panel/Margin/Content/Stats"]
+custom_minimum_size = Vector2(280, 0)
+layout_mode = 2
+
+[node name="Caption" type="Label" parent="Panel/Margin/Content/Stats/Distance"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.7, 0.82, 0.95, 1)
+theme_override_font_sizes/font_size = 30
+text = "DISTANCE"
+horizontal_alignment = 1
+
+[node name="DistanceValue" type="Label" parent="Panel/Margin/Content/Stats/Distance"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_font_sizes/font_size = 56
+text = "0 m"
+horizontal_alignment = 1
+
+[node name="Level" type="VBoxContainer" parent="Panel/Margin/Content/Stats"]
+custom_minimum_size = Vector2(280, 0)
+layout_mode = 2
+
+[node name="Caption" type="Label" parent="Panel/Margin/Content/Stats/Level"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.7, 0.82, 0.95, 1)
+theme_override_font_sizes/font_size = 30
+text = "NIVEAU"
+horizontal_alignment = 1
+
+[node name="LevelValue" type="Label" parent="Panel/Margin/Content/Stats/Level"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_font_sizes/font_size = 56
+text = "1 / 5"
+horizontal_alignment = 1
+
+[node name="Spacer" type="Control" parent="Panel/Margin/Content"]
+custom_minimum_size = Vector2(0, 16)
+layout_mode = 2
+
+[node name="ReplayButton" type="Button" parent="Panel/Margin/Content"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(520, 140)
+layout_mode = 2
+size_flags_horizontal = 4
+theme_override_colors/font_color = Color(0.05, 0.08, 0.15, 1)
+theme_override_colors/font_pressed_color = Color(0.05, 0.08, 0.15, 1)
+theme_override_colors/font_hover_color = Color(0.05, 0.08, 0.15, 1)
+theme_override_colors/font_disabled_color = Color(0.05, 0.08, 0.15, 0.6)
+theme_override_font_sizes/font_size = 60
+theme_override_styles/normal = SubResource("button_normal")
+theme_override_styles/hover = SubResource("button_normal")
+theme_override_styles/pressed = SubResource("button_pressed")
+theme_override_styles/disabled = SubResource("button_pressed")
+theme_override_styles/focus = SubResource("button_normal")
+text = "REJOUER"

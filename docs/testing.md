@@ -6,6 +6,7 @@
 |---|---|---|
 | Smoke headless | `tests/smoke/smoke_test.gd` (SceneTree, sans dépendance externe) | À chaque modification |
 | Tests gameplay headless | `tests/gameplay/flight_tests.gd` (lanceur maison SceneTree, même format que le smoke) | À chaque modification du pilotage, de la caméra ou des commandes |
+| Boucle Survie headless | `tests/gameplay/survival_loop_tests.gd` (score, difficulté, directeur, fin de partie, rejouer) | À chaque modification du mode Survie, du `ThreatManager` ou des états |
 | Appareil réel | APK debug sur Samsung SM-A235F | À chaque tâche touchant rendu, entrées ou export |
 
 Godot n'est pas dans le PATH : `C:\Program Files\Godot\Godot.exe`.
@@ -249,6 +250,51 @@ Non-régression : smoke 14/14, vol 77/77, survie 135/135, menaces 122/122 (atten
 
 Appareil SM-A235F (APK debug) : sans aucune entrée, le premier air-air apparaît (marqueur rouge), converge et touche l'avion en ligne droite (barre de vie −35 % = dégâts air-air) entre 8,3 et 10 s après le lancement. Leurre tapé à ~7,1 s : aucun dégât ; à ~7,6 s : trop tard. Esquive tapée à ~7,0 s : le missile passe à côté, aucun dégât ; à 7,2-8,6 s (6 essais) : trop tard. Latence de `adb input` non mesurée (~0,2-0,4 s), donc les instants exacts sont approximatifs.
 
+### 2026-11-28 — Phase 5 (boucle de jeu, mode Survie)
+
+Commande : `& "C:\Program Files\Godot\Godot.exe" --headless --path . --script res://tests/gameplay/survival_loop_tests.gd`
+
+| Suite | Résultat |
+|---|---|
+| `smoke_test.gd` | **14/14 OK**, exit 0 |
+| `flight_tests.gd` | **77/77 OK**, exit 0 |
+| `threat_tests.gd` | **122/122 OK**, exit 0 |
+| `survival_tests.gd` | **135/135 OK**, exit 0 |
+| `pursuit_scenarios.gd` | **30/30 OK**, exit 0 |
+| `indicator_tests.gd` | **23/23 OK**, exit 0 |
+| `survival_loop_tests.gd` (nouveau) | **94/94 OK**, exit 0 |
+| Lancement headless de `survival_level.tscn`, `flight_test.tscn`, `boot.tscn` (600 frames) | Aucune erreur |
+
+Total : **495 vérifications, 0 échec**. Référence avant Phase 5 : 401/401 (mêmes 6 suites).
+
+Couverture `survival_loop_tests.gd` :
+- **Score** : formule (10 pts/s, +25, +15), distance sans effet sur le score, attribution unique (double expiration, esquive puis expiration = +15 seulement, impact puis expiration = 0, menace inconnue = 0, réactivation de pool = nouvelle attribution), gel (ni temps, ni distance, ni bonus), valeurs limites (temps nul/négatif, distance négative, 10 × 0,1 s, 3 600 frames, 1 h d'un coup), remise à zéro, formats d'affichage.
+- **Difficulté** : valeurs validées aux 5 débuts de palier, changement de niveau exact, sol-air absent avant 30 s, plafond constant au-delà de 150 s (testé à 10 000 s), interpolation, intervalles jamais rallongés et sans saut (< 0,01 s entre deux frames sur 400 s), plafond ≤ 6 croissant par pas de 1, courbe construite en code, courbe invalide détectée.
+- **Directeur** (vrai `ThreatManager`, graine fixe) : rien à l'arrêt, première apparition à 3 s, plafond respecté à chaque frame, ≥ 1,5 s entre apparitions, premier sol-air à mi-intervalle après 30 s, les 3 types présents, distances ≥ 255 m, séparation ≥ 40 m, aucune instanciation, intervalle exact (4 s), report non perdu quand le plafond se libère, pool air-air plein sans famine des drones, aucun sol-air à 300 m puis reprise à 100 m, flanc libre choisi par l'air-air, rien après `stop()`, `reset()`, séquence identique à graine égale.
+- **Scène Survie** : état initial, câblage réel des signaux (expiration +25, esquive +15 sans +25, impact 0), HUD = score de la session, destruction → ENDING (directeur arrêté, score figé, résultat en lecture seule), aucun bonus/temps/dégât après, second `destroyed` sans effet, commandes neutralisées, aucune apparition après destruction, **interruption mobile pendant ENDING** (compte à rebours suspendu puis reprise → RESULTS), `run_ended` unique, menaces restantes nettoyées, résultats affichés (commandes et HUD masqués), résultat stable, pause sans effet sur les résultats, **rejouer** (même scène, PLAYING, score/temps/difficulté/plafond à zéro, aucune menace, résistance, leurres, boost, esquive, aucune menace protégée résiduelle), double appui sur REJOUER, 3 parties d'affilée, pools inchangés.
+
+**Les tests détectent les régressions** (mutants, tous tués sauf un équivalent) : esquive non close → 4 FAIL ; difficulté non remise à zéro → 1 FAIL ; menaces non nettoyées → 1 FAIL ; rejouer sans relancer la session → 7 FAIL ; séparation ignorée → 2 FAIL ; transition multiple → 1 FAIL ; introduction brutale du sol-air → 1 FAIL ; intervalle divisé par 2 → 1 FAIL ; écart minimal supprimé → 1 FAIL ; altitude sol-air ignorée → 1 FAIL ; score non figé → 2 FAIL ; paliers en marches → 3 FAIL ; famine par pool plein (défaut trouvé en revue) → 1 FAIL avant correctif. Survivant : retrait du contrôle de plafond dans le directeur, équivalent car `ThreatManager.spawn` applique aussi le plafond.
+
+Avertissement `ObjectDB instances were leaked at exit` de `survival_tests.gd` : déjà présent sur `HEAD` (4 à 7 selon l'exécution), sans lien avec la Phase 5.
+
+#### Appareil réel (SM-A235F, APK debug, script `build/device_survival.sh` + sessions complémentaires)
+
+| Vérification | Résultat |
+|---|---|
+| Accueil → SURVIE | Partie lancée, HUD score / chrono / distance / niveau — [preuve](evidence/2026-11-28_phase5_resultats_sm-a235f.jpg) |
+| Partie 1, aucune entrée | Détruit à 20,5 s : `RUN_END score=205 time=20.5 distance=821 level=1` ; écran de résultats correct |
+| REJOUER | `RUN_START` ; résistance pleine, 3 leurres, score 0 — [preuve](evidence/2026-11-28_phase5_rejouer_sm-a235f.jpg) |
+| Partie 2, manœuvres en boucle (virages, boost, leurres, montée, esquive, descente) | Détruit à 27,1 s, 1 menace évitée ; résultats puis REJOUER OK |
+| Partie longue, virage serré continu (joystick tenu par `input motionevent`) | **206,5 s, niveau 5 atteint**, 76 menaces évitées, score 3 964, 8,26 km — [niveau 3 à 1:33](evidence/2026-11-28_phase5_niveau3_sm-a235f.jpg) |
+| Retour à l'accueil pendant une partie, puis retour | PAUSE affichée ; bouton pause → la partie reprend (chrono 6 → 9 s) — [preuve](evidence/2026-11-28_phase5_interruption_sm-a235f.jpg) |
+| Erreurs logcat | Aucune erreur de script. Une ligne moteur `Couldn't present to Vulkan queue (VK_ERROR_SURFACE_LOST_KHR)` au passage en arrière-plan (surface Android détruite), sans conséquence : la partie reprend normalement |
+
+Non vérifié sur appareil : l'interruption **pendant** la séquence de destruction (couverte en headless) ; le ressenti d'un vrai joueur (gestes `adb` uniquement).
+
+**Résultat 2026-12-12 : Phase 5 validée par l'utilisateur.**
+
+**Constat d'équilibrage (non corrigé, décision requise)** : un virage serré tenu en continu évite toutes les menaces jusqu'au niveau 5 (206 s sans esquive ni leurre, la partie s'est terminée par des impacts au niveau 5). Les menaces existantes perdent leur verrouillage dans un virage serré (règle Phase 3, inchangée).
+
 ## Protocole de test manuel — vol libre (SM-A235F)
 
 APK : `build/android/skydodge_debug.apk` (installé). Accueil → TEST DE VOL.
@@ -296,3 +342,17 @@ APK : `build/android/skydodge_debug.apk` (installé). Accueil → TEST DE VOL. L
 À noter pour chaque cas : réussi / raté, et si raté, pourquoi (menace vue trop tard, joystick trop lent, collision injuste).
 
 **Résultat 2026-11-27 : essai manuel validé par l'utilisateur sur SM-A235F. Phase 3 validée.**
+
+## Protocole de test manuel — mode Survie (SM-A235F)
+
+APK : `build/android/skydodge_debug.apk` (installé). Accueil → SURVIE.
+
+| # | Geste | Attendu |
+|---|---|---|
+| 1 | Jouer normalement 1 à 2 min | Score qui monte (10/s), bonus à chaque menace évitée, chrono, distance, niveau 1 → 2 (30 s) → 3 (60 s) |
+| 2 | Observer les apparitions | Jamais deux menaces lancées en même temps ; sol-air seulement à partir de ~36 s |
+| 3 | Esquive au dernier moment face à un missile | Score +15 (pas +25 en plus) |
+| 4 | Se laisser détruire | Explosion ~1,5 s, puis écran AVION DÉTRUIT : score, temps, distance, niveau ; plus de commandes à l'écran |
+| 5 | REJOUER | Nouvelle partie immédiate, score 0, niveau 1, résistance et leurres pleins |
+| 6 | Bouton accueil juste après l'explosion, puis revenir | PAUSE ; à la reprise, l'écran de résultats apparaît |
+| 7 | Ressenti | Difficulté du niveau 1 trop forte / correcte ? Progression perçue ? Virage serré permanent trop efficace ? |

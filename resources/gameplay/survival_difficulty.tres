@@ -1,0 +1,49 @@
+[gd_resource type="Resource" script_class="DifficultyCurve" load_steps=8 format=3]
+
+[ext_resource type="Script" path="res://scripts/systems/difficulty_curve.gd" id="1_curve"]
+[ext_resource type="Script" path="res://scripts/systems/difficulty_tier.gd" id="2_tier"]
+
+[sub_resource type="Resource" id="tier_1"]
+script = ExtResource("2_tier")
+start_time = 0.0
+air_to_air_interval = 8.0
+surface_to_air_interval = 0.0
+kamikaze_interval = 7.0
+max_active = 2
+
+[sub_resource type="Resource" id="tier_2"]
+script = ExtResource("2_tier")
+start_time = 30.0
+air_to_air_interval = 7.0
+surface_to_air_interval = 12.0
+kamikaze_interval = 6.0
+max_active = 3
+
+[sub_resource type="Resource" id="tier_3"]
+script = ExtResource("2_tier")
+start_time = 60.0
+air_to_air_interval = 6.0
+surface_to_air_interval = 10.0
+kamikaze_interval = 5.0
+max_active = 4
+
+[sub_resource type="Resource" id="tier_4"]
+script = ExtResource("2_tier")
+start_time = 100.0
+air_to_air_interval = 5.5
+surface_to_air_interval = 9.0
+kamikaze_interval = 4.5
+max_active = 5
+
+[sub_resource type="Resource" id="tier_5"]
+script = ExtResource("2_tier")
+start_time = 150.0
+air_to_air_interval = 5.0
+surface_to_air_interval = 8.0
+kamikaze_interval = 4.0
+max_active = 6
+
+[resource]
+script = ExtResource("1_curve")
+tiers = Array[ExtResource("2_tier")]([SubResource("tier_1"), SubResource("tier_2"), SubResource("tier_3"), SubResource("tier_4"), SubResource("tier_5")])
+initial_delay = 3.0

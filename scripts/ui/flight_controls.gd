@@ -76,6 +76,19 @@ func bind_threats(camera: Camera3D, source: ThreatManager, extra_obstacles: Arra
 	threat_indicators.obstacles = obs
 
 
+## Affiche ou masque les commandes de vol (écran de résultats). Masquées, elles
+## n'interceptent plus aucun toucher : le joystick lit `_input` sans tenir compte de
+## la visibilité, il est donc coupé explicitement ; les boutons, eux, la vérifient.
+func set_gameplay_enabled(enabled: bool) -> void:
+	visible = enabled
+	joystick.set_process_input(enabled)
+	if not enabled:
+		joystick.release()
+		for b: Node in get_tree().get_nodes_in_group(&"action_buttons"):
+			(b as TouchActionButton).release()
+		pause_button.release()
+
+
 ## Entrée de pilotage combinée : joystick s'il est tenu, sinon clavier.
 func get_flight_input() -> Vector2:
 	if joystick.is_active():

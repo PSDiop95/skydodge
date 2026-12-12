@@ -1,0 +1,84 @@
+[gd_scene load_steps=9 format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/gameplay/flight_test.tscn" id="1_base"]
+[ext_resource type="Script" path="res://scripts/gameplay/survival_level.gd" id="2_level"]
+[ext_resource type="Script" path="res://scripts/enemies/threat_director.gd" id="3_director"]
+[ext_resource type="Resource" path="res://resources/gameplay/survival_difficulty.tres" id="4_curve"]
+[ext_resource type="Script" path="res://scripts/gameplay/survival_session.gd" id="5_session"]
+[ext_resource type="Resource" path="res://resources/gameplay/survival_score.tres" id="6_score"]
+[ext_resource type="Script" path="res://scripts/ui/survival_hud.gd" id="7_hud"]
+[ext_resource type="PackedScene" path="res://scenes/ui/results_screen.tscn" id="8_results"]
+
+[node name="SurvivalLevel" instance=ExtResource("1_base")]
+script = ExtResource("2_level")
+
+[node name="ThreatManager" parent="."]
+auto_spawn = false
+
+[node name="ThreatDirector" type="Node" parent="."]
+script = ExtResource("3_director")
+curve = ExtResource("4_curve")
+manager_path = NodePath("../ThreatManager")
+
+[node name="SurvivalSession" type="Node" parent="."]
+script = ExtResource("5_session")
+score_profile = ExtResource("6_score")
+aircraft_path = NodePath("../PlayerAircraft")
+health_path = NodePath("../PlayerAircraft/Health")
+threats_path = NodePath("../ThreatManager")
+director_path = NodePath("../ThreatDirector")
+
+[node name="SurvivalHudLayer" type="CanvasLayer" parent="."]
+
+[node name="SurvivalHud" type="Control" parent="SurvivalHudLayer"]
+layout_mode = 3
+anchors_preset = 5
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = -300.0
+offset_top = 88.0
+offset_right = 300.0
+offset_bottom = 148.0
+grow_horizontal = 2
+mouse_filter = 2
+script = ExtResource("7_hud")
+
+[node name="Row" type="HBoxContainer" parent="SurvivalHudLayer/SurvivalHud"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="ScoreLabel" type="Label" parent="SurvivalHudLayer/SurvivalHud/Row"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/font_outline_color = Color(0, 0, 0, 0.8)
+theme_override_constants/outline_size = 8
+theme_override_font_sizes/font_size = 44
+text = "0"
+
+[node name="TimeLabel" type="Label" parent="SurvivalHudLayer/SurvivalHud/Row"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/font_outline_color = Color(0, 0, 0, 0.8)
+theme_override_constants/outline_size = 8
+theme_override_font_sizes/font_size = 40
+text = "00:00"
+horizontal_alignment = 1
+
+[node name="InfoLabel" type="Label" parent="SurvivalHudLayer/SurvivalHud/Row"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/font_outline_color = Color(0, 0, 0, 0.8)
+theme_override_constants/outline_size = 8
+theme_override_font_sizes/font_size = 30
+text = "0 m   NIV 1"
+horizontal_alignment = 2
+
+[node name="ResultsScreen" parent="." instance=ExtResource("8_results")]

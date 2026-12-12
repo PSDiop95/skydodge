@@ -20,6 +20,9 @@ signal threat_expired(threat: Threat)
 @export var auto_spawn: bool = true
 
 var target: Node3D
+## Plafond de menaces actives (tous types). Initialisé depuis `schedule.max_active` ;
+## modifiable en jeu (difficulté progressive), jamais au-delà de la taille des pools.
+var max_active: int = 6
 
 var _pools: Dictionary = {}  # Type -> Array[Threat]
 var _timers: Dictionary = {}  # Type -> float (temps restant)
@@ -45,7 +48,13 @@ func _ready() -> void:
 				add_child(t)
 				pool.append(t)
 		_pools[type] = pool
+	max_active = schedule.max_active
 	reset_timers()
+
+
+## Graine du tirage des positions d'apparition (tests reproductibles).
+func set_seed(value: int) -> void:
+	_rng.seed = value
 
 
 func reset_timers() -> void:
@@ -69,6 +78,14 @@ func _process(delta: float) -> void:
 func spawn_default(type: Type) -> Threat:
 	if not is_instance_valid(target):
 		return null
+	var plan: Array[Vector3] = plan_spawn(type)
+	return spawn(type, plan[0], plan[1])
+
+
+## Position de départ et direction initiale prévues par `schedule` pour `type`,
+## sans rien activer : [départ, direction]. `side` force le flanc de l'air-air
+## (+1 droite, -1 gauche) ; 0 = tirage aléatoire.
+func plan_spawn(type: Type, side: float = 0.0) -> Array[Vector3]:
 	var p: Vector3 = target.global_position
 	# Repère horizontal du cap de la cible : les décalages du planning (X droite,
 	# Y haut, Z négatif = devant) suivent l'orientation du joueur.
@@ -76,20 +93,20 @@ func spawn_default(type: Type) -> Threat:
 	match type:
 		Type.AIR_TO_AIR:
 			var o: Vector3 = schedule.air_to_air_offset
-			var side: float = 1.0 if _rng.randf() < 0.5 else -1.0
-			var start: Vector3 = p + hb * Vector3(o.x * side, o.y, o.z)
-			return spawn(type, start, p - start)
+			if side == 0.0:
+				side = 1.0 if _rng.randf() < 0.5 else -1.0
+			var start: Vector3 = p + hb * Vector3(o.x * signf(side), o.y, o.z)
+			return [start, p - start]
 		Type.SURFACE_TO_AIR:
 			var x: float = _rng.randf_range(-schedule.surface_to_air_spread, schedule.surface_to_air_spread)
 			var ground: Vector3 = p + hb * Vector3(x, 0.0, -schedule.surface_to_air_distance)
-			return spawn(type, Vector3(ground.x, 1.5, ground.z), Vector3.UP)
-		Type.KAMIKAZE:
+			return [Vector3(ground.x, 1.5, ground.z), Vector3.UP]
+		_:
 			var s: Vector2 = schedule.kamikaze_spread
 			var start: Vector3 = p + hb * Vector3(_rng.randf_range(-s.x, s.x), _rng.randf_range(-s.y, s.y),
 				-schedule.kamikaze_distance)
 			start.y = maxf(start.y, 3.0)
-			return spawn(type, start, p - start)
-	return null
+			return [start, p - start]
 
 
 ## Rotation horizontale correspondant au cap de la cible (avant = -Z local).
@@ -103,7 +120,7 @@ func heading_basis() -> Basis:
 
 ## Active une menace libre du pool. Retourne null si le pool ou le plafond est atteint.
 func spawn(type: Type, start: Vector3, direction: Vector3) -> Threat:
-	if active_count() >= schedule.max_active:
+	if active_count() >= max_active:
 		return null
 	for t: Threat in _pools[type]:
 		if not t.active:
@@ -111,6 +128,14 @@ func spawn(type: Type, start: Vector3, direction: Vector3) -> Threat:
 			threat_spawned.emit(t, type)
 			return t
 	return null
+
+
+## Vrai si le pool de `type` contient une menace libre.
+func has_free(type: Type) -> bool:
+	for t: Threat in _pools[type]:
+		if not t.active:
+			return true
+	return false
 
 
 func active_count() -> int:

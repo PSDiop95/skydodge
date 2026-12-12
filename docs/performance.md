@@ -103,3 +103,16 @@ Les frames isolées à ~42 ms (déjà présentes en Phase 2) ne s'accompagnent d
 | Pics > 50 ms | t = 0,1 / 3,2-3,3 / 12,0 / 35,5 s, tous avec compilation de pipelines (sauf la frame qui suit, même `process_ms`) |
 
 Inchangé par rapport à la refonte vol libre : le guidage anticipé ne coûte rien de mesurable (un calcul de racine par menace et par frame). Pré-compilation des shaders toujours prévue en Phase 8.
+
+## 2026-11-28 — Phase 5, mode Survie (APK debug, rendu 75 %, sans enregistrement)
+
+Ajouts : `ThreatDirector`, `SurvivalSession`, HUD de score (3 `Label`, texte réécrit seulement au changement), écran de résultats (masqué en jeu). Mêmes pools (12 menaces, plafond 6 actives au niveau 5).
+
+| Session | Fenêtres | fps_avg | fps_min | frame_max | draw calls |
+|---|---|---|---|---|---|
+| Parties courtes (niveau 1), aucune entrée puis manœuvres | t=5–65 s | 44,6–51,5 | 30,7–32,6 hors pics | 31–32 ms hors pics | 51–68 |
+| Écran de résultats | 2 fenêtres | 44,6–47,0 | 31,6–32,1 | 31,7 ms | 16 |
+| Partie longue jusqu'au niveau 5 (virage serré continu, 206 s) | 40 fenêtres | **39,8–47,1** | 29,2–36,0 (22,6–23,6 dans 3 fenêtres : frames isolées de 42–44 ms) | 34,2 ms (42–44 ms isolés) | 51–85 |
+
+- Pics > 50 ms : chargement (t < 3,3 s) et première apparition de nouveaux éléments (t=14,0 s, 33,8 s), chacun avec **1 pipeline compilé** ; un pic à 58 ms sans compilation (t=22,1 s, cause non identifiée). Même nature qu'en Phase 4 : préchauffage des shaders prévu en Phase 8.
+- Partie longue : la moyenne baisse de ~3 FPS entre le niveau 1 (44–47) et le niveau 5 (40–43), avec la hausse des draw calls (6 menaces actives, traînées, explosions). Mesurée après ~10 min d'utilisation continue de l'appareil (échauffement possible). La cible de 30 FPS reste tenue en moyenne et en minimum hors frames isolées.

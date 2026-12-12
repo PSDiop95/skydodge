@@ -1,8 +1,10 @@
 extends Control
 ## Écran de démarrage. Phase 1 : affiche l'identité du build et l'orientation réelle.
-## Phase 2 : bouton provisoire vers la scène de test de vol (en attendant le menu principal).
+## Boutons provisoires (en attendant le menu principal) : mode Survie (Phase 5) et
+## scène de test de vol (banc de test, Phase 2).
 
 const FLIGHT_TEST_SCENE: String = "res://scenes/gameplay/flight_test.tscn"
+const SURVIVAL_SCENE: String = "res://scenes/gameplay/survival_level.tscn"
 
 @onready var _info_label: Label = %InfoLabel
 
@@ -12,6 +14,11 @@ func _ready() -> void:
 	get_viewport().size_changed.connect(_refresh_info)
 	GameManager.state_changed.connect(_on_state_changed)
 	%FlightTestButton.pressed.connect(_on_flight_test_pressed)
+	%SurvivalButton.pressed.connect(_on_survival_pressed)
+
+
+func _on_survival_pressed() -> void:
+	get_tree().change_scene_to_file(SURVIVAL_SCENE)
 
 
 func _on_flight_test_pressed() -> void:

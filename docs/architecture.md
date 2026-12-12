@@ -25,13 +25,13 @@ scripts/main/            scripts des scènes de main/
 resources/aircraft/      profils de pilotage (.tres)
 resources/gameplay/      zone de vol, planning de test (.tres)
 scenes/aircraft/         avion joueur (F-16 provisoire)
-scenes/gameplay/         scène de test de vol
-scenes/ui/               commandes tactiles
+scenes/gameplay/         scène de test de vol, niveau Survie (scène héritée)
+scenes/ui/               commandes tactiles, écran de résultats
 scripts/aircraft/        avion, modèle provisoire, effet moteur
 scripts/gameplay/        caméra, zone de vol, repères visuels, scène de test
 scripts/ui/              joystick, boutons tactiles, indicateurs hors écran, couche de commandes
 scripts/utilities/       moniteur de performance
-scripts/systems/         résistance (dégâts), couches de collision
+scripts/systems/         résistance (dégâts), couches de collision, score, courbe de difficulté
 scripts/enemies/         menaces, ThreatManager, profils
 scripts/effects/         traînées, explosions (provisoires)
 scenes/enemies/          scènes des 3 menaces
@@ -146,7 +146,7 @@ FlightTest
 
 **Lanceur sol-air** (`SamLauncher`) : nœud frère du missile (ajouté au parent en différé, construit dans `_init`), donc indépendant de sa visibilité. À la désactivation du missile, il éteint son voyant et s'enfonce dans l'eau en 1,2 s. Libéré à la destruction du missile (`NOTIFICATION_PREDELETE`).
 
-**Réapparition de test** : après destruction, `flight_test.gd` fige l'avion, coupe les apparitions et remet l'avion en vol au bout de 3 s. Outil de test, remplacé par la fin de partie en Phase 5.
+**Réapparition de test** : après destruction, `flight_test.gd` fige l'avion, coupe les apparitions et remet l'avion en vol au bout de 3 s. Conservée dans la scène de test ; le mode Survie (Phase 5) la remplace par la fin de partie.
 
 ## Systèmes de survie (Phase 4)
 
@@ -186,6 +186,36 @@ PlayerAircraft
 
 Efficacité mesurée (test physique) : un leurre largué face à un missile air-air arrivant à 180 m évite l'impact ; en essai exploratoire, largué à ~60 m (≈ 0,7 s avant impact) il est trop tard.
 
+## Boucle de jeu — mode Survie (Phase 5, validée le 2026-11-28)
+
+```text
+SurvivalLevel (scenes/gameplay/survival_level.tscn, HÉRITÉE de flight_test.tscn)
+│   script survival_level.gd (étend flight_test.gd : destruction -> fin de partie, rejouer)
+├── … composition de FlightTest inchangée (avion, caméra, commandes, menaces, explosions, jauge)
+├── ThreatManager           auto_spawn = false : les apparitions viennent du directeur
+├── ThreatDirector          rythme des apparitions (DifficultyCurve), règles d'équité
+├── SurvivalSession         RUNNING -> ENDING -> ENDED ; ScoreTracker ; résultat figé
+├── SurvivalHudLayer/SurvivalHud   score, chrono, distance, niveau (sous la jauge)
+└── ResultsScreen (CanvasLayer 10) score, temps, distance, niveau, REJOUER
+```
+
+| Élément | Fichier | Rôle |
+|---|---|---|
+| `ScoreProfile` | `scripts/systems/score_profile.gd`, `resources/gameplay/survival_score.tres` | 10 pts/s, +25 menace évitée, +15 esquive réussie |
+| `ScoreTracker` | `scripts/systems/score_tracker.gd` | `RefCounted` pur : temps, distance, bonus ; attribution unique par activation de menace (id d'instance, rouverte à chaque `threat_spawned`) ; `freeze()` |
+| `DifficultyTier` / `DifficultyCurve` | `scripts/systems/difficulty_*.gd`, `resources/gameplay/survival_difficulty.tres` | 5 paliers ; intervalles interpolés linéairement entre paliers ; type absent (0) introduit à mi-intervalle ; plafond entier +1 par palier ; constant au-delà du dernier |
+| `ThreatDirector` | `scripts/enemies/threat_director.gd` | Minuteurs par type ; type le plus en retard d'abord, parmi les pools non pleins (un pool plein ne bloque pas les autres) ; écart 1,5 s ; report si plafond atteint ; séparation 40 m (l'air-air essaie l'autre flanc, sinon report 0,5 s) ; pas de sol-air au-dessus de 250 m ; plafond `ThreatManager.max_active` recalculé au changement de palier |
+| `SurvivalSession` | `scripts/gameplay/survival_session.gd` | Relie `threat_spawned` / `threat_impacted` / `threat_expired` / `impact_avoided` au score ; à `destroyed` : ENDING (directeur arrêté, score figé, résultat calculé une fois, en lecture seule) ; après 1,5 s : `clear_all()` puis ENDED (`run_ended`). Ne connaît ni l'UI ni `GameManager` |
+| `SurvivalHud` | `scripts/ui/survival_hud.gd` | Lecture seule ; textes réécrits seulement quand la valeur affichée change |
+| `ResultsScreen` | `scripts/ui/results_screen.gd`, `scenes/ui/results_screen.tscn` | Résultat figé ; REJOUER désactivé après le premier appui (double toucher) |
+
+- **Modifications de l'existant (minimales)** : `ThreatManager` gagne `max_active` modifiable en jeu (initialisé depuis le planning), `plan_spawn()` (placement sans activation, même tirage qu'avant), `has_free()` et `set_seed()` ; `flight_test.gd` isole `_play_destruction()` et `_reset_world()` (comportement de la scène de test inchangé) ; `FlightControls.set_gameplay_enabled()` masque les commandes et coupe l'`_input` du joystick pendant les résultats ; `AircraftHealth.reset()` vide la liste des menaces protégées ; accueil : bouton SURVIE (TEST DE VOL conservé, plus petit, dessous).
+- **Comportements des menaces inchangés** (poursuite, anticipation, verrouillage, leurres).
+- **États** : `GameManager` inchangé (`PLAYING -> RESULTS -> PLAYING`). Interruption mobile pendant ENDING : l'arbre est en pause, le compte à rebours de `_process` s'arrête et reprend à la reprise ; le passage à RESULTS se fait donc toujours depuis PLAYING. La pause est sans effet pendant RESULTS.
+- **Rejouer** : sans rechargement de scène ; `_reset_world()` (menaces, avion, résistance, boost, leurres, esquive, caméra), HUD et commandes réaffichés, `RESULTS -> PLAYING`, `start_run()` (score et directeur remis à zéro).
+- **Esquive réussie** : +15 attribués au signal `impact_avoided` (entrée de la menace dans la hurtbox pendant la protection). Cas limite connu : si la menace chevauche encore la hurtbox à la fermeture de la fenêtre, elle touche quand même ; les +15 restent acquis.
+- **Traces appareil** : `RUN_START` / `RUN_END score=… time=… distance=… level=… avoided=… dodged=…` dans `adb logcat -s godot:*`.
+
 ## Décisions validées (2026-11-27)
 
 | # | Décision |
@@ -198,6 +228,7 @@ Efficacité mesurée (test physique) : un leurre largué face à un missile air-
 | 6 | Hangar MVP : hangar 3D simplifié avec le F-16 |
 | 7 | Mobile : paysage, joystick virtuel à gauche (horizontal + vertical), boutons Boost / Flares / Esquive à droite, Pause en haut |
 | 8 | Vol libre 3D à 360° (remplace le couloir) : joystick arcade haut = monter, gauche/droite = virer ; rayon 1 500 m à virage de retour progressif, plafond configurable, eau = dégâts sans remontée assistée ; vitesse 40 m/s mini, boost 64 m/s, pas de frein ; indicateurs hors écran par catégorie |
+| 9 | (2026-11-28) Mode Survie : score 10 pts/s, +25 évitement, +15 esquive (jamais cumulés), distance affichée seulement ; 5 paliers 0/30/60/100/150 s, plafond 6 menaces ; directeur 1,5 s / 40 m / sol-air ≤ 250 m ; fin de partie ENDING 1,5 s ; résultats avec REJOUER seul |
 
 ## Indicateurs hors écran (`ThreatIndicators`)
 

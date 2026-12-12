@@ -142,6 +142,34 @@ Dégâts progressifs et destruction de l'appareil.
 
 Le MVP comprend le mode survie et trois missions.
 
+## 6.1 Mode Survie (validé le 2026-11-28)
+
+Partie sans fin : le joueur vole librement et survit le plus longtemps possible. La partie se termine à la destruction de l'avion ; l'écran de résultats affiche le score, le temps de survie, la distance parcourue et le niveau de difficulté atteint, avec un bouton REJOUER (pas de retour au menu tant que le menu principal n'existe pas).
+
+Score :
+
+| Source | Points |
+|---|---|
+| Survie | 10 par seconde |
+| Menace évitée (disparue sans toucher l'avion) | +25 |
+| Esquive réussie (menace passée dans la fenêtre de protection) | +15, à la place des +25 pour cette menace |
+| Impact | aucun bonus ni retrait |
+| Distance | affichée seulement |
+
+Chaque apparition d'une menace ne rapporte qu'un seul bonus. Le score est figé dès la destruction.
+
+Difficulté progressive (intervalles entre apparitions d'un même type, interpolés entre paliers ; plafond au niveau 5) :
+
+| Niveau | Début | Air-air | Sol-air | Drone | Menaces actives max |
+|---|---|---|---|---|---|
+| 1 | 0 s | 8 s | — | 7 s | 2 |
+| 2 | 30 s | 7 s | 12 s | 6 s | 3 |
+| 3 | 60 s | 6 s | 10 s | 5 s | 4 |
+| 4 | 100 s | 5,5 s | 9 s | 4,5 s | 5 |
+| 5 | 150 s | 5 s | 8 s | 4 s | 6 |
+
+Équité des apparitions : au moins 1,5 s entre deux apparitions, jamais à moins de 40 m d'une menace active, pas de missile sol-air au-dessus de 250 m d'altitude, distances d'apparition inchangées (260 à 300 m devant le joueur).
+
 # 7. CATALOGUE INTERNATIONAL DES AVIONS
 
 ## 7.1 Principes

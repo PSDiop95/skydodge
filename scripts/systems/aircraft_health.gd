@@ -42,6 +42,8 @@ func _ready() -> void:
 ## Remet l'avion à pleine résistance (début de partie, réapparition de test).
 func reset() -> void:
 	resistance = profile.max_resistance
+	# Menaces protégées d'une partie précédente (pool réutilisé) : oubliées.
+	_shielded.clear()
 	_set_state(State.NORMAL)
 	if _hurtbox:
 		_hurtbox.set_deferred(&"monitoring", true)
