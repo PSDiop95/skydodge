@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="MissionDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/missions/mission_definition.gd" id="1_m"]
+
+[resource]
+script = ExtResource("1_m")
+id = &"avoid_6_missiles"
+display_name = "ÉVITER 6 MISSILES"
+objective = 1
+target = 6.0
+difficulty = 0
+time_limit = 0.0

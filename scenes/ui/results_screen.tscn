@@ -1,4 +1,4 @@
-[gd_scene load_steps=5 format=3]
+[gd_scene load_steps=7 format=3]
 
 [ext_resource type="Script" path="res://scripts/ui/results_screen.gd" id="1_results"]
 
@@ -28,6 +28,20 @@ corner_radius_top_right = 20
 corner_radius_bottom_right = 20
 corner_radius_bottom_left = 20
 
+[sub_resource type="StyleBoxFlat" id="button_alt_normal"]
+bg_color = Color(0.45, 0.75, 1, 1)
+corner_radius_top_left = 20
+corner_radius_top_right = 20
+corner_radius_bottom_right = 20
+corner_radius_bottom_left = 20
+
+[sub_resource type="StyleBoxFlat" id="button_alt_pressed"]
+bg_color = Color(0.3, 0.55, 0.8, 1)
+corner_radius_top_left = 20
+corner_radius_top_right = 20
+corner_radius_bottom_right = 20
+corner_radius_bottom_left = 20
+
 [node name="ResultsScreen" type="CanvasLayer"]
 layer = 10
 script = ExtResource("1_results")
@@ -47,9 +61,9 @@ anchor_top = 0.5
 anchor_right = 0.5
 anchor_bottom = 0.5
 offset_left = -520.0
-offset_top = -400.0
+offset_top = -470.0
 offset_right = 520.0
-offset_bottom = 400.0
+offset_bottom = 470.0
 grow_horizontal = 2
 grow_vertical = 2
 theme_override_styles/panel = SubResource("panel_style")
@@ -67,6 +81,7 @@ theme_override_constants/separation = 12
 alignment = 1
 
 [node name="Title" type="Label" parent="Panel/Margin/Content"]
+unique_name_in_owner = true
 layout_mode = 2
 theme_override_colors/font_color = Color(1, 0.45, 0.35, 1)
 theme_override_font_sizes/font_size = 56
@@ -146,20 +161,65 @@ theme_override_font_sizes/font_size = 56
 text = "1 / 5"
 horizontal_alignment = 1
 
+[node name="MissionLabel" type="Label" parent="Panel/Margin/Content"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.85, 0.3, 1)
+theme_override_font_sizes/font_size = 40
+text = ""
+horizontal_alignment = 1
+
+[node name="RewardLabel" type="Label" parent="Panel/Margin/Content"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(0.55, 0.95, 0.6, 1)
+theme_override_font_sizes/font_size = 44
+text = ""
+horizontal_alignment = 1
+
+[node name="ProgressLabel" type="Label" parent="Panel/Margin/Content"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(0.7, 0.82, 0.95, 1)
+theme_override_font_sizes/font_size = 32
+text = ""
+horizontal_alignment = 1
+
 [node name="Spacer" type="Control" parent="Panel/Margin/Content"]
-custom_minimum_size = Vector2(0, 16)
+custom_minimum_size = Vector2(0, 8)
 layout_mode = 2
 
-[node name="ReplayButton" type="Button" parent="Panel/Margin/Content"]
-unique_name_in_owner = true
-custom_minimum_size = Vector2(520, 140)
+[node name="Buttons" type="HBoxContainer" parent="Panel/Margin/Content"]
 layout_mode = 2
-size_flags_horizontal = 4
+theme_override_constants/separation = 32
+alignment = 1
+
+[node name="HangarButton" type="Button" parent="Panel/Margin/Content/Buttons"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(440, 140)
+layout_mode = 2
 theme_override_colors/font_color = Color(0.05, 0.08, 0.15, 1)
 theme_override_colors/font_pressed_color = Color(0.05, 0.08, 0.15, 1)
 theme_override_colors/font_hover_color = Color(0.05, 0.08, 0.15, 1)
 theme_override_colors/font_disabled_color = Color(0.05, 0.08, 0.15, 0.6)
-theme_override_font_sizes/font_size = 60
+theme_override_font_sizes/font_size = 52
+theme_override_styles/normal = SubResource("button_alt_normal")
+theme_override_styles/hover = SubResource("button_alt_normal")
+theme_override_styles/pressed = SubResource("button_alt_pressed")
+theme_override_styles/disabled = SubResource("button_alt_pressed")
+theme_override_styles/focus = SubResource("button_alt_normal")
+text = "HANGAR"
+
+[node name="ReplayButton" type="Button" parent="Panel/Margin/Content/Buttons"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(440, 140)
+layout_mode = 2
+theme_override_colors/font_color = Color(0.05, 0.08, 0.15, 1)
+theme_override_colors/font_pressed_color = Color(0.05, 0.08, 0.15, 1)
+theme_override_colors/font_hover_color = Color(0.05, 0.08, 0.15, 1)
+theme_override_colors/font_disabled_color = Color(0.05, 0.08, 0.15, 0.6)
+theme_override_font_sizes/font_size = 52
 theme_override_styles/normal = SubResource("button_normal")
 theme_override_styles/hover = SubResource("button_normal")
 theme_override_styles/pressed = SubResource("button_pressed")

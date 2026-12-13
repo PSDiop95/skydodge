@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="MissionCatalog" load_steps=6 format=3]
+
+[ext_resource type="Script" path="res://scripts/missions/mission_catalog.gd" id="1_cat"]
+[ext_resource type="Script" path="res://scripts/missions/mission_definition.gd" id="2_def"]
+[ext_resource type="Resource" path="res://resources/missions/survive_90s.tres" id="3_a"]
+[ext_resource type="Resource" path="res://resources/missions/avoid_6_missiles.tres" id="4_b"]
+[ext_resource type="Resource" path="res://resources/missions/fly_5km.tres" id="5_c"]
+
+[resource]
+script = ExtResource("1_cat")
+missions = Array[ExtResource("2_def")]([ExtResource("3_a"), ExtResource("4_b"), ExtResource("5_c")])

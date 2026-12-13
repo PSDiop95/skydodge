@@ -9,6 +9,8 @@ extends "res://scripts/gameplay/flight_test.gd"
 @onready var hud: SurvivalHud = $SurvivalHudLayer/SurvivalHud
 @onready var results: ResultsScreen = $ResultsScreen
 
+const HANGAR_SCENE: String = "res://scenes/hangar/hangar.tscn"
+
 
 func _ready() -> void:
 	super._ready()
@@ -18,7 +20,19 @@ func _ready() -> void:
 	controls.bind_threats(camera, threats, hud_obstacles)
 	session.run_ended.connect(_on_run_ended)
 	results.replay_requested.connect(restart_run)
+	results.hangar_requested.connect(_on_hangar_requested)
+	_apply_progression()
 	session.start_run()
+
+
+## Avion sélectionné (améliorations comprises) et mission choisie au hangar.
+func _apply_progression() -> void:
+	var service: ProgressionService = ProgressionManager.service
+	var def: AircraftDefinition = service.selected_aircraft()
+	aircraft.profile = service.build_flight_profile(def.id)
+	aircraft.reset_orientation(RESPAWN_POSITION, 0.0)
+	camera.snap()
+	session.set_mission(ProgressionManager.pending_mission())
 
 
 ## Destruction : effets existants, puis la session prend la main (pas de réapparition).
@@ -35,7 +49,16 @@ func _on_run_ended(result: Dictionary) -> void:
 		push_warning("SurvivalLevel: passage aux résultats refusé depuis %s" % GameManager.state_name())
 	controls.set_gameplay_enabled(false)
 	hud.visible = false
-	results.show_result(result)
+	# Récompenses créditées UNE fois (clé : run_id) et sauvegardées avant l'affichage.
+	var receipt: Dictionary = ProgressionManager.service.apply_run_result(result)
+	print("RUN_REWARD credits=%d duplicate=%s" % [receipt.get("credits", 0), receipt.get("duplicate", false)])
+	results.show_result(result, receipt, session.mission)
+
+
+func _on_hangar_requested() -> void:
+	if GameManager.current_state == GameManager.State.RESULTS:
+		GameManager.change_state(GameManager.State.HANGAR)
+	get_tree().change_scene_to_file(HANGAR_SCENE)
 
 
 ## Nouvelle partie sans recharger la scène : monde remis à neuf, score et difficulté à zéro.

@@ -144,7 +144,7 @@ Le MVP comprend le mode survie et trois missions.
 
 ## 6.1 Mode Survie (validé le 2026-11-28)
 
-Partie sans fin : le joueur vole librement et survit le plus longtemps possible. La partie se termine à la destruction de l'avion ; l'écran de résultats affiche le score, le temps de survie, la distance parcourue et le niveau de difficulté atteint, avec un bouton REJOUER (pas de retour au menu tant que le menu principal n'existe pas).
+Partie sans fin : le joueur vole librement et survit le plus longtemps possible. La partie se termine à la destruction de l'avion ; l'écran de résultats affiche le score, le temps de survie, la distance parcourue et le niveau de difficulté atteint, avec les boutons HANGAR et REJOUER (Phase 6 : le hangar existe ; REJOUER conserve la mission choisie).
 
 Score :
 

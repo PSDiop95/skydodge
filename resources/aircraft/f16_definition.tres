@@ -1,0 +1,24 @@
+[gd_resource type="Resource" script_class="AircraftDefinition" load_steps=5 format=3]
+
+[ext_resource type="Script" path="res://scripts/progression/aircraft_definition.gd" id="1_def"]
+[ext_resource type="Resource" path="res://resources/aircraft/f16_flight_profile.tres" id="2_flight"]
+[ext_resource type="Resource" path="res://resources/upgrades/engine.tres" id="3_engine"]
+[ext_resource type="Script" path="res://scripts/progression/upgrade_definition.gd" id="4_updef"]
+
+[resource]
+script = ExtResource("1_def")
+id = &"f16"
+display_name = "F-16 FIGHTING FALCON"
+origin = 0
+aircraft_class = 0
+rarity = 0
+base_speed = 55
+base_acceleration = 60
+base_maneuverability = 80
+base_resistance = 50
+base_flares = 55
+base_boost = 55
+unlocked_by_default = true
+unlock_cost_credits = 0
+flight_profile = ExtResource("2_flight")
+upgrades = Array[ExtResource("4_updef")]([ExtResource("3_engine")])

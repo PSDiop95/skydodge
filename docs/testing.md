@@ -356,3 +356,24 @@ APK : `build/android/skydodge_debug.apk` (installé). Accueil → SURVIE.
 | 5 | REJOUER | Nouvelle partie immédiate, score 0, niveau 1, résistance et leurres pleins |
 | 6 | Bouton accueil juste après l'explosion, puis revenir | PAUSE ; à la reprise, l'écran de résultats apparaît |
 | 7 | Ressenti | Difficulté du niveau 1 trop forte / correcte ? Progression perçue ? Virage serré permanent trop efficace ? |
+
+### 2026-12-12 — Phase 6 (collection et amélioration)
+
+Commandes :
+
+```powershell
+& "C:\Program Files\Godot\Godot.exe" --headless --path . --script res://tests/progression/progression_tests.gd
+```
+
+```powershell
+& "C:\Program Files\Godot\Godot.exe" --headless --path . --script res://tests/progression/phase6_flow_tests.gd
+```
+
+| Suite | Résultat |
+|---|---|
+| smoke / flight / threats / pursuit / survival / survival_loop / indicators (non-régression phases 0-5) | 14 / 77 / 122 / 30 / 135 / 94 / 23 = **495 OK**, 0 échec |
+| `progression_tests.gd` (missions, récompenses, inventaire, avions, moteur et limites, sauvegarde, corruption, migration, redémarrage) | **166 OK** |
+| `phase6_flow_tests.gd` (3 missions dans la boucle, échec, parcours complet Menu -> Hangar -> Partie -> Résultats -> Récompenses -> Amélioration -> Nouvelle partie -> redémarrage) | **49 OK** |
+
+Les lignes `ERROR: Parse JSON failed` de `progression_tests.gd` sont attendues (fichiers corrompus volontaires).
+Appareil SM-A235F : hangar, mission (HUD), résultats avec récompenses, persistance après arrêt forcé (50 crédits, 1 turbine, record 205) — preuves `docs/evidence/2026-12-12_phase6_*`. L'achat d'amélioration n'a pas été joué sur l'appareil (ressources insuffisantes après une seule partie) : couvert en headless.

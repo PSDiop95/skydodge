@@ -243,3 +243,22 @@ SurvivalLevel (scenes/gameplay/survival_level.tscn, HÉRITÉE de flight_test.tsc
 - Données d'équilibrage dans des `Resource`, jamais en dur dans les scripts de comportement.
 - Communication inter-systèmes par signaux ; pas de référence circulaire.
 - Les fichiers `.uid` générés par Godot sont versionnés avec leur script.
+
+## Progression permanente (Phase 6)
+
+```text
+Données (Resources)                 Logique pure (RefCounted)            Autoloads / scènes
+AircraftDefinition + Catalog   ──►  ProgressionService  ◄── PlayerData   SaveManager (charge/sauve, headless = fichier distinct)
+UpgradeDefinition (Moteur)          Inventory (transactions)             ProgressionManager (catalogues, mission choisie)
+MissionDefinition + Catalog         RewardCalculator (récompenses, XP)   HangarScreen + HangarUi (hangar 3D)
+EconomyProfile                      MissionTracker (suivi mission)       SurvivalLevel / ResultsScreen (intégration)
+                                    SaveStore (JSON atomique, .bak)
+```
+
+- **Données** : `resources/aircraft/` (F-16, catalogue), `resources/upgrades/engine.tres` (10 niveaux, coûts), `resources/missions/` (3 missions + catalogue), `resources/economy/economy_profile.tres` (tous les montants). Ajouter un avion = une `AircraftDefinition` dans le catalogue (le hangar affiche déjà les avions verrouillés).
+- **Missions** : `SurvivalSession.set_mission()` + `MissionTracker`. Objectif atteint -> partie terminée en réussite (`outcome = mission_completed`, sans délai d'explosion) ; destruction avant l'objectif ou limite de temps -> échec. Missiles évités = air-air + sol-air (pas les drones), même règle d'attribution unique que le score.
+- **Récompenses** : `ProgressionService.apply_run_result(result)` ; clé d'unicité `run_id` (généré à chaque `start_run`, protégé en mémoire et par `last_rewarded_run_id` sauvegardé). Récompense de partie selon la durée (50 / 100 / 150 à 250 crédits, rien sous 10 s) ; prime de mission (150 normale / 300 difficile) versée à la PREMIÈRE réussite seulement. Reçu affiché par `ResultsScreen`.
+- **Moteur** : +3 % de vitesse de croisière par niveau (10 niveaux, +30 %), +2 points de statistique par niveau. `AircraftDefinition.build_flight_profile()` copie le profil de base (jamais modifié) ; appliqué par `survival_level._apply_progression()`.
+- **Sauvegarde** : `user://skydodge_save.json` (`user://skydodge_save_headless.json` en headless), version 1, écriture atomique `.tmp` -> `.bak` -> remplacement, `.corrupt` conservé, `.newer` pour une version future ; entrées assainies (`PlayerData.from_dict`) ; migrations par table `PlayerData.MIGRATIONS` (vide à ce jour). Sauvegarde après chaque transaction et à l'interruption de l'application.
+- **Flux** : `boot` (HANGAR) -> `hangar` (mission, avion, amélioration, JOUER) -> `survival_level` -> `ResultsScreen` (HANGAR / REJOUER, REJOUER conserve la mission).
+- **Décisions de valeurs (à valider)** : objectifs 90 s / 6 missiles / 5 km (difficile) ; prime de mission unique ; coûts du moteur (crédits 100 à 1 500, turbines 1 à 6) ; seuil anti-abus 10 s ; XP pilote = score, 500 × L(L-1)/2 ; seule la statistique de vitesse agit sur le jeu, les 5 autres sont des données d'affichage.

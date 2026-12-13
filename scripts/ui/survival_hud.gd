@@ -7,11 +7,14 @@ extends Control
 @onready var _score_label: Label = %ScoreLabel
 @onready var _time_label: Label = %TimeLabel
 @onready var _info_label: Label = %InfoLabel
+@onready var _mission_label: Label = %MissionLabel
 
 var _session: SurvivalSession
 var _shown_score: int = -1
 var _shown_seconds: int = -1
 var _shown_info: int = -1
+var _shown_mission: int = -1
+var _shown_run_id: String = ""
 
 
 func _ready() -> void:
@@ -46,6 +49,21 @@ func refresh() -> void:
 	if info != _shown_info:
 		_shown_info = info
 		_info_label.text = "%s   NIV %d" % [format_distance(tracker.distance), _session.director.level()]
+	_refresh_mission()
+
+
+## Ligne de mission (objectif et progression), seulement pendant une mission.
+func _refresh_mission() -> void:
+	var mt: MissionTracker = _session.mission_tracker
+	_mission_label.visible = mt != null
+	if mt == null:
+		_shown_mission = -1
+		return
+	var value: int = floori(mt.current_value())
+	if value != _shown_mission or _session.run_id != _shown_run_id:
+		_shown_mission = value
+		_shown_run_id = _session.run_id
+		_mission_label.text = "%s   %s" % [mt.mission.display_name, mt.mission.progress_text(mt.current_value())]
 
 
 ## 12345 -> "12 345" (espace entre les milliers).

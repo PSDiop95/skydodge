@@ -1,0 +1,41 @@
+[gd_scene load_steps=6 format=3]
+
+[ext_resource type="Script" path="res://scripts/gameplay/hangar_screen.gd" id="1_hangar"]
+[ext_resource type="Script" path="res://scripts/aircraft/f16_placeholder_model.gd" id="2_model"]
+
+[sub_resource type="Environment" id="env"]
+background_mode = 1
+background_color = Color(0.09, 0.27, 0.45, 1)
+ambient_light_source = 2
+ambient_light_color = Color(0.75, 0.85, 1, 1)
+ambient_light_energy = 0.8
+
+[sub_resource type="StandardMaterial3D" id="floor_mat"]
+albedo_color = Color(0.06, 0.16, 0.28, 1)
+
+[sub_resource type="PlaneMesh" id="floor_mesh"]
+size = Vector2(60, 60)
+material = SubResource("floor_mat")
+
+[node name="Hangar" type="Node3D"]
+script = ExtResource("1_hangar")
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="."]
+environment = SubResource("env")
+
+[node name="Camera3D" type="Camera3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0.9659, 0.2588, 0, -0.2588, 0.9659, 0, 1.6, 5.4)
+fov = 38.0
+
+[node name="Sun" type="DirectionalLight3D" parent="."]
+transform = Transform3D(0.866, -0.25, 0.433, 0, 0.866, 0.5, -0.5, -0.433, 0.75, 0, 3, 0)
+light_energy = 1.2
+
+[node name="Floor" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.9, 0)
+mesh = SubResource("floor_mesh")
+
+[node name="Pivot" type="Node3D" parent="."]
+
+[node name="Model" type="Node3D" parent="Pivot"]
+script = ExtResource("2_model")
