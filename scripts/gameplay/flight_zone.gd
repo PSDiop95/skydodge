@@ -18,7 +18,7 @@ extends Resource
 @export var water_level: float = 0.0
 ## Hauteur minimale du centre de l'avion au-dessus de l'eau (demi-épaisseur de la hurtbox).
 @export_range(0.0, 5.0, 0.05) var contact_height: float = 0.3
-## Dégâts par contact avec l'eau.
+## Dégâts par contact avec l'eau. ≥ résistance max = l'avion s'abîme en mer (fin de partie).
 @export_range(0.0, 1000.0, 1.0) var water_damage: float = 20.0
 ## Intervalle entre deux dégâts tant que le contact dure (s).
 @export_range(0.05, 10.0, 0.05) var water_damage_interval: float = 1.0

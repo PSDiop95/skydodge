@@ -116,3 +116,70 @@ Ajouts : `ThreatDirector`, `SurvivalSession`, HUD de score (3 `Label`, texte ré
 
 - Pics > 50 ms : chargement (t < 3,3 s) et première apparition de nouveaux éléments (t=14,0 s, 33,8 s), chacun avec **1 pipeline compilé** ; un pic à 58 ms sans compilation (t=22,1 s, cause non identifiée). Même nature qu'en Phase 4 : préchauffage des shaders prévu en Phase 8.
 - Partie longue : la moyenne baisse de ~3 FPS entre le niveau 1 (44–47) et le niveau 5 (40–43), avec la hausse des draw calls (6 menaces actives, traînées, explosions). Mesurée après ~10 min d'utilisation continue de l'appareil (échauffement possible). La cible de 30 FPS reste tenue en moyenne et en minimum hors frames isolées.
+
+## 2026-12-13 — Phase 7, océan + décors + audio (APK debug, SM-A235F, rendu 75 %)
+
+Ajouts : shader d'eau non éclairé (plan 4000 m), 14 pièces de décor GLB (≈ 25 instances, 1 180 triangles de kit, aucun collider), 8 nuages, brouillard 0,0018, caméra far 1800 m, AudioManager (8 lecteurs d'effets + moteur + ambiance + 2 musiques).
+
+Session : Survie rapide, manœuvres scriptées (virage, boost, leurre, esquive), 1 partie de 40,6 s (score 531, niveau 2). `build/shots/phase7/session.txt`.
+
+| Mesure | Valeur |
+|---|---|
+| fps_avg par fenêtre de 5 s | 57,0 – 60,0 |
+| fps_min hors pics | 30,0 – 52,3 |
+| Draw calls | 25 – 80 |
+| Pics | 83 ms (t=35 s), 133 ms (t=45 s, passage aux résultats) — chargements/compilation de pipelines, déjà connus |
+| Erreurs script / logcat | aucune |
+
+Constat : FPS moyen en hausse par rapport à la Phase 5 (≈ 50 → ≈ 59) : l'ancien matériau d'eau (PBR triplanaire) coûtait du fill-rate. **Non mesuré** : partie longue (> 3 min), mémoire (pas de suivi RAM disponible), charge audio sur appareil, densité maximale de décors.
+
+## 2026-12-13 — Phase 7 (suite) : île principale, plateformes militaires, navires (APK debug, SM-A235F)
+
+Ajouts : île principale (phare, arbres, cabanes, ponton), 2 plateformes militaires, 4 navires mobiles (porte-avions, 2 destroyers, patrouilleur) avec sillages translucides, bâtons de repère supprimés. Kit : 23 pièces, ≈ 3 200 triangles. Éclairage ajusté (soleil 1,0, ambiant 0,5), brouillard 0,001.
+
+Session : 1 partie de 35,8 s (score 457, niveau 2), manœuvres scriptées. `build/shots/phase7/session2.txt`.
+
+| Mesure | Valeur |
+|---|---|
+| fps_avg par fenêtre de 5 s | 57,5 – 59,9 |
+| fps_min hors pics | 30,5 – 50,8 |
+| Draw calls | 31 – 88 (59–88 en jeu ; contre 59–80 avant ajout) |
+| Pics | 66 ms (t=20), 83 ms (t=30), 81 ms (t=40) : même nature que précédemment (pipelines compilés à la 1re apparition) |
+| Erreurs logcat | aucune |
+
+Non mesuré : partie longue, mémoire.
+
+## 2026-12-13 — Phase 7, HUD/feedbacks + équilibrage (APK debug, SM-A235F)
+
+Ajouts : calque plein écran `ScreenFeedback` (liseré de dégâts, traits de vitesse ; caché au repos, préchauffé au fondu d'entrée), bandeaux d'alerte et de niveau, fondu des résultats. Équilibrage : cônes et virages des menaces (voir `docs/balance.md`).
+
+Mesure **partielle** : la liaison ADB a été coupée à répétition pendant la session (démon redémarré entre les commandes), seules les fenêtres t=5–10 s ont été journalisées.
+
+| Fenêtre | fps_avg | fps_min | frame_max | draw calls |
+|---|---|---|---|---|
+| t=5 s (chargement inclus) | 54,7 | 7,6 | 130,9 ms | 71 |
+| t=10 s | 52,7 – 54,3 | 15,3 – 17,1 | 58,5 – 65,2 ms | 60 – 73 |
+
+Captures : `build/shots/phase7/p7c_*.png` (liseré, traits de boost, résultats). Partie complète et mesure longue **à refaire** une fois la liaison ADB stabilisée.
+
+### Mesure complète du 2026-12-13 (APK debug, SM-A235F, 75 % de rendu, ciel/nuages/HUD retouchés)
+
+Partie de 42,9 s (fin à t≈43 s, niveau 2, 5 menaces évitées), journal relu via `adb logcat -d` (le flux direct coupait à cause du démon ADB). Les lignes au-delà de t=43 s sont l'écran de résultats, hors jeu.
+
+| Fenêtre de jeu | fps_avg | fps_min | frame_max | draw calls |
+|---|---|---|---|---|
+| t=5 (chargement, 1ʳᵉ menace) | 44,6 | 6,7 | 150 ms | 76 |
+| t=10–30 | 56,5 – 59,6 | 26 – 40 | 25 – 38 ms | 60 – 79 |
+| t=35 (impact/explosion) | 50,4 | 10,0 | 100 ms | 66 |
+| t=40 | 40,5 | 30,3 | 33 ms | 90 |
+
+Lecture : environ 58 fps en régime établi, aucune erreur dans le journal. Deux pics persistent : compilation des pipelines à la première menace (t≈3–5 s) et au premier impact (t≈35 s, ~100 ms) — préchauffage des shaders à traiter en Phase 8. Non mesurés : partie > 3 min, mémoire.
+
+### 2026-12-13 — Effets réalistes, vent, crash (APK debug, SM-A235F)
+
+Ajouts mesurés : explosions en 3 couches, écume au ras de l'eau, préchauffage des shaders, fumées qui s'élargissent et dérivent au vent, leurres scintillants, tourbillons d'aile, filets d'air, liseré de dégâts séparé (shader minimal).
+
+**Session longue 1** (246 s, 8 parties enchaînées, `session6.txt`) : 58–60 fps de bout en bout, aucun avertissement ni erreur. Mémoire PSS 392 Mo → 390 Mo (stable). Le pic à la première menace (100–150 ms) a **disparu** grâce au préchauffage ; reste un pic au chargement (masqué par le fondu) et ~110 ms à l'affichage des résultats (sauvegarde). Les parties y finissent à ~21 s : le script de commandes piquait vers l'eau, désormais mortelle.
+
+**Session 2** (150 s, sans piqué, `session7.txt`, parties de 49 et 67 s) : 58–60 fps en début de partie ; **42–52 fps en fin de partie** avec ~100 draw calls (menaces nombreuses, chacune en plusieurs meshes + traînée + repère). Avant ces ajouts : 40–45 fps au même moment → pas de régression, mais non résolu. Le liseré plein écran n'était pas la cause principale. Écran de résultats à 53–55 fps (60 auparavant), cause non identifiée.
+→ Phase 8 : fusionner les meshes des menaces (1 draw call par menace), mesurer le coût CPU des traînées.

@@ -223,8 +223,9 @@ func _test_zone_limits() -> void:
 		min_y = minf(min_y, a.position.y)
 		if t_contact < 0.0 and not contacts.is_empty():
 			t_contact = t
-			_expect(is_equal_approx(h.resistance, h.profile.max_resistance - z.water_damage),
-				"premier contact avec l'eau : %d de dégâts" % z.water_damage)
+			# Règle validée (2026-12-13) : plonger dans l'eau = l'avion s'abîme, fin de partie.
+			_expect(z.water_damage >= h.profile.max_resistance and h.state == AircraftHealth.State.DESTROYED,
+				"premier contact avec l'eau : avion détruit (%d de dégâts)" % z.water_damage)
 	_expect(min_y >= z.min_altitude() - 0.0001, "l'eau n'est jamais traversée (min %.3f m)" % min_y)
 	_expect(contacts.size() >= 2 and contacts.size() <= int((3.0 - t_contact) / z.water_damage_interval) + 1,
 		"contact prolongé : dégâts répétés toutes les %.1f s (%d contacts)" % [z.water_damage_interval, contacts.size()])
@@ -438,7 +439,13 @@ func _test_flight_scene() -> void:
 	scene.call("_toggle_pause")
 	_expect(gm.current_state == gm.State.PLAYING and not paused, "reprise")
 	# Repères en grille recyclée autour de l'avion, quel que soit le cap.
-	var mk: ReferenceMarkers = scene.get("markers")
+	# Dans la scène, les bâtons sont masqués (décors = repères) ; la logique de grille
+	# reste vérifiée sur une instance autonome qui les affiche.
+	var scene_mk: ReferenceMarkers = scene.get("markers")
+	_expect(scene_mk != null and not scene_mk.visible and not scene_mk.show_markers, "scène : bâtons de repère masqués")
+	var mk := ReferenceMarkers.new()
+	scene.add_child(mk)
+	mk.set_target(a)
 	_expect(mk != null and mk.multimesh.instance_count == mk.grid_size * mk.grid_size,
 		"repères : une seule MultiMesh de %d bouées (1 draw call)" % (mk.grid_size * mk.grid_size))
 	var around: bool = true
@@ -452,6 +459,7 @@ func _test_flight_scene() -> void:
 			on_water = on_water and is_equal_approx(m.y, mk.marker_size.y * 0.5)
 	_expect(around, "repères recentrés autour de l'avion dans toutes les directions")
 	_expect(on_water, "repères posés sur l'eau")
+	mk.queue_free()
 	await process_frame
 	var ocean: Node3D = scene.get_node("Ocean")
 	_expect(is_equal_approx(ocean.global_position.x, a.global_position.x) and is_equal_approx(ocean.global_position.z, a.global_position.z),

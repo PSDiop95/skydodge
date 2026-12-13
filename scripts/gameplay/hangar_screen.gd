@@ -15,6 +15,7 @@ var ui: HangarUi
 
 
 func _ready() -> void:
+	AudioCue.music(&"menu")
 	_enter_hangar_state()
 	var layer := CanvasLayer.new()
 	add_child(layer)
@@ -57,6 +58,7 @@ func _on_upgrade_requested(aircraft_id: StringName, upgrade_id: StringName) -> v
 	var result: ProgressionService.UpgradeResult = ProgressionManager.service.purchase_upgrade(aircraft_id, upgrade_id)
 	match result:
 		ProgressionService.UpgradeResult.OK:
+			AudioCue.play(&"collect")
 			ui.show_message("Amélioration appliquée.", true)
 		ProgressionService.UpgradeResult.INSUFFICIENT:
 			ui.show_message("Ressources insuffisantes.")

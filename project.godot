@@ -17,6 +17,7 @@ config/features=PackedStringArray("4.7", "Mobile")
 
 [autoload]
 
+AudioManager="*res://scripts/autoload/audio_manager.gd"
 GameManager="*res://scripts/autoload/game_manager.gd"
 SaveManager="*res://scripts/autoload/save_manager.gd"
 ProgressionManager="*res://scripts/autoload/progression_manager.gd"

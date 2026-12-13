@@ -377,3 +377,27 @@ Commandes :
 
 Les lignes `ERROR: Parse JSON failed` de `progression_tests.gd` sont attendues (fichiers corrompus volontaires).
 Appareil SM-A235F : hangar, mission (HUD), résultats avec récompenses, persistance après arrêt forcé (50 crédits, 1 turbine, record 205) — preuves `docs/evidence/2026-12-12_phase6_*`. L'achat d'amélioration n'a pas été joué sur l'appareil (ressources insuffisantes après une seule partie) : couvert en headless.
+
+## Phase 7 — environnement et audio
+
+- `tests/environment/ocean_tests.gd` (34 vérifs ; île principale, 2 plateformes, 4 navires par variante, trajectoires hors du cœur, navires animés et recyclés, bâtons masqués dans `flight_tests`) : reproductibilité des dispositions, 3 variantes distinctes, cœur de combat (r < 500 m) dégagé, nuages hors cœur et à 200–360 m, aucun chevauchement, kit GLB chargé, aucun collider, budget < 6 000 triangles, remplacement de variante. Mutant vérifié (rayon libre = 0 → 3 échecs).
+- `tests/environment/audio_tests.gd` (22 vérifs) : bus indépendants, coupure par bus, persistance, boucles moteur/ambiance, hauteur moteur au boost, musiques, intervalle anti-saturation, polyphonie bornée, alerte prioritaire sous saturation. Mutant vérifié (intervalle désactivé → échec).
+- Régression : smoke 14, vol 77, menaces 122, survie 135, boucle 94, progression 166, phase 6 49, indicateurs 23, poursuite 30 — tous verts.
+- `AudioCue` (scripts/utilities) : accès null-safe à l'autoload, nécessaire car les tests `--script` compilent les scripts avant l'enregistrement des autoloads.
+
+## Phase 7 — HUD/feedbacks et équilibrage
+
+- `tests/ui/screen_feedback_tests.gd` (19 vérifs) : liseré à l'impact et pulsation d'avion endommagé, traits de vitesse au boost, alertes missile/drone, bandeau de niveau, fondu d'entrée, calque caché au repos (coût nul). Mutants vérifiés (impact sans flash, palier sans bandeau).
+- `tests/enemies/pursuit_scenarios.gd` : scénario H (virage serré seul à 100 m) inversé après l'équilibrage — voir `docs/balance.md`.
+- `tests/balance/balance_sim.gd` : outil de mesure (non rattaché à la suite de tests).
+- Régression complète : smoke 14, vol 78, menaces 122, survie 135, boucle 94, progression 166, phase 6 49, indicateurs 23, feedback 19, poursuite 30, océan 34, audio 22 — verts.
+
+## Phase 7 — Effets, vent, crash (2026-12-13)
+
+- `tests/gameplay/crash_tests.gd` (14) : volumes solides (îles en cône, plateformes et navires en boîte qui suit le navire), crash même en esquive, fin de partie Survie sur décor et dans l'eau, gerbe d'eau. Mutants : vérification de crash retirée → 4 échecs ; eau à 20 de dégâts → 2 échecs.
+- `tests/environment/effects_tests.gd` (30) : explosion en 3 couches, écume, préchauffage, fumée qui grossit / dérive / persiste, leurre éteint dont la fumée reste, recyclage sans fumée fantôme, atténuation près de la caméra. Mutants vérifiés (fumée sans croissance, leurre masqué d'un coup).
+- `tests/environment/wind_tests.gd` (14) : rafales bornées, nuages qui dérivent et bouclent, filets d'air autour de l'avion, secousses bornées **sans effet sur la trajectoire**, tourbillons d'aile en virage serré/boost. Mutants vérifiés.
+- `flight_tests.gd` : contact avec l'eau = destruction (règle validée le 2026-12-13).
+- Limite : en headless, le MultiMesh ne restitue pas ses transformations ; les tests lisent les calculs (`TrailEffect.puff`, `WaterSpray.spot_transform`). L'avertissement Vulkan de l'écume (mesh de hauteur nulle) n'est détectable qu'en rendu réel : vérifié par un lancement fenêtré (18 avertissements avant, 0 après).
+
+- 2026-12-13 : essai manuel sur SM-A235F par l'utilisateur — crash décor/eau, fumées, leurres, vent et rubans d'aile **validés**. `wind_tests.gd` (21) couvre le ruban : pointe fine au saumon, élargissement, ondulation croissante, filets plus longs en boost.

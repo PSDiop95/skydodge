@@ -20,10 +20,14 @@ func _ready() -> void:
 	_visual = get_node(visual_path) as Node3D
 	_smoke = TrailEffect.new()
 	_smoke.name = &"DamageSmoke"
-	_smoke.color = Color(0.25, 0.25, 0.25, 0.7)
-	_smoke.start_size = 0.6
-	_smoke.segment_count = 12
-	_smoke.sample_interval = 0.03
+	# Fumée noire épaisse d'avion touché : s'élargit et dérive au vent.
+	_smoke.color = Color(0.16, 0.15, 0.15, 0.75)
+	_smoke.start_size = 0.35
+	_smoke.end_size = 1.8
+	_smoke.segment_count = 20
+	_smoke.sample_interval = 0.04
+	_smoke.jitter = 0.4
+	_smoke.drift_with_wind = true
 	_smoke.disable_fog = false
 	_visual.add_child(_smoke)
 	_smoke.emitting = false

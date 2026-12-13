@@ -37,6 +37,10 @@ var boost: BoostController
 var dodge: DodgeController
 var health: AircraftHealth
 
+## Décalage de rotation purement visuel du modèle (secousses de vent, WindBuffet).
+## N'affecte ni la trajectoire ni les collisions.
+var visual_offset: Vector3 = Vector3.ZERO
+
 var _visual: Node3D
 var _water_cooldown: float = 0.0
 
@@ -145,7 +149,7 @@ func _apply_vertical_limits(delta: float) -> void:
 func _apply_orientation() -> void:
 	basis = Basis.from_euler(Vector3(pitch, heading, bank))
 	if _visual:
-		_visual.rotation = Vector3(0.0, 0.0, dodge.roll_angle() if dodge else 0.0)
+		_visual.rotation = Vector3(0.0, 0.0, dodge.roll_angle() if dodge else 0.0) + visual_offset
 
 
 ## Axe avant local en coordonnées monde.

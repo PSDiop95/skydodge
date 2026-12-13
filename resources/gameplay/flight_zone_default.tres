@@ -11,5 +11,5 @@ ceiling = 400.0
 ceiling_margin = 60.0
 water_level = 0.0
 contact_height = 0.3
-water_damage = 20.0
+water_damage = 1000.0
 water_damage_interval = 1.0

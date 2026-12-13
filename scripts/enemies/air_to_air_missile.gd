@@ -14,10 +14,14 @@ func _ready() -> void:
 	var visual: Node3D = _make_visual_root()
 	ThreatVisuals.build_missile(visual, body_color)
 	_trail = TrailEffect.new()
-	_trail.start_size = 0.8
-	_trail.segment_count = 20
-	_trail.sample_interval = 0.05
-	_trail.color = Color(1.0, 0.97, 0.9, 0.9)
+	# Fumée de propulseur : volutes qui s'élargissent, dérivent au vent, ~1,6 s de long.
+	_trail.start_size = 0.5
+	_trail.end_size = 3.2
+	_trail.segment_count = 36
+	_trail.sample_interval = 0.045
+	_trail.jitter = 0.35
+	_trail.drift_with_wind = true
+	_trail.color = Color(0.94, 0.94, 0.93, 0.8)
 	_trail.name = &"Trail"
 	add_child(_trail)
 

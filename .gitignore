@@ -29,3 +29,6 @@ production/session-state/
 Thumbs.db
 *.tmp
 .vscode/
+
+# Sauvegardes automatiques Blender
+*.blend1

@@ -9,6 +9,8 @@ extends "res://scripts/gameplay/flight_test.gd"
 @onready var hud: SurvivalHud = $SurvivalHudLayer/SurvivalHud
 @onready var results: ResultsScreen = $ResultsScreen
 
+var feedback: ScreenFeedback
+
 const HANGAR_SCENE: String = "res://scenes/hangar/hangar.tscn"
 
 
@@ -16,13 +18,19 @@ func _ready() -> void:
 	super._ready()
 	threats.auto_spawn = false
 	hud.bind(session)
-	var hud_obstacles: Array[Control] = [gauge, hud]
+	feedback = ScreenFeedback.new()
+	feedback.name = &"ScreenFeedback"
+	add_child(feedback)
+	feedback.bind(health, boost, threats, director)
+	var backdrop: Panel = _make_top_backdrop()
+	var hud_obstacles: Array[Control] = [gauge, hud, backdrop, feedback.alert_label, feedback.level_label]
 	controls.bind_threats(camera, threats, hud_obstacles)
 	session.run_ended.connect(_on_run_ended)
 	results.replay_requested.connect(restart_run)
 	results.hangar_requested.connect(_on_hangar_requested)
 	_apply_progression()
 	session.start_run()
+	feedback.reset()
 
 
 ## Avion sélectionné (améliorations comprises) et mission choisie au hangar.
@@ -33,6 +41,7 @@ func _apply_progression() -> void:
 	aircraft.reset_orientation(RESPAWN_POSITION, 0.0)
 	camera.snap()
 	session.set_mission(ProgressionManager.pending_mission())
+	scenery.apply_variant(OceanLayout.variant_for(session.mission))
 
 
 ## Destruction : effets existants, puis la session prend la main (pas de réapparition).
@@ -70,4 +79,26 @@ func restart_run() -> void:
 	if GameManager.current_state == GameManager.State.RESULTS:
 		GameManager.change_state(GameManager.State.PLAYING)
 	session.start_run()
+	feedback.reset()
 	print("RUN_START")
+
+
+## Bandeau sombre derrière la jauge et la ligne score/temps : le texte blanc reste lisible
+## sur le ciel clair. Premier enfant de TestHud, donc dessiné sous la jauge et le HUD.
+func _make_top_backdrop() -> Panel:
+	var panel := Panel.new()
+	panel.name = "TopBackdrop"
+	panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	panel.anchor_left = 0.5
+	panel.anchor_right = 0.5
+	panel.offset_left = gauge.offset_left - 24.0
+	panel.offset_right = gauge.offset_right + 24.0
+	panel.offset_top = gauge.offset_top - 14.0
+	panel.offset_bottom = hud.offset_bottom + 6.0
+	var box := StyleBoxFlat.new()
+	box.bg_color = Color(0.02, 0.06, 0.14, 0.55)
+	box.set_corner_radius_all(18)
+	panel.add_theme_stylebox_override(&"panel", box)
+	gauge.get_parent().add_child(panel)
+	gauge.get_parent().move_child(panel, 0)
+	return panel

@@ -41,8 +41,20 @@ func show_result(result: Dictionary, receipt: Dictionary = {}, mission: MissionD
 	_show_outcome(result, mission)
 	_show_rewards(receipt)
 	visible = true
+	_fade_in()
 	replay_button.disabled = false
 	hangar_button.disabled = false
+
+
+## Apparition en fondu (0,35 s) du voile et du panneau ; les textes sont déjà définitifs.
+func _fade_in() -> void:
+	var dim: CanvasItem = $Dim
+	var panel: CanvasItem = $Panel
+	dim.modulate.a = 0.0
+	panel.modulate.a = 0.0
+	var t: Tween = create_tween().set_parallel(true)
+	t.tween_property(dim, "modulate:a", 1.0, 0.35)
+	t.tween_property(panel, "modulate:a", 1.0, 0.35).set_delay(0.1)
 
 
 func _show_outcome(result: Dictionary, mission: MissionDefinition) -> void:
@@ -63,6 +75,8 @@ func _show_outcome(result: Dictionary, mission: MissionDefinition) -> void:
 
 
 func _show_rewards(receipt: Dictionary) -> void:
+	if int(receipt.get("credits", 0)) > 0 and not bool(receipt.get("duplicate", false)):
+		AudioCue.play(&"reward")
 	if receipt.is_empty() or receipt.get("duplicate", false):
 		_reward_label.text = ""
 		_progress_label.text = ""

@@ -131,7 +131,9 @@ func _test_scenarios() -> void:
 			"G, %s : leurre à %.0f m, missile détourné, aucun impact (%s)" % [kind, FLARE_DISTANCE, r.end])
 
 	# H : virage serré tardif. Trop tard (60 m, ≈ 0,7 s avant impact) : le missile suit, impact.
-	# Plus tôt (100 m) : l'angle de poursuite dépasse le cône, le missile est semé.
+	# Plus tôt (100 m) : depuis l'équilibrage Phase 7 (cône air-air 60° -> 110°, virage 40 -> 70°/s),
+	# un virage serré SEUL ne sème plus le missile : il faut un leurre, l'esquive ou le demi-tour.
+	# (Avant : le cône était dépassé et le virage permanent évitait toutes les menaces.)
 	for kind: String in sides:
 		var r: Dictionary = await _simulate({"name": "H_virage_tardif", "kind": kind, "turn_at_dist": LATE_TURN_DISTANCE})
 		all.append(r)
@@ -141,8 +143,11 @@ func _test_scenarios() -> void:
 		var r2: Dictionary = await _simulate({"name": "H_virage_anticipe", "kind": kind, "turn_at_dist": EARLY_TURN_DISTANCE})
 		all.append(r2)
 		_summary("H_virage_100m", r2)
-		_expect(r2.end != "impact" and r2.lock_loss.begins_with("cône"),
-			"H, %s : virage serré à %.0f m, missile semé par le cône (%s, min %.1f m)" % [kind, EARLY_TURN_DISTANCE, r2.end, r2.min_dist])
+		# Équilibrage Phase 7 (cône air-air 60° -> 110°, virage 40 -> 70°/s) : un virage serré
+		# SEUL ne sème plus le missile (avant : le virage permanent évitait toutes les menaces).
+		# Les parades restent le leurre (G), l'esquive (F) et le demi-tour (E).
+		_expect(r2.end == "impact",
+			"H, %s : virage serré seul à %.0f m, le missile garde son verrouillage, impact (%s, min %.1f m)" % [kind, EARLY_TURN_DISTANCE, r2.end, r2.min_dist])
 
 	# Rotation progressive sur TOUTES les trajectoires.
 	var turn_ok: bool = true

@@ -11,6 +11,8 @@ extends MultiMeshInstance3D
 @export_range(10.0, 500.0, 5.0) var spacing: float = 70.0
 @export var marker_size: Vector3 = Vector3(1.5, 8.0, 1.5)
 @export var color: Color = Color(0.95, 0.45, 0.2)
+## Faux = bâtons invisibles et non calculés (l'océan continue de suivre l'avion).
+@export var show_markers: bool = true
 
 ## Plan d'eau qui suit l'avion (texture en coordonnées monde : elle ne glisse pas).
 var ocean: Node3D
@@ -21,6 +23,7 @@ var _positions: PackedVector3Array = PackedVector3Array()
 
 
 func _ready() -> void:
+	visible = show_markers
 	cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	var mesh := BoxMesh.new()
 	mesh.size = marker_size
@@ -53,6 +56,8 @@ func update_markers() -> void:
 	var p: Vector3 = _target.global_position
 	if ocean:
 		ocean.global_position = Vector3(p.x, 0.0, p.z)
+	if not show_markers:
+		return
 	var half: float = span() * 0.5
 	for i: int in grid_size:
 		for j: int in grid_size:

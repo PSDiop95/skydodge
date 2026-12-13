@@ -1,4 +1,4 @@
-[gd_scene load_steps=20 format=3]
+[gd_scene load_steps=22 format=3]
 
 [ext_resource type="Script" path="res://scripts/gameplay/flight_test.gd" id="1_test"]
 [ext_resource type="PackedScene" path="res://scenes/aircraft/player_aircraft.tscn" id="2_aircraft"]
@@ -11,10 +11,15 @@
 [ext_resource type="Resource" path="res://resources/gameplay/threat_test_schedule.tres" id="9_schedule"]
 [ext_resource type="Script" path="res://scripts/effects/explosion_pool.gd" id="10_explosions"]
 [ext_resource type="Script" path="res://scripts/ui/resistance_gauge.gd" id="11_gauge"]
+[ext_resource type="Shader" path="res://assets/environments/ocean/spatial_env_ocean_water.gdshader" id="12_water"]
+[ext_resource type="Script" path="res://scripts/environment/ocean_scenery.gd" id="13_scenery"]
 
 [sub_resource type="ProceduralSkyMaterial" id="sky_mat"]
-sky_top_color = Color(0.25, 0.5, 0.85, 1)
-sky_horizon_color = Color(0.7, 0.82, 0.92, 1)
+sky_top_color = Color(0.13, 0.38, 0.78, 1)
+sky_horizon_color = Color(0.62, 0.8, 0.95, 1)
+sky_curve = 0.12
+sun_angle_max = 8.0
+sun_curve = 0.08
 ground_horizon_color = Color(0.7, 0.82, 0.92, 1)
 ground_bottom_color = Color(0.1, 0.3, 0.45, 1)
 
@@ -26,11 +31,13 @@ radiance_size = 0
 background_mode = 2
 sky = SubResource("sky")
 ambient_light_source = 3
+ambient_light_energy = 0.5
 reflected_light_source = 1
 tonemap_mode = 2
 fog_enabled = true
-fog_light_color = Color(0.7, 0.82, 0.92, 1)
-fog_density = 0.0025
+fog_light_color = Color(0.64, 0.81, 0.95, 1)
+fog_sun_scatter = 0.08
+fog_density = 0.001
 
 [sub_resource type="FastNoiseLite" id="noise"]
 frequency = 0.02
@@ -41,17 +48,13 @@ height = 256
 seamless = true
 noise = SubResource("noise")
 
-[sub_resource type="StandardMaterial3D" id="ocean_mat"]
-albedo_color = Color(0.25, 0.55, 0.75, 1)
-albedo_texture = SubResource("noise_tex")
-roughness = 0.6
-uv1_scale = Vector3(0.015, 0.015, 0.015)
-uv1_triplanar = true
-uv1_world_triplanar = true
+[sub_resource type="ShaderMaterial" id="ocean_mat"]
+shader = ExtResource("12_water")
+shader_parameter/noise_tex = SubResource("noise_tex")
 
 [sub_resource type="PlaneMesh" id="ocean_mesh"]
 material = SubResource("ocean_mat")
-size = Vector2(1600, 1600)
+size = Vector2(4000, 4000)
 
 [node name="FlightTest" type="Node3D"]
 script = ExtResource("1_test")
@@ -61,18 +64,21 @@ environment = SubResource("env")
 
 [node name="Sun" type="DirectionalLight3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 0.707107, 0.707107, 0, -0.707107, 0.707107, 0, 50, 0)
-light_energy = 1.1
+light_energy = 1.0
 
 [node name="Ocean" type="MeshInstance3D" parent="."]
 cast_shadow = 0
 mesh = SubResource("ocean_mesh")
+
+[node name="Scenery" type="Node3D" parent="."]
+script = ExtResource("13_scenery")
 
 [node name="PlayerAircraft" parent="." instance=ExtResource("2_aircraft")]
 
 [node name="ChaseCamera" type="Camera3D" parent="."]
 current = true
 fov = 70.0
-far = 900.0
+far = 1800.0
 script = ExtResource("3_camera")
 
 [node name="FlightControls" parent="." instance=ExtResource("4_controls")]
