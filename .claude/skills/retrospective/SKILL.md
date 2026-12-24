@@ -67,7 +67,7 @@ If a matching file is found, use `AskUserQuestion`:
   - `[B] Start fresh — generate a new retrospective (archive the old one)`
 
 If [A]: read the existing file and carry its content forward, revising sections with new data.
-If [B]: continue to Phase 2 with a blank slate. Before writing the new file, rename the existing one with a `-archived-[date]` suffix. That rename is a write too: it happens in Phase 5, only once the ask there — which names it — is approved.
+If [B]: continue to Phase 2 with a blank slate. Before writing the new file, rename the existing one with a `-archived-[date]` suffix. That rename happens in Phase 5, just before the write; say so in this option.
 
 ---
 
@@ -249,15 +249,12 @@ the single most important thing to change going forward?]
 
 Present the retrospective and top findings to the user (completion rate, velocity trend, top blocker, most important action item).
 
-Ask: "May I write this to `production/retrospectives/retro-sprint-[N]-[date].md`?" (or `production/retrospectives/retro-[milestone-name]-[date].md` for milestone retrospectives)
+Write this to `production/retrospectives/retro-sprint-[N]-[date].md` (or `production/retrospectives/retro-[milestone-name]-[date].md` for milestone retrospectives).
 
-After Start fresh in Phase 1b, the same ask also names the rename: "…and rename
-`[old file]` to `[old file name]-archived-[date].md`?" On yes, rename first, then
-write; on no, neither happens.
+After Start fresh in Phase 1b, first rename `[old file]` to
+`[old file name]-archived-[date].md`: choosing Start fresh approved that rename. Then write.
 
-If yes, write the file, creating the `production/retrospectives/` directory if needed. Verdict: **COMPLETE** — retrospective saved.
-
-If no, stop here. Verdict: **BLOCKED** — user declined write.
+Create the `production/retrospectives/` directory if needed, and name every file in your reply. Verdict: **COMPLETE** — retrospective saved.
 
 ---
 

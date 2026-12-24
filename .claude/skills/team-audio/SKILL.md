@@ -119,7 +119,7 @@ the "Save to" step uses. One file per agent, so parallel steps never share one:
 These are working drafts; the durable record is the audio design document you
 compile from them.
 
-> **Why this does not violate the Collaboration Protocol.** `CLAUDE.md` requires an agent to ask "May I write this to [filepath]?" before Write/Edit. A subagent spawned here writes **without** asking, and that is a deliberate, bounded exception rather than an oversight — the same call already made for `consistency-check` appending to `active.md`. The exception holds only when all three are true: (1) the path is one **you** named in the prompt, so the user approved the destination when they approved the phase; (2) it is a new artifact under `production/`, `docs/` or `tests/`, never an edit to existing source or config; (3) the phase that produced it is itself gated by an `AskUserQuestion` before the pipeline advances. Outside those three, the agent must ask. **Do not "fix" this by asking per subagent** — a prompt per agent per phase makes an orchestrator unusable, which is why the exception exists.
+> **Why this does not violate the Collaboration Protocol.** Once the user has approved the scope, files inside it are written without a question for each one. For a subagent spawned here, that approval (the **bounded exception**) holds only when all three are true: (1) the path is one **you** named in the prompt, so the user approved the destination when they approved the phase; (2) it is a new artifact under `production/`, `docs/` or `tests/`, never an edit to existing source or config; (3) the phase that produced it is itself gated by an `AskUserQuestion` before the pipeline advances. Outside those three, the agent must ask. **Do not "fix" this by asking per subagent** — a prompt per agent per phase makes an orchestrator unusable, which is why the exception exists.
 
 3. **Orchestrate the audio team** in sequence:
 
@@ -178,16 +178,10 @@ Spawn the `gameplay-programmer` agent to:
 
 4. **Compile the audio design document** combining all team outputs.
 
-5. **Save to** `design/audio/audio-[feature].md` — **but ask first.** `design/` is
-   NOT one of the three directories the bounded write exception covers
-   (`production/`, `docs/`, `tests/`), so a sub-agent handed this path must
-   prompt. Do not
-   resolve that by widening the exception. Instead, follow the same pattern
-   `team-level` uses: **you** already hold every sub-agent's output, so compile
-   the document yourself and ask directly via `AskUserQuestion` — "May I write the
-   audio design to `design/audio/audio-[feature].md`?" — then write it on
-   approval. Sub-agent working artifacts stay under `production/` where the
-   exception does reach them.
+5. **Save to** `design/audio/audio-[feature].md` yourself: **you** already hold
+   every sub-agent's output, so compile the document, show it, and ask once via
+   `AskUserQuestion` whether the content is right. Write it on the yes. Never hand this path
+   to a sub-agent; its working artifacts stay under `production/`.
 
    Note: If `design/audio/` does not exist, writing the file creates it.
 
@@ -217,7 +211,7 @@ integration code, anything under the code root or `assets/` — are outside thos
 bounds: the agent returns the files it will create or change, you ask once for the
 set, and it writes after a yes. The **one exception is the final compiled audio design
 document**: the orchestrator already holds every input, so it compiles and writes
-`design/audio/audio-[feature].md` itself after its own "May I write …?" prompt
+`design/audio/audio-[feature].md` itself once the user has approved its content
 (the "Save to" step above).
 
 ## Next Steps
@@ -228,7 +222,7 @@ document**: the orchestrator already holds every input, so it compiles and write
 - If there was no sound bible, create one before the next audio pass: ask the
   `audio-director` agent to draft `design/audio/sound-bible.md` from
   `.claude/docs/templates/sound-bible.md`, starting from this run's Step 1
-  direction (it asks before writing under `design/`).
+  direction (it shows the draft before writing it).
 
 ## Error Recovery Protocol
 

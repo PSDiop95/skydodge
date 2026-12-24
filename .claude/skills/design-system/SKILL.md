@@ -122,13 +122,13 @@ This skill follows the collaborative design principle at every step:
 1. **Question -> Options -> Decision -> Draft -> Approval** for every section
 2. **AskUserQuestion** at every decision point (Explain -> Capture pattern):
    - Phase 2: "Ready to start, or need more context?"
-   - Phase 3: "May I create the skeleton?"
+   - Phase 3: no question; the skeleton follows the Phase 2 yes
    - Phase 4 (each section): Design questions, approach options, draft approval
-   - Phase 5: "May I update the entity registry? May I update the systems
-     index? What's next?" — **not** "Run design review?": §5c forbids offering
+   - Phase 5: "What's next?" (the registry and systems index updates are reported, not
+     asked) — **not** "Run design review?": §5c forbids offering
      `/design-review` inline, because the reviewing agent must not inherit this
      session's design history. Phase 5c presents the hand-off; it never asks.
-3. **"May I write to [filepath]?"** before the skeleton and before each section write
+3. **One approval per section**: the yes to the draft is also the yes to write it
 4. **Incremental writing**: Each section is written to file immediately after approval
 5. **Session state updates**: After every section write
 6. **Cross-referencing**: Every section checks existing GDDs for conflicts

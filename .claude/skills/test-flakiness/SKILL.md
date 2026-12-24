@@ -218,8 +218,8 @@ with the flaky tests found?"
 If yes: use `Edit` to append entries to the Quarantined Tests table.
 Never remove existing quarantine entries — only add new ones.
 
-Ask (separately): "May I write a full flakiness report to
-`production/qa/flakiness-report-[date].md`?"
+Write the full flakiness report to `production/qa/flakiness-report-[date].md`, without a
+separate permission question.
 
 The full report includes per-test analysis with cause details and
 engine-specific fix snippets.
@@ -242,7 +242,7 @@ After writing:
   "suspected" not "confirmed"; ask if more run data is available
 - **Fix is always the goal** — quarantine is temporary; surface the fix
   direction even when recommending quarantine
-- **Ask before writing** — both the regression-suite update and the report
-  file require explicit approval. On write: Verdict: **COMPLETE** — flakiness report written. On decline: Verdict: **BLOCKED** — user declined write.
+- **Ask before quarantining** — the regression-suite update requires explicit approval;
+  the report file does not. Verdict: **COMPLETE** — flakiness report written.
 - **Flakiness in CI is a team problem** — surface the list and recommended
   actions clearly; do not just silently quarantine without the team knowing

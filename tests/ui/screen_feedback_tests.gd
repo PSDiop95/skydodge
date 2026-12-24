@@ -45,16 +45,15 @@ func _test_pure() -> void:
 func _test_signals() -> void:
 	var scene: Node = (load("res://scenes/gameplay/survival_level.tscn") as PackedScene).instantiate()
 	root.add_child(scene)
-	await process_frame
 	var fb: ScreenFeedback = scene.feedback
 	var health: AircraftHealth = scene.health
 	var boost: BoostController = scene.boost
 	var manager: ThreatManager = scene.threats
 	var director: ThreatDirector = scene.director
 	fb.set_process(false)  # pas de _process automatique : le test avance le temps lui-même
-	fb.reset()
 	_expect(fb.fade_left > 0.0 and fb.get_child(-1).visible, "début de partie : fondu d'entrée")
 	_expect(fb.get_child(0).visible and fb.get_child(1).visible, "début de partie : calques dessinés à vide (préchauffage des shaders)")
+	await process_frame
 	fb._process(1.0)
 	_expect(fb.fade_left == 0.0 and not fb.get_child(-1).visible, "fondu terminé : plus d'écran noir")
 	_expect(not fb.get_child(0).visible and not fb.get_child(1).visible, "au repos : calques plein écran cachés (coût nul)")
@@ -94,5 +93,6 @@ func _test_signals() -> void:
 	_expect(fb.level_left < LEVEL_SHOWN_MAX, "le bandeau ne se relance pas à chaque image")
 	director.elapsed = 0.0
 	fb.reset()
+	_expect(not fb.get_child(0).visible and not fb.get_child(1).visible, "relance : aucun préchauffage répété")
 	_expect(fb.level_left == 0.0, "nouvelle partie : bandeau remis à zéro")
 	scene.free()

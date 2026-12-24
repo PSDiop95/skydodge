@@ -159,9 +159,9 @@ Present the creative director's assessment before saving the report. If CONCERNS
 
 ## Phase 4: Save Report
 
-Ask: "May I write this playtest report to `production/qa/playtests/playtest-[date]-[tester].md`?"
+Write this playtest report to `production/qa/playtests/playtest-[date]-[tester].md`.
 
-If yes, write the file, creating the directory if needed.
+Create the directory if needed, and name the file in your reply.
 
 ---
 

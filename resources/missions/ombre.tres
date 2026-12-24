@@ -1,0 +1,24 @@
+[gd_resource type="Resource" script_class="MissionDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/missions/mission_definition.gd" id="1_m"]
+
+[resource]
+script = ExtResource("1_m")
+id = &"ombre"
+display_name = "OMBRE  /  COURRIER"
+objective = 6
+target = 2.0
+difficulty = 1
+time_limit = 130.0
+focus_seconds = 20.0
+watch_radius = 560.0
+signals = 0
+mood = &"dawn"
+variant = 0
+chapter = 5
+title = "Ombre"
+subject = "L’homme aux codes"
+orders = "Le courrier vole seul vers le large. Suivez-le entre 55 et 240 m pendant 20 secondes, toujours dans son dos. S’il vous voit, l’escorte décolle."
+report = "Le plan de vol est copié. Le courrier rejoint un navire qui n’apparaît sur aucun registre."
+radio_intro = PackedStringArray("Contact visuel. C’est lui.", "Restez dans son dos. Ni trop près, ni trop loin.")
+radio_done = "Codes copiés ! Décrochez en douceur et rentrez."

@@ -40,10 +40,15 @@ func refresh() -> void:
 	if s != _shown_score:
 		_shown_score = s
 		_score_label.text = format_score(s)
-	var secs: int = floori(tracker.time)
+	var clock := tracker.time
+	var mission := _session.mission
+	if mission and mission.is_operation() and mission.time_limit > 0:
+		clock = ceilf(maxf(0, mission.time_limit - clock))
+		_time_label.modulate = Color("#ffb357") if clock <= 20 else Color.WHITE
+	var secs: int = floori(clock)
 	if secs != _shown_seconds:
 		_shown_seconds = secs
-		_time_label.text = format_time(tracker.time)
+		_time_label.text = format_time(clock)
 	# Distance arrondie à 10 m et niveau, regroupés dans une clé entière.
 	var info: int = floori(tracker.distance / 10.0) * 100 + _session.director.level()
 	if info != _shown_info:
@@ -55,8 +60,8 @@ func refresh() -> void:
 ## Ligne de mission (objectif et progression), seulement pendant une mission.
 func _refresh_mission() -> void:
 	var mt: MissionTracker = _session.mission_tracker
-	_mission_label.visible = mt != null
-	if mt == null:
+	_mission_label.visible = mt != null and not mt.mission.is_operation()
+	if not _mission_label.visible:
 		_shown_mission = -1
 		return
 	var value: int = floori(mt.current_value())

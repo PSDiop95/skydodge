@@ -33,6 +33,12 @@ func _ready() -> void:
 		_trails.append(trail)
 
 
+## Place les filets aux saumons de l'avion choisi.
+func set_tip(offset: Vector3) -> void:
+	for i: int in _trails.size():
+		(_trails[i].get_parent() as Node3D).position = Vector3(offset.x * (-1.0 if i == 0 else 1.0), offset.y, offset.z)
+
+
 ## Vrai si la manœuvre en cours produit des tourbillons.
 func should_emit() -> bool:
 	if aircraft == null:

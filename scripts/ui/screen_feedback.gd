@@ -39,6 +39,7 @@ var _clock: float = 0.0
 ## Images restantes où le calque est dessiné à vide : compile son shader pendant le fondu
 ## d'entrée plutôt qu'au premier impact (pic de 61–65 ms mesuré sur SM-A235F).
 var _warm_frames: int = 0
+var _primed := false
 
 
 func _init() -> void:
@@ -59,8 +60,8 @@ func _init() -> void:
 	_rect.material = _material
 	_rect.visible = false
 	add_child(_rect)
-	alert_label = _make_label(54, 150.0)
-	level_label = _make_label(44, 235.0)
+	alert_label = _make_label(54, 212.0)
+	level_label = _make_label(44, 286.0)
 	_fade = ColorRect.new()
 	_fade.set_anchors_preset(Control.PRESET_FULL_RECT)
 	_fade.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -108,7 +109,8 @@ func reset() -> void:
 	fade_left = FADE_TIME
 	_fade.color.a = 1.0
 	_fade.visible = true
-	_warm_frames = 1
+	_warm_frames = 0 if _primed else 1
+	_primed = true
 	_apply()
 
 
@@ -154,9 +156,10 @@ func _show_banner(label: Label, left: float, blink: bool) -> void:
 
 func _apply() -> void:
 	var dmg: float = vignette_strength(damage_flash, danger_active, _clock)
-	_damage_material.set_shader_parameter(&"damage", dmg)
-	_material.set_shader_parameter(&"damage", 0.0)
-	_material.set_shader_parameter(&"speed", speed_amount)
+	if dmg > 0.01 or _damage_rect.visible or _warm_frames > 0:
+		_damage_material.set_shader_parameter(&"damage", dmg)
+	if speed_amount > 0.01 or _rect.visible or _warm_frames > 0:
+		_material.set_shader_parameter(&"speed", speed_amount)
 	_damage_rect.visible = dmg > 0.01 or _warm_frames > 0
 	_rect.visible = speed_amount > 0.01 or _warm_frames > 0
 	_warm_frames = maxi(_warm_frames - 1, 0)

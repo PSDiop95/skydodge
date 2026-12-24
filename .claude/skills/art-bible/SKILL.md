@@ -108,8 +108,7 @@ Section | Status
 
 If the file does not exist, this is a fresh authoring session. The first
 approved section creates the file from `.claude/docs/templates/art-bible.md`,
-whose nine `## N. Name` headings are the ones retrofit mode reads — ask first:
-"May I create `design/art/art-bible.md` from the art bible template?" Each
+whose nine `## N. Name` headings are the ones retrofit mode reads. Each
 approved section then replaces its own `[To be designed]` line with `Edit`;
 keep the headings as the template has them.
 
@@ -316,8 +315,7 @@ Write the approved section to file.
   Then record the skip (below) and proceed to Phase 6.
 - `full` → run it as below.
 
-On either skip, ask "May I record the skipped sign-off in
-`design/art/art-bible.md`'s header?" and, on yes, replace the header's
+On either skip, record it in `design/art/art-bible.md`: replace the header's
 `> **Art Director Sign-Off (AD-ART-BIBLE)**: [Not yet reviewed]` with
 `> **Art Director Sign-Off (AD-ART-BIBLE)**: SKIPPED [date] — [solo|lean] mode`
 — the gate accepts either form as a recorded sign-off.

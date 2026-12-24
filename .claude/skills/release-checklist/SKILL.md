@@ -309,9 +309,9 @@ resolution and estimated time to address them.]
 
 Present the checklist to the user with: total checklist items, number of known blockers (FIXME/HACK counts, known bugs).
 
-Ask: "May I write this to `production/releases/release-checklist-[version].md`?"
+Write this to `production/releases/release-checklist-[version].md`.
 
-If yes, write the file, creating the directory if needed.
+Create the directory if needed, and name the file in your reply.
 
 ---
 

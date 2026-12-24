@@ -145,7 +145,8 @@ This skill follows the collaborative design principle:
 3. **Present findings**: Show the full checklist with status
 4. **User decides**: The verdict is a recommendation — the user makes the final call on
    what to do next; only the stage write is bound to it (Section 6)
-5. **Get approval**: "May I write this gate check report to production/gate-checks/?"
+5. **Write the report** to `production/gate-checks/` and name the file. The report is
+   a record; only the stage change needs the user's yes
 6. **Never auto-fix**: If required artifacts are missing, report the FAIL verdict and
    name the skill to run (e.g. "run `/test-setup`"). Do not create missing files or
    re-run the gate automatically. Creating files to manufacture a PASS defeats the

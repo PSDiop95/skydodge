@@ -181,9 +181,9 @@ Act on the verdict:
 
 ## Phase 5: Write the control manifest
 
-Ask: "May I write the control manifest to `docs/architecture/control-manifest.md`?"
-Options: Yes, write it / Show me the full draft first, then ask again / Not yet — I
-want more changes. Write only on an explicit yes.
+Show the full draft, then ask: "Are these the rules you want every story to follow?"
+Options: Yes, write it / I want changes. On the yes, write it to
+`docs/architecture/control-manifest.md`.
 
 ```markdown
 # Control Manifest

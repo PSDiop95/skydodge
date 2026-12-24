@@ -1,0 +1,39 @@
+[gd_resource type="Resource" script_class="AircraftDefinition" load_steps=11 format=3]
+
+[ext_resource type="Script" path="res://scripts/progression/aircraft_definition.gd" id="def"]
+[ext_resource type="Script" path="res://scripts/progression/upgrade_definition.gd" id="updef"]
+[ext_resource type="PackedScene" path="res://assets/fleet/raptor.glb" id="model"]
+[ext_resource type="Resource" path="res://resources/aircraft/raptor_flight_profile.tres" id="flight"]
+[ext_resource type="Resource" path="res://resources/upgrades/engine.tres" id="u_engine"]
+[ext_resource type="Resource" path="res://resources/upgrades/coating.tres" id="u_coating"]
+[ext_resource type="Resource" path="res://resources/upgrades/optics.tres" id="u_optics"]
+[ext_resource type="Resource" path="res://resources/upgrades/dispenser.tres" id="u_dispenser"]
+[ext_resource type="Resource" path="res://resources/upgrades/armor.tres" id="u_armor"]
+[ext_resource type="Resource" path="res://resources/aircraft/raptor_flares.tres" id="p_flares"]
+
+[resource]
+script = ExtResource("def")
+id = &"raptor"
+display_name = "F-22 RAPTOR"
+origin = 0
+aircraft_class = 4
+rarity = 3
+base_speed = 58
+base_acceleration = 66
+base_maneuverability = 82
+base_resistance = 52
+base_flares = 38
+base_boost = 55
+unlocked_by_default = false
+unlock_cost_credits = 2200
+flight_profile = ExtResource("flight")
+upgrades = Array[ExtResource("updef")]([ExtResource("u_engine"), ExtResource("u_coating"), ExtResource("u_optics"), ExtResource("u_dispenser"), ExtResource("u_armor")])
+unlock_medals = 11
+specialty = "Repéré 35 % moins vite."
+model = ExtResource("model")
+exposure_factor = 0.65
+focus_factor = 1.0
+engines = PackedVector3Array(-0.26, 0, 1.56, 0.26, 0, 1.56)
+engine_radius = 0.13
+wing_tip = Vector3(1.52, 0, 0.5)
+flares = ExtResource("p_flares")

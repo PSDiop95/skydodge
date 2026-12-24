@@ -223,9 +223,7 @@ If user provided a role argument (e.g., `/project-stage-detect programmer`):
 - Holistic view of all gaps
 - Highest-priority items across domains
 
-### 6. Request Approval Before Writing
-
-**Collaborative protocol**:
+### 6. Present the Findings and Write the Report
 ```
 I've analyzed your project. Here's what I found:
 
@@ -240,10 +238,10 @@ Recommended next steps:
 - [Priority 2]
 - [Priority 3]
 
-May I write the full stage analysis to production/project-stage-report.md?
+Full stage analysis: production/project-stage-report.md
 ```
 
-Wait for user approval before creating the file.
+Write the report without a separate permission question.
 
 ---
 
@@ -289,6 +287,6 @@ This skill follows the collaborative design principle:
 2. **Present Options**: "Should I create X, or is it tracked elsewhere?"
 3. **User Decides**: Wait for direction
 4. **Show Draft**: Display report summary
-5. **Get Approval**: "May I write to production/project-stage-report.md?"
+5. **Write the report** to `production/project-stage-report.md`
 
-**Never** silently write files. **Always** show findings and ask before creating artifacts.
+**Never** silently write files: name the report in the reply. Ask before creating any other artifact.

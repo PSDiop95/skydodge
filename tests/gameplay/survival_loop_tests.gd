@@ -501,7 +501,9 @@ func _test_scene_game_over() -> void:
 	_expect(not results.visible and controls.visible, "résultats masqués, commandes visibles")
 	var pool_nodes: int = tm.get_child_count()
 
-	# Câblage réel des signaux : expiration = +25, esquive = +15 sans +25 ensuite.
+	# Câblage réel des signaux : expiration = +25, esquive = +15 et son bonus de style,
+	# sans les +25 ensuite.
+	var dodge: int = 15 + StyleWatcher.PROFILE.dodge_points
 	var base: int = session.score()
 	var t1: Threat = tm.spawn(ThreatManager.Type.KAMIKAZE, a.global_position + Vector3(0, 0, -200), Vector3.BACK)
 	t1.expired.emit(t1)
@@ -509,10 +511,10 @@ func _test_scene_game_over() -> void:
 	var t2: Threat = tm.spawn(ThreatManager.Type.KAMIKAZE, a.global_position + Vector3(0, 0, -200), Vector3.BACK)
 	health.impact_avoided.emit(t2)
 	t2.expired.emit(t2)
-	_expect(session.score() == base + 40, "scène : esquive puis expiration = +15 seulement (%d)" % session.score())
+	_expect(session.score() == base + 25 + dodge, "scène : esquive puis expiration = +15 et le style seulement (%d)" % session.score())
 	var t3: Threat = tm.spawn(ThreatManager.Type.KAMIKAZE, a.global_position + Vector3(0, 0, -200), Vector3.BACK)
 	t3.impacted.emit(t3)
-	_expect(session.score() == base + 40, "scène : impact sans bonus")
+	_expect(session.score() == base + 25 + dodge, "scène : impact sans bonus")
 	session.step(2.0)
 	_expect(session.tracker.time >= 2.0 and session.tracker.distance > 0.0, "scène : temps et distance avancent")
 	hud.refresh()

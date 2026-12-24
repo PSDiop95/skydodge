@@ -269,16 +269,15 @@ SECTIONS MARKED AS INCOMPLETE:
 - "[System] interaction with [other-system]" (not fully implemented yet)
 - "[Variant or feature]" (only [subset] implemented so far)
 
-May I write this to [output path]?
+Does this match your intent? On your yes I write it to [output path].
 ```
 
-Use the tier-correct output path in the prompt: `design/gdd/[system-name].md` for
+Use the tier-correct output path in the question: `design/gdd/[system-name].md` for
 a `full`/`standard` GDD, or `design/[system-name]-brief.md` for a `minimal` brief.
 
 **At `collaborative`** — wait for approval; the user may request changes before
-writing. **At `guided`** — this is a *new* file, so `automation-modes.md:81`
-still has it asked ("May I write?" is asked for new files only); if the target
-already exists, present the diff and proceed without waiting for an explicit
+writing. **At `guided`** — ask the same for a *new* document, because the intent is
+the user's to confirm; if the target already exists, present the diff and proceed without waiting for an explicit
 "yes". **At `autonomous`** — write and log the decision.
 
 ## Phase 7: Write Document with Metadata
@@ -357,9 +356,10 @@ User: 1. [Resource] is for pacing, prevent [unwanted behavior]
 Agent: Perfect, that clarifies the vision. Let me draft the design document.
        [Shows draft with clarified intent]
 
-       May I write this to design/gdd/[system-name].md?
+       Does this match your intent? On your yes I write it to
+       design/gdd/[system-name].md.
 
-User: Yes, write it.
+User: Yes.
 
 Agent: ✅ Written to design/gdd/[system-name].md
        ✅ Marked as [REVERSE-DOCUMENTED]
@@ -383,7 +383,7 @@ This skill follows the collaborative design principle:
 4. **User Clarifies**: Separate intent from accidents
 5. **Draft Document**: Create doc based on reality + intent
 6. **Show Draft**: Display key sections, explain additions
-7. **Get Approval**: "May I write to [filepath]?" On approval: Verdict: **COMPLETE** — document generated. On decline: Verdict: **BLOCKED** — user declined write.
+7. **Confirm the Content**: "Does this match your intent?" On a yes, write it: Verdict: **COMPLETE** — document generated. Otherwise revise the draft and ask again.
 8. **Flag Follow-Up**: Suggest related work, don't auto-execute
 
 **Never assume intent. Always ask before documenting "why".**

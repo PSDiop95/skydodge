@@ -9,6 +9,7 @@ const ECONOMY_PROFILE: String = "res://resources/economy/economy_profile.tres"
 
 var service: ProgressionService
 ## Mission choisie au hangar pour la prochaine partie ("" = Survie libre).
+var return_to_campaign := false
 var pending_mission_id: StringName = &""
 
 
@@ -29,4 +30,6 @@ func reload() -> void:
 func pending_mission() -> MissionDefinition:
 	if pending_mission_id == &"":
 		return null
+	if pending_mission_id == DailyContract.ID:
+		return DailyContract.build(DailyContract.today())
 	return service.mission_catalog.find(pending_mission_id)

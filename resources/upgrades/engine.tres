@@ -13,3 +13,4 @@ credit_costs = PackedInt32Array(100, 150, 200, 300, 400, 550, 700, 900, 1150, 15
 material_costs = PackedInt32Array(1, 1, 2, 2, 3, 3, 4, 4, 5, 6)
 stat_points_per_level = 2.0
 effect_per_level = 0.03
+effect_text = "Vitesse +%d %%"

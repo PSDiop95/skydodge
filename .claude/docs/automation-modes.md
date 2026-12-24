@@ -63,14 +63,16 @@ the right rule.
 
 ## Universal Rules per Mode
 
-### Collaborative (current v1.0 behavior — no change)
+### Collaborative
 
 - `AskUserQuestion` called for every multi-option decision
 - 2–4 options presented with pros/cons for every design choice
-- Full draft shown and approved before every file write
-- "May I write this to [filepath]?" asked before every write
+- Full content or summary shown before a design document is written; the yes to the content is also the yes to write it
+- Inside an approved scope, files are written without a question for each one, then named in the reply
+- Reports, records, logs and skeletons: written directly, no question
+- Always asked first: code or config changes nobody approved yet, deletions and moves, status or stage changes, edits to a validated design document, anything outside the agreed scope
 - Section-by-section approval in multi-section authoring skills
-- Multi-file changes require explicit approval
+- Multi-file code changes: one approval for the whole set, listing the files
 
 ### Guided
 
@@ -78,7 +80,8 @@ the right rule.
 - Minor decisions: AI states recommendation inline and proceeds — e.g.
   > *"Going with a static utility pattern here — it fits the existing architecture. Continuing unless you want to change direction."*
 - Updates to existing files: draft shown briefly before writing — proceeds after a short summary, does not wait for explicit "yes"
-- "May I write?" asked for **new files only**, and a new file waits for the answer — updates to existing files proceed directly
+- No separate write question, for new or existing files. A new design document still waits for a yes on its content, which is a major decision
+- The "always asked first" list of collaborative mode applies here too
 - Still presents options for major decisions but caps at 2 choices with a clear recommendation
 - Multi-section authoring: writes each approved section immediately, no per-section confirmation
 
@@ -86,7 +89,7 @@ the right rule.
 
 - No `AskUserQuestion` calls **except** for categories listed in `modes.automation_always_ask`
 - No draft review
-- No "May I write?" prompts — writes directly
+- No approval of content before writing — writes directly
 - Picks the recommended option for every decision without presenting alternatives
 - All decisions logged via `log_decision` (helper in yaml-helper.sh) to
   `production/session-logs/decision-log.md`
@@ -187,7 +190,8 @@ These skills always behave as `collaborative` regardless of the setting:
 | `setup-engine` | One-time irreversible choice that affects the entire project |
 
 These skills do NOT add the automation prelude described above. They keep
-the v1.0 Q→O→D→Draft→Approval protocol exactly.
+the Q→O→D→Draft→Approval protocol for every decision, whatever the mode. Their
+reports and records are written directly, like any other skill's.
 
 ---
 
@@ -234,9 +238,8 @@ These rules keep autonomous logs consistent across runs:
 - **Do NOT log conversational answers the model synthesizes for itself**
   (e.g. internal Q&A while drafting a section) — only log what would have
   been an explicit user decision.
-- **Do NOT emit a separate entry for routine "may I write?" file gates** —
-  fold the write into the decision it implements (autonomous mode writes
-  directly anyway).
+- **Do NOT emit a separate entry for a routine file write** — fold the write
+  into the decision it implements.
 
 ### Categorizing data-file writes
 

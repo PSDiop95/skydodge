@@ -62,7 +62,8 @@ func save(data: PlayerData) -> bool:
 	if _read_json(temp_path()).is_empty():
 		push_error("SaveStore: contrôle de relecture échoué")
 		return false
-	if FileAccess.file_exists(path):
+	# Un fichier illisible ne remplace jamais la bonne copie de secours.
+	if not _read_json(path).is_empty():
 		_copy(path, backup_path())
 	var err: int = DirAccess.rename_absolute(temp_path(), path)
 	if err != OK:

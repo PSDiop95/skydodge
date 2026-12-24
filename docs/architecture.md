@@ -262,3 +262,12 @@ EconomyProfile                      MissionTracker (suivi mission)       Surviva
 - **Sauvegarde** : `user://skydodge_save.json` (`user://skydodge_save_headless.json` en headless), version 1, écriture atomique `.tmp` -> `.bak` -> remplacement, `.corrupt` conservé, `.newer` pour une version future ; entrées assainies (`PlayerData.from_dict`) ; migrations par table `PlayerData.MIGRATIONS` (vide à ce jour). Sauvegarde après chaque transaction et à l'interruption de l'application.
 - **Flux** : `boot` (HANGAR) -> `hangar` (mission, avion, amélioration, JOUER) -> `survival_level` -> `ResultsScreen` (HANGAR / REJOUER, REJOUER conserve la mission).
 - **Décisions de valeurs (à valider)** : objectifs 90 s / 6 missiles / 5 km (difficile) ; prime de mission unique ; coûts du moteur (crédits 100 à 1 500, turbines 1 à 6) ; seuil anti-abus 10 s ; XP pilote = score, 500 × L(L-1)/2 ; seule la statistique de vitesse agit sur le jeu, les 5 autres sont des données d'affichage.
+
+## V2 espionnage
+
+- `scripts/stealth/` : StealthGrid réunit RadarField, Sentinel et bouées ; SignalTrail et Courier sont indépendants. RadarWatch reste seul juge de l'exposition.
+- `LevelFx` réunit style, ralenti, radio, radar de bord et cartons ; il ne modifie aucune règle.
+- La campagne est lue dans le catalogue (`chapter`) : ajouter un dossier ne demande aucun script d'interface.
+- Champs de sauvegarde V2 facultatifs, version inchangée : les anciennes sauvegardes restent lisibles.
+- `AircraftHealth.sealed` interdit tout dégât après la fin d'une partie.
+- `tests/run_all.sh` lance les suites en parallèle, un profil isolé par suite.

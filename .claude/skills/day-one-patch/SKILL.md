@@ -108,7 +108,7 @@ Spawn `release-manager` via `Agent`. Ask them to produce a rollback plan coverin
 - Who is responsible for triggering the rollback
 - What player communication is required if a rollback occurs
 
-Present the rollback plan. Ask: "May I write this rollback plan to `production/releases/rollback-plan-[version].md`?"
+Present the rollback plan. Then write it to `production/releases/rollback-plan-[version].md`.
 
 Do not proceed to Phase 4 until the rollback plan is written.
 
@@ -230,7 +230,7 @@ See: `production/releases/rollback-plan-[version].md`
 [list player-facing changes in plain language]
 ```
 
-Ask: "May I write this patch record to `production/releases/day-one-patch-[version].md`?"
+Write this patch record to `production/releases/day-one-patch-[version].md`.
 
 ---
 

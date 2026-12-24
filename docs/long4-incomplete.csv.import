@@ -1,0 +1,19 @@
+[remap]
+
+importer="csv_translation"
+type="Translation"
+uid="uid://cu2gyi3vg3jnn"
+
+[deps]
+
+files=["res://docs/long4-incomplete.phase.translation", "res://docs/long4-incomplete.frames.translation", "res://docs/long4-incomplete.duration.translation", "res://docs/long4-incomplete.p95.translation", "res://docs/long4-incomplete.p99.translation", "res://docs/long4-incomplete.peak.translation", "res://docs/long4-incomplete.over33.translation", "res://docs/long4-incomplete.over50.translation", "res://docs/long4-incomplete.draws.translation", "res://docs/long4-incomplete.static.translation", "res://docs/long4-incomplete.time.translation"]
+
+source_file="res://docs/long4-incomplete.csv"
+dest_files=["res://docs/long4-incomplete.phase.translation", "res://docs/long4-incomplete.frames.translation", "res://docs/long4-incomplete.duration.translation", "res://docs/long4-incomplete.p95.translation", "res://docs/long4-incomplete.p99.translation", "res://docs/long4-incomplete.peak.translation", "res://docs/long4-incomplete.over33.translation", "res://docs/long4-incomplete.over50.translation", "res://docs/long4-incomplete.draws.translation", "res://docs/long4-incomplete.static.translation", "res://docs/long4-incomplete.time.translation"]
+
+[params]
+
+compress=1
+delimiter=0
+unescape_keys=false
+unescape_translations=true

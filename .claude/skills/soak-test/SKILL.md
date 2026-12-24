@@ -302,12 +302,8 @@ for — say how far it got and which checkpoints were never reached
 
 ## 6. Write Output
 
-Present the protocol summary in conversation, then ask:
-
-"May I write this soak test protocol to
-`production/qa/soak-test-[date]-[duration].md`?"
-
-Write only after approval.
+Present the protocol summary in conversation, then write the protocol to
+`production/qa/soak-test-[date]-[duration].md`.
 
 After writing:
 
@@ -330,4 +326,4 @@ If the verdict is FAIL, run `/smoke-check` again after fixing the issues."
   doesn't need a 4h soak; a city-builder might. Use judgment and ask if unclear.
 - **First soak should be `all` focus** — narrow focus (memory-only) is for
   regression soaks after a specific fix, not the first pass
-- **Ask before writing** — always confirm before creating the protocol file
+- **Write, then report** — running this skill approves its own output file: write it and name the path in the reply

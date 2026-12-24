@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="BoostProfile" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/aircraft/boost_profile.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+forward_multiplier = 1.85
+move_multiplier = 1.15
+max_energy = 130.0
+drain_rate = 34.0
+regen_rate = 20.0
+regen_delay = 0.5
+min_activation_energy = 15.0

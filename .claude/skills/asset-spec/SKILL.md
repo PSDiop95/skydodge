@@ -86,9 +86,7 @@ If [B] or [D]: ask the user to describe additional items. Accept brief descripti
 If [C] or [D]: ask which items to remove and why. Remove them from the list.
 
 ### Step 4 — Write inventory
-After user approval, ask: "May I write the entity inventory to `design/assets/entity-inventory.md`?"
-
-Write the file:
+Once the user has approved the list, write the entity inventory to `design/assets/entity-inventory.md`:
 
 ```markdown
 # Visual Entity & Screen Inventory
@@ -295,13 +293,13 @@ If [C]: ask what direction to change. Re-spawn the relevant agent with the updat
 
 ## Phase 5: Write Spec File
 
-After approval, ask: "May I write the spec to `design/assets/specs/[target-name]-assets.md`?"
+Once the user has approved the specs, write them to `design/assets/specs/[target-name]-assets.md`, without a separate permission question.
 
 **If that file already exists** (a re-run for the same target), update it in
 place — never overwrite it wholesale. Keep its existing `ASSET-NNN` blocks and
 IDs, apply only the changes the user approved, and append new assets with the
-next project-wide IDs. Show what changes, then ask "May I update
-`design/assets/specs/[target-name]-assets.md`?" instead of "May I write".
+next project-wide IDs. Say in the
+reply what changed.
 
 Write the file with:
 
@@ -338,8 +336,6 @@ Then update `design/assets/asset-manifest.md`. If it doesn't exist, create it:
 ```
 
 If the manifest already exists, append the new context block — on a re-run for this target, add the new rows to its existing block instead of appending a second one — and update the Progress Summary counts.
-
-Ask: "May I update `design/assets/asset-manifest.md`?"
 
 ---
 
@@ -406,7 +402,7 @@ Every phase follows: **Identify → Confirm → Generate → Review → Approve 
 - Never spec assets without first confirming the asset list with the user
 - Always anchor specs to the art bible — a spec that contradicts the art bible is wrong
 - Surface all agent disagreements — do not silently pick one
-- Write the spec file only after explicit approval
+- Write the spec file only once the user has approved the specs
 - Update the manifest immediately after writing the spec
 
 ---

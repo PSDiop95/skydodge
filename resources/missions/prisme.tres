@@ -1,0 +1,23 @@
+[gd_resource type="Resource" script_class="MissionDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/missions/mission_definition.gd" id="1_m"]
+
+[resource]
+script = ExtResource("1_m")
+id = &"prisme"
+display_name = "PRISME  /  PHOTO"
+objective = 3
+target = 2.0
+difficulty = 0
+time_limit = 140.0
+action_range = 340.0
+focus_seconds = 0.8
+signals = 6
+mood = &"dusk"
+chapter = 1
+title = "Prisme"
+subject = "Station côtière"
+orders = "Une antenne inconnue émet depuis l’île. Photographiez le radôme à moins de 340 m et rapportez le cliché. Sous 65 m, coupez le boost pour rester discret."
+report = "Le reflet sur la coupole révèle un faisceau orienté vers le large. Un porte-avions vient de quitter la rade."
+radio_intro = PackedStringArray("Ombre, ici Vega. Bienvenue dans l’opération Méridien.", "Suivez les signaux bleus, ils tracent une route sûre.", "Le mur orange est leur radar. Passez dessous, sous 65 mètres.")
+radio_done = "Cliché reçu. Magnifique. Rentrez avant qu’ils ne comprennent."

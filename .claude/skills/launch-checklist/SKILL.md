@@ -376,10 +376,7 @@ Then fill in the Go / No-Go section from the answers.
 
 Present the completed checklist and summary to the user (Overall Status, total items, blocking items count, conditional items count, not-assessed items count, departments with incomplete sections).
 
-If not in dry-run mode, ask: "May I write this to `production/releases/launch-checklist-[date].md`?"
-
-Create nothing before the answer — not even the `production/releases/` directory.
-If yes, write the file; the write creates the directory with it.
+If not in dry-run mode, write it to `production/releases/launch-checklist-[date].md`; the write creates the directory with it. In dry-run mode, create nothing — not even the directory.
 
 ---
 

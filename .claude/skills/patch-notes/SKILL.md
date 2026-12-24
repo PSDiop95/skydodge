@@ -232,18 +232,15 @@ Check the generated notes for:
 
 Present the completed patch notes to the user along with: a count of changes by category, and any internal changes that were excluded (for review).
 
-Ask: "May I write these patch notes to `docs/patch-notes/[version].md`, and an
-archive copy to `production/releases/[version]/patch-notes.md`?"
-
-If yes, write both files, creating the directories if needed.
-If no, write nothing.
+Write these patch notes to `docs/patch-notes/[version].md`, and an archive copy to
+`production/releases/[version]/patch-notes.md`. Create the directories if needed, and
+name both files in your reply. This saves drafts: it publishes nothing.
 
 ---
 
 ## Phase 7: Next Steps
 
-Verdict: **COMPLETE** — patch notes generated and saved. (If the write was
-declined: Verdict: **COMPLETE** — patch notes generated and shown, not saved.)
+Verdict: **COMPLETE** — patch notes generated and saved.
 
 - Run `/release-checklist` to verify all other release gates are met before publishing.
 - Share the patch notes draft with the community-manager for tone review before posting publicly.

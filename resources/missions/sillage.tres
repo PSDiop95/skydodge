@@ -1,0 +1,28 @@
+[gd_resource type="Resource" script_class="MissionDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/missions/mission_definition.gd" id="1_m"]
+
+[resource]
+script = ExtResource("1_m")
+id = &"sillage"
+display_name = "SILLAGE  /  FILATURE"
+objective = 3
+target = 2.0
+difficulty = 1
+time_limit = 150.0
+track_carrier = true
+action_range = 430.0
+focus_seconds = 3.0
+watch_radius = 640.0
+detection_seconds = 6.5
+aim_degrees = 16.0
+signals = 7
+pickets = 1
+mood = &"dawn"
+chapter = 2
+title = "Sillage"
+subject = "Convoi au levant"
+orders = "Le radar guidait un convoi. Suivez le porte-avions au zoom ×2 ou ×4 pendant 3 secondes à moins de 430 m. Photographiez le pont et rentrez."
+report = "Le pont porte les mêmes marques que la station. Le convoi reçoit ses ordres depuis un second émetteur."
+radio_intro = PackedStringArray("Le porte-avions fait route au soleil levant.", "Une bouée radar garde le passage. Rasez l’eau ou contournez-la.")
+radio_done = "On distingue le pont. Excellent travail. Rentrez."

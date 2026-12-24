@@ -1,0 +1,19 @@
+[remap]
+
+importer="csv_translation"
+type="Translation"
+uid="uid://q4xkybiofc4j"
+
+[deps]
+
+files=["res://docs/long0-android.phase.translation", "res://docs/long0-android.frames.translation", "res://docs/long0-android.duration.translation", "res://docs/long0-android.p95.translation", "res://docs/long0-android.p99.translation", "res://docs/long0-android.peak.translation", "res://docs/long0-android.over33.translation", "res://docs/long0-android.over50.translation", "res://docs/long0-android.draws.translation", "res://docs/long0-android.static.translation", "res://docs/long0-android.time.translation"]
+
+source_file="res://docs/long0-android.csv"
+dest_files=["res://docs/long0-android.phase.translation", "res://docs/long0-android.frames.translation", "res://docs/long0-android.duration.translation", "res://docs/long0-android.p95.translation", "res://docs/long0-android.p99.translation", "res://docs/long0-android.peak.translation", "res://docs/long0-android.over33.translation", "res://docs/long0-android.over50.translation", "res://docs/long0-android.draws.translation", "res://docs/long0-android.static.translation", "res://docs/long0-android.time.translation"]
+
+[params]
+
+compress=1
+delimiter=0
+unescape_keys=false
+unescape_translations=true

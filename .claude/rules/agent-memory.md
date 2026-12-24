@@ -5,8 +5,8 @@ paths:
 
 # Agent Memory Rules
 
-**Agent memory is one of three writes that need no "May I write?"** The other two
-are named in `CLAUDE.md`:
+**Agent memory is one of three writes that need no approval of their own.** The
+other two:
 
 - **Appends to `production/session-state/active.md`** — the session checkpoint
   the hooks and the next session rely on. An append, never a rewrite of what is
@@ -19,10 +19,11 @@ are named in `CLAUDE.md`:
 exists because the memory is the agent's own working notes about how to do its
 job, not a project artifact.
 
-None of the three extends anywhere else. The Collaboration Protocol still governs
-every other write under the code root (`src/`, `Assets/` or `Source/`),
-`design/`, `docs/`, `production/` and `assets/`: ask first, naming the path.
-Writing a memory is never a substitute for asking, and a memory must never be
+None of the three extends anywhere else. Every other write under the code root
+(`src/`, `Assets/` or `Source/`), `design/`, `docs/`, `production/` and `assets/`
+must be inside a scope the user approved: then write without asking again for each
+file, and name the files. Outside that scope, ask first. A memory never stands in
+for that approval, and a memory must never be
 used to record something the user declined to have written.
 
 ## Never record a temporary absence as a durable fact

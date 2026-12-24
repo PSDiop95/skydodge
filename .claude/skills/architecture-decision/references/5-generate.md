@@ -212,8 +212,8 @@ If GDD sync issues were found:
   - [C] Not yet — I need to review further
 
 If no GDD sync issues:
-- "ADR draft is complete. May I write it?"
-  - [A] Write ADR to `docs/architecture/adr-[NNNN]-[slug].md`
+- "ADR draft is complete. Is this the decision you want?"
+  - [A] Yes — write it to `docs/architecture/adr-[NNNN]-[slug].md`
   - [B] Not yet — I need to review further
 
 If yes to any write option, write the file, creating the directory if needed.
@@ -246,11 +246,9 @@ Registry candidates from this ADR:
 
 **BLOCKING — do not write to `docs/registry/architecture.yaml` without explicit user approval.**
 
-Ask using `AskUserQuestion`:
-- "May I update `docs/registry/architecture.yaml` with these [N] new stances?"
-  - Options: "Yes — update the registry", "Not yet — I want to review the candidates", "Skip registry update"
-
-Only proceed if the user selects yes. If yes: append new entries. Never modify existing entries — if a stance is
+The user approved these stances with the ADR: append the new entries to
+`docs/registry/architecture.yaml` and list them in the reply. If a stance would replace an existing one, ask
+first with `AskUserQuestion`. Never modify existing entries — if a stance is
 changing, set the old entry to `status: "superseded_by: ADR-[NNNN]"` and add the new entry. Keep the quotes:
 unquoted, the second colon makes the file invalid YAML.
 

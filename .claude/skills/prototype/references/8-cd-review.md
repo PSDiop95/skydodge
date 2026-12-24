@@ -39,9 +39,8 @@ ASSESSED when it could not judge. Apply it to the recommendation:
   record the review as NOT ASSESSED and let the user decide whether the
   recommendation stands unreviewed.
 
-When the director returned CONCERNS, REJECT or NOT ASSESSED, ask "May I update
-`[folder]/REPORT.md` and its `prototypes/index.md`
-row?", then record the director's verdict and reason in REPORT.md, and the final
-recommendation in both if it changed.
+When the director returned CONCERNS, REJECT or NOT ASSESSED, record the director's
+verdict and reason in `[folder]/REPORT.md`, and the final recommendation there and in its
+`prototypes/index.md` row if it changed.
 
 ---

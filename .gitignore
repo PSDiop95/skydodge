@@ -32,3 +32,6 @@ Thumbs.db
 
 # Sauvegardes automatiques Blender
 *.blend1
+
+# Python
+__pycache__/

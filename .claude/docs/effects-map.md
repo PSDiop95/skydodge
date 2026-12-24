@@ -806,15 +806,16 @@ recommend and proceed — the tradeoff between user control and speed
 
 ### Universal rules per mode
 
-#### collaborative (current behavior — no change)
+#### collaborative
 
 - `AskUserQuestion` called for every multi-option decision
 - 2–4 options presented with pros/cons for every design choice
-- Full draft shown and approved before every file write
-- "May I write this to [filepath]?" asked before every write
-- "May I create [filepath] with skeleton?" asked before skeleton creation
+- Full content or summary shown before a design document is written; the yes to the content is also the yes to write it
+- Inside an approved scope, files are written without a question for each one, then named in the reply
+- Reports, records, logs and skeletons: written directly, no question
+- Always asked first: code or config changes nobody approved yet, deletions and moves, status or stage changes, edits to a validated design document, anything outside the agreed scope
 - Section-by-section approval in multi-section authoring skills
-- Multi-file changes require explicit approval of the full changeset
+- Multi-file code changes: one approval for the full changeset
 
 #### guided
 
@@ -824,8 +825,8 @@ recommend and proceed — the tradeoff between user control and speed
   Continuing unless you want to change direction."*
 - Updates to existing files: draft shown briefly before writing — proceeds after a
   short summary, does not wait for explicit "yes"
-- "May I write?" asked for **new files only**, and a new file waits for the answer
-  — updates to existing files proceed directly
+- No separate write question, for new or existing files. A new design document still
+  waits for a yes on its content, which is a major decision
 - Still presents options for major decisions but caps at 2 choices with a clear
   recommendation
 - Multi-section authoring: writes each approved section immediately, no per-section
@@ -835,7 +836,7 @@ recommend and proceed — the tradeoff between user control and speed
 
 - No `AskUserQuestion` calls **except** for categories listed in `automation_always_ask`
 - No draft review
-- No "May I write?" prompts — writes directly
+- No approval of content before writing — writes directly
 - Picks the recommended option for every decision without presenting alternatives
 - All decisions logged immediately to `production/session-logs/decision-log.md`
   with: timestamp, skill, decision point, option chosen, reasoning
@@ -2105,11 +2106,11 @@ and resumes at the first `incomplete` section. No `active.md` needed.
 | Skill | Output file | Skeleton written when |
 |-------|-------------|----------------------|
 | **design-system** | `design/gdd/[system].md` | Before Phase 1 (section discussion) |
-| **art-bible** | `design/art/art-bible.md` | From `.claude/docs/templates/art-bible.md`, after asking, when section 1 is approved |
-| **create-architecture** | `docs/architecture/architecture.md` | Not skeleton-first: written once at Phase 7 after its ask (an existing document is updated in place) |
+| **art-bible** | `design/art/art-bible.md` | From `.claude/docs/templates/art-bible.md`, when section 1 is approved |
+| **create-architecture** | `docs/architecture/architecture.md` | Not skeleton-first: written once at Phase 7, when every section is approved (an existing document is updated in place) |
 | **ux-design** | `design/ux/[screen].md` | Before screen discussion |
-| **create-stories** | `production/epics/[epic-slug]/story-NNN-[slug].md` | Not skeleton-first: written in Step 6, after the ask names every file |
-| **create-epics** | `production/epics/[epic-slug]/EPIC.md` | Not skeleton-first: written after its per-epic "May I write `production/epics/[epic-slug]/EPIC.md` and add its row to `production/epics/index.md`" ask |
+| **create-stories** | `production/epics/[epic-slug]/story-NNN-[slug].md` | Not skeleton-first: written once the user has approved the stories |
+| **create-epics** | `production/epics/[epic-slug]/EPIC.md` | Not skeleton-first: written, with its row in `production/epics/index.md`, once the user has approved that epic |
 | **map-systems** | `design/gdd/systems-index.md` | Before system enumeration |
 | **brainstorm** | `design/gdd/game-concept.md` (`standard`/`full`) · `design/game-brief.md` (`minimal`) | Before concept discussion |
 

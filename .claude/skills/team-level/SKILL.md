@@ -116,7 +116,7 @@ file per agent, so the parallel steps never share one:
 These are working drafts; the durable record is the level design document you
 compile from them (`design/levels/[level-name].md`).
 
-> **Why this does not violate the Collaboration Protocol.** `CLAUDE.md` requires an agent to ask "May I write this to [filepath]?" before Write/Edit. A subagent spawned here writes **without** asking, and that is a deliberate, bounded exception rather than an oversight — the same call already made for `consistency-check` appending to `active.md`. The exception holds only when all three are true: (1) the path is one **you** named in the prompt, so the user approved the destination when they approved the phase; (2) it is a new artifact under `production/`, `docs/` or `tests/`, never an edit to existing source or config; (3) the phase that produced it is itself gated by an `AskUserQuestion` before the pipeline advances. Outside those three, the agent must ask. **Do not "fix" this by asking per subagent** — a prompt per agent per phase makes an orchestrator unusable, which is why the exception exists.
+> **Why this does not violate the Collaboration Protocol.** Once the user has approved the scope, files inside it are written without a question for each one. For a subagent spawned here, that approval (the **bounded exception**) holds only when all three are true: (1) the path is one **you** named in the prompt, so the user approved the destination when they approved the phase; (2) it is a new artifact under `production/`, `docs/` or `tests/`, never an edit to existing source or config; (3) the phase that produced it is itself gated by an `AskUserQuestion` before the pipeline advances. Outside those three, the agent must ask. **Do not "fix" this by asking per subagent** — a prompt per agent per phase makes an orchestrator unusable, which is why the exception exists.
 
 3. **Orchestrate the level design team** in sequence:
 
@@ -220,9 +220,8 @@ The orchestrator already holds every sub-agent's output — **compile the docume
 itself; do not re-spawn `level-designer` and re-send all outputs verbatim.** That
 second spawn pays a fresh agent's overhead plus a full re-transmission of context
 the orchestrator already has, to move text it is already holding. After compiling
-into the level-design template format, ask the user directly via
-`AskUserQuestion`: "May I write the compiled level design to
-`design/levels/[level-name].md`?" On approval, write it.
+into the level-design template format, show it and ask once via
+`AskUserQuestion` whether the level design is right. On the yes, write it.
 
 5. **Save to** `design/levels/[level-name].md` after that approval.
    `[level-name]` is the argument as a slug — lowercase, spaces → hyphens
@@ -244,7 +243,7 @@ phase is gated by an `AskUserQuestion`. A sub-agent does **not** prompt per writ
 inside those bounds; outside them it must ask. The **one exception is the final
 compiled level-design document**: the
 orchestrator already holds every input, so it compiles and writes that file
-itself after its own "May I write …?" prompt (Step 4) — re-spawning an agent
+itself once the user has approved its content (Step 4) — re-spawning an agent
 just to write text the orchestrator is already holding is pure overhead.
 
 Verdict: **COMPLETE** — level design document produced and all team outputs compiled.

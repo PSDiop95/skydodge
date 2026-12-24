@@ -16,8 +16,7 @@ Define in 3–5 bullet points the minimum viable prototype:
 If scope covers more than one mechanic, cut it down. When in doubt, cut more.
 
 Present this plan to the user before building. Get confirmation before proceeding.
-Name the checkpoint file in that confirmation: "May I record this plan in
-`production/session-state/active.md`?"
+Say that the plan will be recorded in `production/session-state/active.md`.
 
 Once confirmed, write a session checkpoint to `production/session-state/active.md`
 (create `production/session-state/` if it does not exist). Include: concept name,

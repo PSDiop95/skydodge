@@ -26,6 +26,13 @@ extends Resource
 @export_range(0, 100, 1) var mission_materials_normal: int = 2
 @export_range(0, 100, 1) var mission_materials_hard: int = 4
 
+## Prime par nouvelle médaille, et contrat du jour (base, puis bonus par jour de série).
+@export_range(0, 10000, 1) var medal_credits: int = 100
+@export_range(0, 10000, 1) var daily_credits: int = 250
+@export_range(0, 1000, 1) var daily_streak_credits: int = 50
+@export_range(1, 30, 1) var daily_streak_cap: int = 7
+@export_range(0, 100, 1) var daily_materials: int = 3
+
 ## XP pilote : 1 point de score = `xp_per_score_point` XP.
 @export_range(0.0, 10.0, 0.01) var xp_per_score_point: float = 1.0
 ## XP cumulée pour atteindre le niveau L : `pilot_xp_base * L * (L - 1) / 2`.

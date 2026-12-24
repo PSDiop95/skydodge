@@ -237,11 +237,8 @@ After classifying all bugs, generate trend metrics:
 
 Present the report in conversation. If any bug is a P4 candidate, first ask
 "Are these acceptable as Won't Fix?" and keep its disposition `P4 candidate`
-until the user answers. Then ask:
-
-"May I write this triage report to `production/qa/bug-triage-[date].md`?"
-
-Write only after approval.
+until the user answers. Then write the report to
+`production/qa/bug-triage-[date].md`.
 
 After writing:
 - If any S1 bugs are unassigned: "S1 bugs must be assigned before the sprint
@@ -251,8 +248,6 @@ After writing:
 - If no P1 bugs exist: "No P1 bugs — build is in good shape for QA hand-off."
 
 Then, whether or not P1 bugs exist: Verdict: **COMPLETE** — triage report written.
-
-If user declined write: Verdict: **BLOCKED** — user declined write.
 
 ---
 

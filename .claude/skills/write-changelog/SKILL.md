@@ -227,24 +227,15 @@ Output both changelogs to the user. The internal changelog is the primary workin
 
 ---
 
-## Phase 7: Offer File Write
+## Phase 7: Write the File
 
-After presenting the changelogs, ask the user:
+After presenting the changelogs, write the internal changelog to `docs/CHANGELOG.md`:
 
-> "May I write this changelog to `docs/CHANGELOG.md`?
-> [A] Yes, append this entry (recommended if the file already exists)
-> [B] Yes, overwrite the file entirely
-> [C] No — I'll copy it manually"
-
-- Check whether `docs/CHANGELOG.md` exists before asking. If it does, default the
-  recommendation to **[A] append**.
-- If the user selects [A]: append the new internal changelog entry to the top of
-  the existing file (newest entries first).
-- If the user selects [B]: overwrite the file with the new changelog.
-- If the user selects [C]: stop here without writing.
+- The file exists: add the new entry at the top (newest entries first) and leave the older entries as they are.
+- It does not exist: create it.
+- Overwrite the whole file only when the user asks for it.
 
 After a successful write: Verdict: **CHANGELOG WRITTEN** — changelog saved to `docs/CHANGELOG.md`.
-If the user declines: Verdict: **COMPLETE** — changelog generated.
 
 ---
 

@@ -1,0 +1,25 @@
+[gd_resource type="Resource" script_class="MissionDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/missions/mission_definition.gd" id="1_m"]
+
+[resource]
+script = ExtResource("1_m")
+id = &"minuit"
+display_name = "MINUIT  /  IR"
+objective = 4
+target = 2.0
+difficulty = 1
+time_limit = 140.0
+night = true
+action_range = 270.0
+focus_seconds = 1.25
+signals = 8
+pickets = 2
+sentinels = 3
+chapter = 7
+title = "Minuit"
+subject = "Dernière émission"
+orders = "Le cliché thermique révèle le dernier relais. Activez l’IR, approchez sous 65 m sans boost, puis frappez à moins de 270 m. Échappez à la riposte."
+report = "Le relais est tombé. Le navire de commandement est aveugle, mais il fuit vers l’orage."
+radio_intro = PackedStringArray("Trois sentinelles, deux bouées. Ils vous attendent.", "Un seul passage. Faites taire ce relais.")
+radio_done = "Dernier relais hors service. Ils sont aveugles !"

@@ -109,7 +109,7 @@ func _write(path: String, text: String) -> void:
 
 func _test_mission_data() -> void:
 	var ms: Array[MissionDefinition] = _missions().missions
-	_expect(ms.size() == 3, "trois missions au catalogue")
+	_expect(ms.size() == 11 and _mission(&"spectre").night and _mission(&"minuit").night and _mission(&"sillage").track_carrier and _mission(&"prisme").objective == MissionDefinition.Objective.PHOTO and _mission(&"eclipse").objective == MissionDefinition.Objective.STRIKE, "trois missions classiques et huit opérations")
 	var objectives: Array = []
 	var all_valid: bool = true
 	for m: MissionDefinition in ms:

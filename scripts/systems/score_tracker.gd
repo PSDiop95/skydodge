@@ -83,6 +83,12 @@ func resolve_avoided(id: int) -> int:
 	return profile.avoided_bonus
 
 
+## Points de style (combo déjà appliqué). Sans effet une fois le score figé.
+func add_style(points: int) -> void:
+	if not frozen and points > 0:
+		bonus_points += points
+
+
 ## Activation retirée sans résolution (nettoyage) : aucun bonus.
 func discard_threat(id: int) -> void:
 	_threats.erase(id)

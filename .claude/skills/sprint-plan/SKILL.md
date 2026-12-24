@@ -259,7 +259,7 @@ After generating a new sprint plan, also prepare the `production/sprint-status.y
 This is the machine-readable source of truth for story status — read by
 `/sprint-status`, `/story-done`, and `/next-step` without markdown parsing.
 
-**Do not write the yaml yet** — hold it in context. The producer feasibility gate (Phase 4, `full` review mode only) may revise the story list; the QA plan check (Phase 5) runs in every mode. Both files are written together after Phase 5 in a single write approval.
+**Do not write the yaml yet** — hold it in context. The producer feasibility gate (Phase 4, `full` review mode only) may revise the story list; the QA plan check (Phase 5) runs in every mode. Both files are written together after Phase 5, once the user has approved the plan.
 
 Format:
 
@@ -373,10 +373,11 @@ If [B]: add a warning block to the sprint plan document:
 
 ### Write the plan
 
-Ask: "May I write the sprint plan to `production/sprints/sprint-NNN.md` (`[N]` zero-padded to three digits) and
-`production/sprint-status.yaml`?" Ask it even when an earlier answer sounded like a yes. If yes, write both files (creating directories as
-needed). Verdict: **COMPLETE** — sprint plan and status file created. If no:
-Verdict: **BLOCKED** — user declined write.
+Show the final plan and ask: "Is this the sprint you want?" Skip the question when the user
+has already approved this exact plan. On the yes, write
+`production/sprints/sprint-NNN.md` (`[N]` zero-padded to three digits) and
+`production/sprint-status.yaml`, creating directories as needed. Verdict: **COMPLETE** —
+sprint plan and status file created. If the user wants changes, revise and ask again.
 
 After writing, add:
 

@@ -2,8 +2,7 @@ class_name AircraftDefinition
 extends Resource
 ## Données d'un avion du catalogue (aucun code de comportement). Les statistiques
 ## sont normalisées sur 100 ; la rareté ne détermine pas la puissance.
-## Phase 6 : seule la statistique de vitesse modifie le jeu (via l'amélioration Moteur) ;
-## les autres sont des données d'affichage jusqu'à leurs composants respectifs.
+## V2 : chaque avion porte ses propres profils. Un profil absent reprend celui du F-16.
 
 enum Origin { USA, RUSSIA, EUROPE, ASIA }
 enum AircraftClass { LIGHT, INTERCEPTOR, MULTIROLE, HEAVY, STEALTH, ATTACK }
@@ -41,6 +40,23 @@ const RARITY_LABELS: Array[String] = ["COMMUN", "RARE", "ÉPIQUE", "LÉGENDAIRE"
 @export var flight_profile: AircraftFlightProfile
 @export var upgrades: Array[UpgradeDefinition] = []
 
+@export_group("V2")
+## Médailles nécessaires avant de pouvoir acheter l'avion.
+@export_range(0, 100, 1) var unlock_medals: int = 0
+@export var specialty: String = ""
+@export var model: PackedScene
+@export var resistance: ResistanceProfile
+@export var flares: FlareProfile
+@export var boost: BoostProfile
+@export var dodge: DodgeProfile
+## Vitesse d'exposition aux radars (0,7 = repéré 30 % moins vite).
+@export_range(0.2, 2.0, 0.01) var exposure_factor: float = 1.0
+## Durée de cadrage et d'écoute (0,8 = 20 % plus rapide).
+@export_range(0.2, 2.0, 0.01) var focus_factor: float = 1.0
+@export var engines := PackedVector3Array([Vector3(0, 0, 1.6)])
+@export var engine_radius: float = 0.14
+@export var wing_tip := Vector3(1.5, 0, 0.5)
+
 
 func find_upgrade(upgrade_id: StringName) -> UpgradeDefinition:
 	for u: UpgradeDefinition in upgrades:
@@ -71,11 +87,38 @@ func stat_value(stat_id: StringName, levels: Dictionary) -> int:
 
 ## Multiplicateur de vitesse de croisière donné par les améliorations.
 func speed_multiplier(levels: Dictionary) -> float:
-	var mult: float = 1.0
+	return 1.0 + upgrade_effect(&"speed", levels)
+
+
+## Somme des effets des améliorations de `stat_id` (0,12 = 12 %).
+func upgrade_effect(stat_id: StringName, levels: Dictionary) -> float:
+	var total: float = 0.0
 	for u: UpgradeDefinition in upgrades:
-		if u.stat_id == &"speed":
-			mult += float(_level_of(u, levels)) * u.effect_per_level
-	return mult
+		if u.stat_id == stat_id:
+			total += float(_level_of(u, levels)) * u.effect_per_level
+	return total
+
+
+## Profils de survie prêts pour une partie. Toujours des copies : les ressources
+## partagées ne sont jamais modifiées. `null` = garder le profil de la scène.
+func build_resistance(base: ResistanceProfile, levels: Dictionary) -> ResistanceProfile:
+	var p := (resistance if resistance else base).duplicate() as ResistanceProfile
+	p.max_resistance *= 1.0 + upgrade_effect(&"resistance", levels)
+	return p
+
+
+func build_flares(base: FlareProfile, levels: Dictionary) -> FlareProfile:
+	var p := (flares if flares else base).duplicate() as FlareProfile
+	p.recharge_interval *= maxf(1.0 - upgrade_effect(&"flares", levels), 0.2)
+	return p
+
+
+func exposure_rate(levels: Dictionary) -> float:
+	return exposure_factor * maxf(1.0 - upgrade_effect(&"stealth", levels), 0.2)
+
+
+func focus_rate(levels: Dictionary) -> float:
+	return focus_factor * maxf(1.0 - upgrade_effect(&"optics", levels), 0.2)
 
 
 ## Copie du profil de vol avec les améliorations appliquées (la ressource de base

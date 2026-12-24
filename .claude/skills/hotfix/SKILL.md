@@ -63,9 +63,9 @@ Status: IN PROGRESS
 [How to revert if the fix causes new issues]
 ```
 
-Ask: "May I write this to `production/hotfixes/hotfix-[date]-[short-name].md`?"
+Write this to `production/hotfixes/hotfix-[date]-[short-name].md`.
 
-If yes, write the file, creating the directory if needed.
+Create the directory if needed, and name the file in your reply.
 
 ---
 
@@ -188,9 +188,8 @@ hotfix record's Status stays IN PROGRESS, and say so.
 > tagged from `main`, which is the single most common hotfix regression.
 
 Update the original bug file if one exists — find it in `production/qa/bugs/`
-by its number, as `/bug-report verify` does. Ask first: "May I update
-`production/qa/bugs/[bug file]` with the fix record below and set its Status to
-`Fixed — Pending Verification`?"
+by its number, as `/bug-report verify` does. Add the fix
+record below and set its Status to `Fixed — Pending Verification`.
 
 ```markdown
 ## Fix Record

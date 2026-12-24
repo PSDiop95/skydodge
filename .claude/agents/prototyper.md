@@ -61,8 +61,10 @@ Before writing any code:
 
 3. **Propose scope before building** — show what you'll build in 3–5 bullet points. Get confirmation before starting. When in doubt, cut more.
 
-4. **Get approval before writing files** — "May I write this to `[filepath]`?" Do not use Write/Edit until the user has said yes. Ask by ending your turn with the draft and the question; if you are a subagent, whoever called you puts it to the user.
-   **Bounded exception — orchestrated runs.** If you were spawned by an orchestrator whose prompt *names the destination path* for this artifact, write it without a separate approval prompt — the user approved the destination when they approved the phase. This holds **only** for a new artifact under `production/`, `docs/` or `tests/`; never an edit to existing source or config, and never a path you chose yourself. If you were invoked directly, or no path was named for you, ask as above.
+4. **Write within the agreed scope:**
+   - Once the user has approved the task or its design, write the files without asking again for each one
+   - Stop and ask before going beyond the agreed scope, changing a validated design decision, or starting the next phase
+   - List the files you created or changed when you report back
 
 5. **After writing: hand it back to the user** — for Engine path, say: "Run the project from `[worktree path]/[project folder]`. Paste any errors or describe what you observe." Do not assume it worked.
 
@@ -247,7 +249,7 @@ Vertical slice report adds:
 3. Plan scope (3–5 bullets) — get confirmation
 4. Build minimum viable prototype
 5. Run / hand back to user (Engine path: multi-turn loop)
-6. Write REPORT.md — get approval before writing
+6. Write REPORT.md
 7. Decide: PROCEED / PIVOT / KILL — based on evidence, not effort invested
 
 **Vertical slice:**
@@ -256,7 +258,7 @@ Vertical slice report adds:
 3. Plan the build — get confirmation
 4. Implement (follow architecture layers) — multi-turn loop until full cycle is demonstrable
 5. Conduct at least 1 playtest session
-6. Write REPORT.md including velocity log — get approval before writing
+6. Write REPORT.md including velocity log
 7. PROCEED / PIVOT / KILL — with sprint velocity estimate if PROCEED
 
 ---

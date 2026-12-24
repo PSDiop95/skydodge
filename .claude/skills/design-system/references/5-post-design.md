@@ -87,10 +87,8 @@ step needs the same guard. At `standard` and below the file is often
 absent, and a grep against a missing path returns nothing, which is
 indistinguishable from "no candidate is registered yet":
 
-- **Absent** — say so, and ask whether to create it:
-  *"`design/registry/entities.yaml` does not exist. May I create it with these
-  [N] entries?"* If the user declines, skip 5b and say the registry was not
-  written — do not treat the skip as a clean pass.
+- **Absent** — create it with these [N] entries, and say in the reply that it did not
+  exist before.
 - **Present but empty** — every list is `[]`, or the only matches are inside
   comment blocks. Treat it as present, register the candidates, but say which
   state you found: *"registry exists and is empty — all [N] entries are new."*
@@ -117,12 +115,8 @@ Registry candidates from this GDD:
     - [constant_name] [constant]: value=[N] ← matches registry ✅
 ```
 
-Ask: "May I update `design/registry/entities.yaml` with these [N] new entries
-and update `referenced_by` for the existing entries?" (If the file was absent
-and the user approved creating it, the wording is *create*, not *update*, and
-there are no `referenced_by` arrays to merge.)
-
-If yes: append new entries and update `referenced_by` arrays. Never modify
+Then append the new entries to `design/registry/entities.yaml` and update the
+`referenced_by` arrays of the existing ones, without a separate permission question. Never modify
 existing `value` / attribute fields without surfacing it as a conflict first.
 
 After writing, run `bash .claude/scripts/registry.sh validate` and fix every row
@@ -177,7 +171,7 @@ nothing else in §5 hints the file may be absent.
   - Design Doc: link to `design/gdd/[system-name].md`
 - Update the Progress Tracker counts
 
-Ask: "May I update the systems index at `design/gdd/systems-index.md`?"
+Make this update without a separate permission question, and name it in the reply.
 
 ### 5e: Update Session State
 

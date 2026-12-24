@@ -28,11 +28,25 @@ const SFX: Dictionary = {
 	&"reward": {"path": "res://assets/audio/sfx/reward.wav", "interval": 0.3},
 	&"ui_click": {"path": "res://assets/audio/sfx/ui_click.wav", "interval": 0.04},
 	&"ui_back": {"path": "res://assets/audio/sfx/ui_back.wav", "interval": 0.04},
+	&"radio": {"path": "res://assets/audio/sfx/radio.wav", "interval": 0.4},
+	&"signal": {"path": "res://assets/audio/sfx/signal.wav", "interval": 0.05},
+	&"shutter": {"path": "res://assets/audio/sfx/shutter.wav", "interval": 0.2},
+	&"near_miss": {"path": "res://assets/audio/sfx/near_miss.wav", "interval": 0.1},
+	&"exposed": {"path": "res://assets/audio/sfx/exposed.wav", "interval": 1.2, "priority": true},
+	&"detected": {"path": "res://assets/audio/sfx/detected.wav", "interval": 2.0, "priority": true},
+	&"lock": {"path": "res://assets/audio/sfx/lock.wav", "interval": 0.3},
+	&"medal": {"path": "res://assets/audio/sfx/medal.wav", "interval": 0.1},
+	&"thunder": {"path": "res://assets/audio/sfx/thunder.wav", "interval": 2.0},
+	&"sonic": {"path": "res://assets/audio/sfx/sonic.wav", "interval": 0.4},
 }
 const MUSIC: Dictionary = {
-	&"menu": "res://assets/audio/music/menu_loop.wav",
+	&"menu": "res://assets/audio/music/menu_v2.wav",
 	&"gameplay": "res://assets/audio/music/gameplay_loop.wav",
+	&"stealth": "res://assets/audio/music/stealth_loop.wav",
+	&"danger": "res://assets/audio/music/danger_loop.wav",
 }
+## Musiques composées sur la même grille : elles s'enchaînent sans rupture de tempo.
+const SYNCED: Array[StringName] = [&"stealth", &"danger"]
 const ENGINE_PATH: String = "res://assets/audio/sfx/engine_loop.wav"
 const AMBIENCE_PATH: String = "res://assets/audio/ambience/ocean_wind_loop.wav"
 const ENGINE_BASE_DB: float = -12.0
@@ -50,7 +64,8 @@ var _music_key: StringName = &""
 var _engine_boost: float = 0.0
 var _engine_goal: float = 0.0
 var _engine_on: bool = false
-var _duck_tween: Tween
+var _duck_db := 0.0
+var _music_fade: Tween
 ## Compteur de lectures acceptées / refusées (tests et diagnostic).
 var played_count: int = 0
 var dropped_count: int = 0
@@ -87,7 +102,8 @@ func _process(delta: float) -> void:
 		return
 	_engine_boost = move_toward(_engine_boost, _engine_goal, delta * 3.0)
 	_engine.pitch_scale = 1.0 + 0.5 * _engine_boost
-	_engine.volume_db = ENGINE_BASE_DB + 4.0 * _engine_boost
+	_duck_db = move_toward(_duck_db, 0, absf(DUCK_DB) * delta / DUCK_TIME)
+	_engine.volume_db = ENGINE_BASE_DB + 4.0 * _engine_boost + _duck_db
 
 
 # --- Réglages ----------------------------------------------------------------
@@ -131,7 +147,7 @@ func load_settings() -> void:
 # --- Effets ponctuels --------------------------------------------------------
 
 ## Joue l'effet `key`. Retourne false s'il est refusé (anti-saturation ou clé inconnue).
-func play_sfx(key: StringName) -> bool:
+func play_sfx(key: StringName, pitch: float = 1.0) -> bool:
 	if not SFX.has(key):
 		push_warning("AudioManager: effet inconnu %s" % key)
 		return false
@@ -151,6 +167,7 @@ func play_sfx(key: StringName) -> bool:
 	_last_play[key] = now
 	player.stream = _stream(def["path"])
 	player.volume_db = 0.0
+	player.pitch_scale = pitch
 	player.play()
 	played_count += 1
 	if priority:
@@ -175,11 +192,7 @@ func active_sfx_count() -> int:
 
 ## Baisse brièvement le bus d'effets pour qu'une alerte reste audible, via le moteur.
 func _duck_others() -> void:
-	if _duck_tween:
-		_duck_tween.kill()
-	_engine.volume_db = ENGINE_BASE_DB + DUCK_DB
-	_duck_tween = create_tween()
-	_duck_tween.tween_property(_engine, "volume_db", ENGINE_BASE_DB + 4.0 * _engine_boost, DUCK_TIME)
+	_duck_db = DUCK_DB
 
 
 # --- Boucles -----------------------------------------------------------------
@@ -221,18 +234,23 @@ func engine_pitch() -> float:
 func play_music(key: StringName, fade: float = 1.0) -> void:
 	if key == _music_key:
 		return
+	if _music_fade:
+		_music_fade.kill()
+	_music_fade = create_tween().set_parallel()
+	_music_fade.tween_interval(fade)
+	var synced: bool = SYNCED.has(key) and SYNCED.has(_music_key)
 	_music_key = key
 	var old: AudioStreamPlayer = _music_a if _music_a.playing else _music_b
 	var fresh: AudioStreamPlayer = _music_b if old == _music_a else _music_a
 	if old.playing:
-		var t_out := create_tween()
-		t_out.tween_property(old, "volume_db", -60.0, fade)
-		t_out.tween_callback(old.stop)
+		fresh.stop()
+		_music_fade.tween_property(old, "volume_db", -60.0, fade)
+		_music_fade.tween_callback(old.stop).set_delay(fade)
 	if key != &"" and MUSIC.has(key):
 		fresh.stream = _loop(MUSIC[key])
 		fresh.volume_db = -60.0
-		fresh.play()
-		create_tween().tween_property(fresh, "volume_db", 0.0, fade)
+		fresh.play(old.get_playback_position() if synced and old.playing else 0.0)
+		_music_fade.tween_property(fresh, "volume_db", 0.0, fade)
 
 
 func current_music() -> StringName:

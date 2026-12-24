@@ -251,15 +251,14 @@ Present the draft to the user in full. Then use `AskUserQuestion`:
 If [B]: collect the requested changes, revise the draft, and re-present this widget.
 If [C]: stop. Verdict: **REDIRECTED** — use `/design-system` for this change.
 
-If [A]: ask "May I write this Quick Design Spec to
-`design/quick-specs/[kebab-case-title]-[YYYY-MM-DD].md`?"
+If [A]: write this Quick Design Spec to
+`design/quick-specs/[kebab-case-title]-[YYYY-MM-DD].md`, without asking again.
 
 Use today's date in the filename. The title should be a kebab-case description
 of the change (e.g., `jump-height-tuning-2026-03-10`,
 `parry-window-addition-2026-03-10`).
 
-If yes, create the `design/quick-specs/` directory if it does not exist, then
-write the file.
+Create the `design/quick-specs/` directory if it does not exist.
 
 If a GDD update is required (flagged in the spec), ask separately after
 writing the quick spec:

@@ -5,10 +5,8 @@
 
 ## Phase 5: Implement
 
-Ask: "May I create the prototype directory at `prototypes/[concept-name]-concept/`
-and begin implementation?"
-
-If yes, create the directory. Every file must begin with:
+The confirmed plan is the go-ahead: create the prototype directory at
+`prototypes/[concept-name]-concept/` and begin. Every file must begin with:
 
 ```
 [comment] PROTOTYPE - NOT FOR PRODUCTION

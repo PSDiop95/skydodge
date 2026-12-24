@@ -98,13 +98,11 @@ This skill follows the collaborative design principle at every phase:
 3. **Ask before deciding** — present options for each architectural choice
 4. **Draft before approval** — show the content inline before asking to write it.
    Never ask approval for a section the user has not yet seen.
-5. **Use `AskUserQuestion` for write approvals** — plain text "May I?" is not
-   sufficient. Use the structured tool with labeled options [A]/[B]/[C] (write now /
-   show full draft first / not yet). For multi-file changesets, list every file
-   and what changes, then ask once grouped — not separate plain-text asks per file.
+5. **Use `AskUserQuestion` to approve each section** — with labeled options. The approval
+   covers the content and its write: do not ask again for the file.
 6. **One write, after every section is approved** — the document is written once,
-   at Phase 7; Phase 7b's Step 4 only updates its Document Status, after its own
-   ask. Record each approved section's decisions in
+   at Phase 7; Phase 7b's Step 4 only updates its Document Status, and
+   reports it. Record each approved section's decisions in
    `production/session-state/active.md` as you go, so a crash loses no decision.
    A revision that Phase 7b forces is written the same way — once, after its
    re-drafted sections are approved — and an update (Phase 0e) writes only the

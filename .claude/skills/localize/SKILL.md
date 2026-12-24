@@ -76,9 +76,9 @@ Report all findings with file paths and line numbers. This mode is read-only —
 
 Output a diff of new strings to add to the string table.
 
-Present the diff to the user. Ask: "May I write these new entries to `assets/data/strings/strings-en.json`?"
+Show the diff, then add the new entries to `assets/data/strings/strings-en.json`.
 
-If yes, write only the diff (new entries), not a full replacement. Verdict: **COMPLETE** — strings extracted and written.
+Write only the diff (new entries), not a full replacement. A change to an existing string is not a new entry: ask first. Verdict: **COMPLETE** — strings extracted and written.
 
 ---
 
@@ -191,7 +191,7 @@ Direct questions to: [placeholder for user/team contact]
 Delivery format: JSON, same schema as strings-en.json
 ```
 
-Ask: "May I write this translator brief to `production/localization/translator-brief-[locale]-[date].md`?"
+Write this translator brief to `production/localization/translator-brief-[locale]-[date].md`.
 
 ---
 
@@ -234,7 +234,7 @@ Present findings as a table:
 
 BLOCKING = must fix before shipping that locale. ADVISORY = recommend change. NOTE = informational only.
 
-Ask: "May I write this cultural review report to `production/localization/cultural-review-[date].md`?"
+Write this cultural review report to `production/localization/cultural-review-[date].md`.
 
 ---
 
@@ -274,7 +274,7 @@ Generate a recording script document for each character, grouped by scene. Inclu
 - Emotion/direction note for each line (`[Warm, welcoming]`, `[Annoyed, clipped]`)
 - Any lines that are responses in a conversation (provide context: "Player just said X")
 
-Ask: "May I write the VO recording scripts to `production/localization/vo-scripts-[locale]-[date].md`?"
+Write the VO recording scripts to `production/localization/vo-scripts-[locale]-[date].md`.
 
 ### VO Pipeline: Validate
 
@@ -321,7 +321,7 @@ Grep patterns to check:
 
 Report findings. Flag BLOCKING issues (content unreadable without fix) vs ADVISORY (cosmetic improvements).
 
-Ask: "May I write this RTL check report to `production/localization/rtl-check-[date].md`?"
+Write this RTL check report to `production/localization/rtl-check-[date].md`.
 
 ---
 
@@ -369,11 +369,11 @@ If [A]: Write `production/localization/freeze-status.md`:
 
 ### freeze lift
 
-If argument includes `lift`: ask "May I update `freeze-status.md` to LIFTED?", then set its Status to `LIFTED` and record the reason and date. Warn: "Lifting the freeze requires re-translation of all modified strings. Notify the translation team."
+If argument includes `lift`: the argument is the user's decision, so set the Status in `freeze-status.md` to `LIFTED` and record the reason and date. Warn: "Lifting the freeze requires re-translation of all modified strings. Notify the translation team."
 
 ### freeze check (auto-integrated into extract)
 
-When `extract` mode finds new or modified strings and `freeze-status.md` shows Status: ACTIVE — name `freeze-status.md` in extract's own "May I write" question, append the new keys to its `## Post-Freeze Changes` on approval, and warn:
+When `extract` mode finds new or modified strings and `freeze-status.md` shows Status: ACTIVE — append the new keys to its `## Post-Freeze Changes`, and warn:
 > "⚠️ String freeze is active. [N] new/modified strings have been added. These are freeze violations. Notify your localization vendor before proceeding."
 
 ---
@@ -430,7 +430,7 @@ CONDITIONS** if conditions remain; else **PASS**. NOT ASSESSED outranks both
 pass values — an unplayed locale has not passed — and ranks below FAIL, so an
 open BLOCKING finding is never buried behind it.
 
-Ask: "May I write this localization QA report to `production/localization/loc-qa-[locale]-[date].md`?"
+Write this localization QA report to `production/localization/loc-qa-[locale]-[date].md`.
 
 **Gate integration**: At `workflow: full`, the Polish → Release gate requires a PASS or PASS WITH CONDITIONS verdict for every translated locale being shipped (recommended at `standard`; dropped at `minimal`). A FAIL blocks release for that locale only — other locales may still proceed if their QA passes. A NOT ASSESSED locale has not passed: its QA did not run.
 

@@ -148,7 +148,7 @@ agent standing in for one outside the active set writes that agent's file:
 > spawn agents in parallel; two agents appending to one file race, and the loser's
 > section vanishes silently.
 
-> **Why this does not violate the Collaboration Protocol.** `CLAUDE.md` requires an agent to ask "May I write this to [filepath]?" before Write/Edit. A subagent spawned here writes **without** asking, and that is a deliberate, bounded exception rather than an oversight — the same call already made for `consistency-check` appending to `active.md`. The exception holds only when all three are true: (1) the path is one **you** named in the prompt, so the user approved the destination when they approved the phase; (2) it is a new artifact under `production/`, `docs/` or `tests/`, never an edit to existing source or config; (3) the phase that produced it is itself gated by an `AskUserQuestion` before the pipeline advances. Outside those three, the agent must ask. **Do not "fix" this by asking per subagent** — a prompt per agent per phase makes an orchestrator unusable, which is why the exception exists.
+> **Why this does not violate the Collaboration Protocol.** Once the user has approved the scope, files inside it are written without a question for each one. For a subagent spawned here, that approval (the **bounded exception**) holds only when all three are true: (1) the path is one **you** named in the prompt, so the user approved the destination when they approved the phase; (2) it is a new artifact under `production/`, `docs/` or `tests/`, never an edit to existing source or config; (3) the phase that produced it is itself gated by an `AskUserQuestion` before the pipeline advances. Outside those three, the agent must ask. **Do not "fix" this by asking per subagent** — a prompt per agent per phase makes an orchestrator unusable, which is why the exception exists.
 
 Launch independent agents in parallel where the pipeline allows it (e.g., Phase 3 agents can run simultaneously).
 
@@ -284,7 +284,7 @@ distinction matters here more than anywhere else in the pipeline:
   is gated by an `AskUserQuestion`. A sub-agent does **not** prompt per write inside
   those bounds; outside them it must ask.
 - **Sub-skills** are not sub-agents and the exception does not reach them. They
-  follow the normal Collaboration Protocol and ask before writing.
+  follow the rules of their own `SKILL.md`.
 
 This orchestrator does not write files directly. Nothing here authorises an
 outward-facing or irreversible action — tags, pushes, builds and storefront changes

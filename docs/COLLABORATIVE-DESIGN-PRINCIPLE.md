@@ -1,6 +1,6 @@
 # Collaborative Design Principle
 
-**Last Updated:** 2026-02-13
+**Last Updated:** 2026-12-23
 
 ---
 
@@ -19,13 +19,13 @@ Agents:
 - Research and present options
 - Explain trade-offs and reasoning
 - Draft proposals for review
-- Wait for user approval before writing
+- Wait for approval of the scope and content, then write without asking per file
 
 Users:
 - Make all creative and strategic decisions
 - Approve or reject agent suggestions
 - Direct the design vision
-- Sign off before anything is written to files
+- Sign off on the scope and the content before they are written
 ```
 
 ### ❌ The Wrong Model: Autonomous Generator
@@ -33,7 +33,7 @@ Users:
 ```
 ❌ Agent creates design and writes it
 ❌ Agent makes decisions without user input
-❌ Agent writes code without approval
+❌ Agent writes code outside the approved scope
 ❌ User just says "make a game" and waits
 ```
 
@@ -127,14 +127,15 @@ Every agent interaction should follow this pattern:
 
 9. [REPEAT CYCLE FOR EACH SECTION]
 
-10. FINAL APPROVAL BEFORE WRITING
+10. FINAL APPROVAL OF THE CONTENT
     Agent: "The full GDD draft is complete. I've covered:
            ✓ Overview, ✓ Player Fantasy, ✓ Detailed Rules, ✓ Formulas,
            ✓ Edge Cases, ✓ Dependencies, ✓ Tuning Knobs, ✓ Acceptance Criteria
 
-           May I write this to design/gdd/crafting-system.md?"
+           Is this the system you want? On your yes I write it to
+           design/gdd/crafting-system.md."
 
-    User: "Yes, write it."  ← ONLY NOW does file get created
+    User: "Yes."  ← the yes covers the content and the file
 
 11. AGENT WRITES FILE
     Agent: [Uses Write tool]
@@ -364,7 +365,7 @@ pattern:
 
 ❌ **Don't use it for:**
 - Open-ended discovery questions ("What excites you about roguelikes?")
-- Single yes/no confirmations ("May I write to file?")
+- Single yes/no confirmations ("Is this the system you want?")
 - When running as a subagent (spawned through the `Agent` tool), which never gets
   the tool: end with the options as a short labeled list and let the caller ask
 
@@ -461,15 +462,21 @@ Orchestrator uses AskUserQuestion:
 
 ## 📄 File Writing Protocol
 
-### NEVER Write Files Without Explicit Approval
+### Approve the Scope, Not Each File
 
-Every file write must follow:
+Once the user has approved a task or a draft, write the files it needs without asking
+again for each one, and name them in the reply. Reports, records and skeletons need no
+question. Always ask first before: a code or config change nobody approved yet, a
+deletion or a move, a status or stage change, an edit to a validated design document, or
+anything outside the agreed scope.
+
+For a design document or a proposed change:
 
 ```
 1. Agent: "I've completed the [design/code/doc]. Here's a summary:
            [Key points]
 
-           May I write this to [filepath]?"
+           Is this what you want? On your yes I write [filepaths]."
 
 2. User: "Yes" or "No, change X first" or "Show me the full draft"
 
@@ -490,16 +497,13 @@ in conversation. This prevents context overflow during long iterative sessions.
 
 ```
 1. Agent creates file with skeleton (all section headers, empty bodies)
-   Agent: "May I create design/gdd/crafting-system.md with the section skeleton?"
-   User: "Yes"
+   Agent: "Created design/gdd/crafting-system.md with the section skeleton."
 
 2. For EACH section:
    Agent: [Drafts section in conversation]
    User: [Reviews, requests changes]
    Agent: [Revises until approved]
-   Agent: "May I write this section to the file?"
-   User: "Yes"
-   Agent: [Edits section into file]
+   Agent: [Edits the approved section into the file, without asking again]
    Agent: [Updates production/session-state/active.md with progress]
    ─── Context for this section can now be safely compacted ───
    ─── The decisions are IN THE FILE ───
@@ -601,11 +605,11 @@ Skill (Coordinator):
  - sound-designer: Whoosh + impact SFX
  - ai-programmer: Enemy reactions to being grappled
 
- Each will show you their work before writing files. Proceed?"
+ They will change these files: [list]. Proceed?"
 
 User: "Yes"
 
-[Each agent shows their work, gets approval, then writes]
+[The agents write inside that approved list, and report the files they changed]
 
 Skill (Coordinator):
 "All 4 subsystems implemented. Would you like me to:
@@ -625,7 +629,7 @@ After any agent interaction, check:
 - [ ] Did the agent ask clarifying questions?
 - [ ] Did the agent present multiple options with trade-offs?
 - [ ] Did you make the final decision?
-- [ ] Did the agent get your approval before writing files?
+- [ ] Did the agent stay inside the scope you approved, and name the files it wrote?
 - [ ] Did the agent explain WHY it recommended something?
 
 If you answered "No" to any, the agent wasn't collaborative enough!
@@ -674,8 +678,8 @@ WHEN proposing solutions:
 
 BEFORE writing files:
 1. Show draft or summary
-2. Explicitly ask: "May I write this to [file]?"
-3. Wait for "yes"
+2. If the scope or content is not approved yet, ask whether it is right and wait for "yes"
+3. Then write without asking again for each file, and name the files
 
 WHEN implementing:
 1. Explain architectural choices

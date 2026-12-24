@@ -38,9 +38,9 @@ Estimated time: ~5 minutes to create all files.
 Ask: "May I create these files? I will not overwrite any test files that
 already exist at these paths."
 
-**At `collaborative` and `guided`** — do not proceed without approval. These are
-**new** files, and `automation-modes.md:81` gates new-file writes in `guided` too,
-so the answer is the same in both modes. **At `autonomous`** — create them and log
+**At `collaborative` and `guided`** — do not proceed without approval. This
+sets up the project's test infrastructure, CI included: a major decision, which
+`guided` asks about too. **At `autonomous`** — create them and log
 the decision; do not block.
 
 ---

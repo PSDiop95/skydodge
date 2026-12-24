@@ -24,6 +24,10 @@ const CLOUD_MAX_Y: float = 360.0
 static func variant_for(mission: MissionDefinition) -> int:
 	if mission == null:
 		return 0
+	if mission.variant >= 0:
+		return mission.variant
+	if mission.track_carrier:
+		return 1
 	return absi(String(mission.id).hash()) % VARIANT_COUNT
 
 
@@ -118,13 +122,15 @@ static func _ship_entry(rng: RandomNumberGenerator, def: Dictionary, taken: Arra
 ## Vrai si le segment [-SHIP_WRAP_RADIUS, +SHIP_WRAP_RADIUS] le long de `dir` reste à
 ## distance des décors fixes (rayon d'emprise + demi-longueur du navire + marge).
 static func _path_clear(base: Vector2, dir: Vector2, reach: float, taken: Array[Vector3]) -> bool:
-	var s: float = -SHIP_WRAP_RADIUS
-	while s <= SHIP_WRAP_RADIUS:
-		var p: Vector2 = base + dir * s
-		for t: Vector3 in taken:
-			if p.distance_to(Vector2(t.x, t.z)) < t.y + reach + 25.0:
-				return false
-		s += 40.0
+	# La distance minimale sur la grille historique est au point le plus
+	# proche de la projection orthogonale. Conserver le pas et les extrémités.
+	const STEP := 40.0
+	for t in taken:
+		var point := Vector2(t.x, t.z)
+		var projection := (point - base).dot(dir) / dir.length_squared()
+		var s := clampf(snappedf(projection, STEP), -SHIP_WRAP_RADIUS, SHIP_WRAP_RADIUS)
+		if (base + dir * s).distance_to(point) < t.y + reach + 25.0:
+			return false
 	return true
 
 

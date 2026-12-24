@@ -126,7 +126,7 @@ Phase 6 is a spoken status report, not an artifact — no path, and none needed.
 > reporting, so the sketch is understood as a record rather than an input to a
 > later gate.
 
-> **Why this does not violate the Collaboration Protocol.** `CLAUDE.md` requires an agent to ask "May I write this to [filepath]?" before Write/Edit. A subagent spawned here writes **without** asking, and that is a deliberate, bounded exception rather than an oversight — the same call already made for `consistency-check` appending to `active.md`. The exception holds only when all three are true: (1) the path is one **you** named in the prompt, so the user approved the destination when they approved the phase; (2) it is a new artifact under `production/`, `docs/` or `tests/`, never an edit to existing source or config; (3) the phase that produced it is itself gated by an `AskUserQuestion` before the pipeline advances. Outside those three, the agent must ask. **Do not "fix" this by asking per subagent** — a prompt per agent per phase makes an orchestrator unusable, which is why the exception exists.
+> **Why this does not violate the Collaboration Protocol.** Once the user has approved the scope, files inside it are written without a question for each one. For a subagent spawned here, that approval (the **bounded exception**) holds only when all three are true: (1) the path is one **you** named in the prompt, so the user approved the destination when they approved the phase; (2) it is a new artifact under `production/`, `docs/` or `tests/`, never an edit to existing source or config; (3) the phase that produced it is itself gated by an `AskUserQuestion` before the pipeline advances. Outside those three, the agent must ask. **Do not "fix" this by asking per subagent** — a prompt per agent per phase makes an orchestrator unusable, which is why the exception exists.
 
 Launch independent agents in parallel where the pipeline allows it (e.g., Phase 3 agents can run simultaneously).
 
@@ -140,8 +140,8 @@ Delegate to **game-designer**:
 `design/` is outside the bounded write exception above, so the game-designer
 drafts and **you** write the GDD — the pattern `/team-level` and
 `/team-narrative` use. At the Phase 1 decision point, present the draft and ask
-via `AskUserQuestion`: "May I write the design document to
-`design/gdd/[feature].md`?" Write it on approval; nothing is written under
+via `AskUserQuestion` whether the design is right. On the yes, write it to
+`design/gdd/[feature].md`; nothing is written under
 `design/` before that answer.
 
 ### Phase 2: Architecture
@@ -241,8 +241,7 @@ delegated to sub-agents spawned via `Agent`, under two rules:
   list, never implied by the pre-Phase 3 gate.
 
 The **one exception is the design document**: the orchestrator writes
-`design/gdd/[feature].md` itself, from the game-designer's draft, after its own
-"May I write …?" prompt (Phase 1). It writes no other file.
+`design/gdd/[feature].md` itself, from the game-designer's draft, once the user has approved it (Phase 1). It writes no other file.
 
 ## Output
 

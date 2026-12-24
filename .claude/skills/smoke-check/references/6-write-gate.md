@@ -11,11 +11,8 @@
 - Resolve the gate enforcement level
 - Per verdict: FAIL (blocking or advisory), NOT ASSESSED, PASS WITH WARNINGS, PASS
 
-Present the full report in conversation, then ask:
-
-"May I write this smoke check report to `production/qa/smoke-[date].md`?"
-
-Write only after approval.
+Present the full report in conversation, then write it to
+`production/qa/smoke-[date].md`.
 
 **First apply `qa.level` (resolved earlier).** At `qa.level: minimal`, a FAIL is
 **advisory** regardless of `testing.strict.config` — skip the resolution below and

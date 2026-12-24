@@ -15,7 +15,7 @@
 Once the user confirms, **immediately** create the output file with empty section
 headers. This ensures incremental writes have a target and work survives interruptions.
 
-Ask: "May I create the skeleton file at `design/ux/[filename].md`?" — except in
+Create it at `design/ux/[filename].md`, without a separate permission question — except in
 `accessibility` mode, where the path is `design/accessibility-requirements.md`
 (see the mode table in Section 1; it is deliberately not under `design/ux/`).
 

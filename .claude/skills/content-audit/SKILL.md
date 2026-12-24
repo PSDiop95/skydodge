@@ -243,9 +243,7 @@ Status, is never `NOT STARTED`, and stays out of both totals; the summary names 
 
 ### Full audit and single-system modes
 
-Present the gap table and summary to the user. Ask: "May I write the full report to `docs/content-audit-[YYYY-MM-DD].md`?"
-
-If yes, write the file:
+Present the gap table and summary to the user. Then write the full report to `docs/content-audit-[YYYY-MM-DD].md`:
 
 ```markdown
 # Content Audit — [Date]

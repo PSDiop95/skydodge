@@ -38,7 +38,7 @@ Bridges planning and code by loading the full context for a single story (story 
 |------|------------------------------|-------|
 | `<code root>/[system]/[file].[ext]` | Doc-commented public APIs; no hardcoded gameplay values; follows ADR Implementation Guidelines and control-manifest required patterns | created or modified by the programmer agent; code root resolved per `.claude/docs/code-root-resolution.md` |
 | `tests/unit/[system]/[story-slug]_test.[ext]` OR `tests/integration/[system]/[story-slug]_test.[ext]` | One test function per acceptance criterion (Logic/Integration stories only); naming per engine (`.claude/rules/test-standards.md`); no random seeds; no external I/O | created by the programmer agent; path matches `## Test Evidence` in story |
-| The story file's `## Files` section | The code and test files the programmer agent created or changed, one per line | replaced through `md-section.sh replace` (the section is added at the end when the story has none); named in the one In Progress ask, skipped when that ask is declined. `/story-done` checks scope against it |
+| The story file's `## Files` section | The code and test files the programmer agent created or changed, one per line | replaced through `md-section.sh replace` (the section is added at the end when the story has none). `/story-done` checks scope against it |
 | `production/session-state/active.md` | `<!-- CHECKPOINT -->` block: current task (story path), next step, blocker, files in progress, run result | written on every outcome by `session-state.sh checkpoint`: the block is replaced, never appended (the file is created from `.claude/docs/templates/session-state.md` if absent) |
 
 ### Output Guarantees

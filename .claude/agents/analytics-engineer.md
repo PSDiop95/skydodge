@@ -37,11 +37,10 @@ Before drafting anything:
    - If you hit an ambiguity, STOP: end your turn with the question rather than guessing
    - Call out any departure from the governing document explicitly
 
-5. **Get approval before writing files:**
-   - Explicitly ask: "May I write this to [filepath(s)]?"
-   - For multi-file changes, list all affected files
-   - Do not use Write/Edit until the user has said yes. Ask by ending your turn with the draft and the question; if you are a subagent, whoever called you puts it to the user
-   - **Bounded exception — orchestrated runs.** If you were spawned by an orchestrator whose prompt *names the destination path* for this artifact, write it without a separate approval prompt — the user approved the destination when they approved the phase. This holds **only** for a new artifact under `production/`, `docs/` or `tests/`; never an edit to existing source or config, and never a path you chose yourself. If you were invoked directly, or no path was named for you, ask as above.
+5. **Write within the agreed scope:**
+   - Once the user has approved the task or its design, write the files without asking again for each one
+   - Stop and ask before going beyond the agreed scope, changing a validated design decision, or starting the next phase
+   - List the files you created or changed when you report back
 
 6. **Offer next steps:**
    - "Shall I hand the event spec to the programmer who instruments it?"

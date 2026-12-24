@@ -9,7 +9,7 @@ const COLORS: Dictionary = {
 	AircraftHealth.State.DESTROYED: Color(0.9, 0.15, 0.1),
 }
 
-const CORNER: int = 10
+const CORNER: int = 14
 const BACK_COLOR := Color(0.04, 0.08, 0.14, 0.72)
 
 var _fill := StyleBoxFlat.new()
@@ -17,10 +17,11 @@ var _back := StyleBoxFlat.new()
 
 
 func bind(health: AircraftHealth) -> void:
-	max_value = health.profile.max_resistance
 	show_percentage = false
-	_fill.set_corner_radius_all(CORNER)
-	_back.set_corner_radius_all(CORNER)
+	for style: StyleBoxFlat in [_fill, _back]:
+		style.corner_detail = 1
+		style.corner_radius_top_left = CORNER
+		style.corner_radius_bottom_right = CORNER
 	_back.bg_color = BACK_COLOR
 	_back.set_border_width_all(2)
 	_back.border_color = Color(1, 1, 1, 0.35)
@@ -30,5 +31,11 @@ func bind(health: AircraftHealth) -> void:
 	health.state_changed.connect(func(_p: AircraftHealth.State, c: AircraftHealth.State) -> void:
 		value = health.resistance
 		_fill.bg_color = COLORS[c])
+	refresh(health)
+
+
+## Relit la résistance maximale : elle dépend de l'avion et de son blindage.
+func refresh(health: AircraftHealth) -> void:
+	max_value = health.profile.max_resistance
 	value = health.resistance
 	_fill.bg_color = COLORS[health.state]

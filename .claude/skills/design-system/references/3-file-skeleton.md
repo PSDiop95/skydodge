@@ -106,11 +106,8 @@ Use the template structure from `.claude/docs/templates/game-design-document.md`
 [To be designed]
 ```
 
-Ask: "May I create the skeleton file at `design/gdd/[system-name].md`?"
-
-If the user declines: Stop with the following message:
-> "Verdict: **BLOCKED** — skeleton creation declined. The design session cannot proceed without the skeleton file, as all subsequent phases use it as the base. Re-run `/design-system [system]` when ready to create the file."
-Do not proceed to Section A.
+Create the skeleton file at `design/gdd/[system-name].md`, without a separate permission
+question. If the file already exists, never replace it with the skeleton.
 
 After writing, update `production/session-state/active.md`:
 - Use Glob to check if the file exists.

@@ -278,9 +278,9 @@ Your systems: <system>`, and the list is shown under three headings in order,
 `Core`, `Every system thin` and `Deepen, one system at a time`, with one line under
 the last: "Each deepen story starts with `/design-system <system>` when that system
 has no design doc yet." Then
-ask: "May I write these [N] stories to `production/epics/[epic-slug]/`, and
-[create | update] `production/epics/[epic-slug]/EPIC.md` and update
-`production/epics/index.md`?" Options: Yes, write all [N] / Not yet, I want to
+ask: "Are these the [N] stories you want?" and say the yes writes them to
+`production/epics/[epic-slug]/`, [creates | updates] `EPIC.md` there and updates
+`production/epics/index.md`. Options: Yes, write all [N] / I want to
 adjust first; an adjustment can change any estimate. Name every file Phase 7 touches: *create* `EPIC.md` only when it
 does not exist, and leave `index.md` out when it does not exist. Write nothing
 before the yes.
@@ -374,5 +374,5 @@ Index: [production/epics/index.md updated | Epics index not updated: production/
 Next step: [/dev-story [first-story-path] | /story-readiness [first-story-path]]
 ```
 
-When the user declines the write: `Verdict: BLOCKED — user declined. No story
+When the user turns the stories down: `Verdict: BLOCKED — user declined. No story
 files written.`

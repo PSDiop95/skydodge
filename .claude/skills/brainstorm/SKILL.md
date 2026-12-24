@@ -85,9 +85,9 @@ of starting over; its In your words section is never rewritten, only added to.
 
    Mark each field the user did not give *(guessed)*, or *(provisional)* when they said "you
    pick". **Keep** stays empty: it fills after they play.
-3. **Show the filled brief in full.** Then ask, as its own question: "Brief is ready. May I write it
-   to `design/game-brief.md`?" `Yes — write it` / `Revise a field first`. Write only on an explicit
-   yes to this question; agreeing to a cut or saying "go on" is not a yes to the write. On a
+3. **Show the filled brief in full.** Then ask, as its own question: "Is this the game you want
+   to make?" `Yes — write it` / `Revise a field first`. Write only on an explicit
+   yes to this question; agreeing to a cut or saying "go on" is not a yes to the brief. On a
    revision, change the named field, show it before and after, and ask again. Then write
    `design/game-brief.md`, creating folders as needed. Never write `design/gdd/game-concept.md`
    at this tier.

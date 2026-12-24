@@ -24,8 +24,6 @@ Context  ->  Questions  ->  Options  ->  Decision  ->  Draft  ->  Approval  ->  
    - "Does this capture the [section name] correctly?"
    - Options: "Yes — write it to the file", "Small changes needed (describe below)", "Major rethink needed"
    Do not proceed to step 7 until the user selects "Yes".
-7. **Write**: Use `AskUserQuestion`: "May I write the [section name] section to `[filepath]`?"
-   - Options: "Yes, write it", "Wait — one more change"
-   Once confirmed, use `Edit` to replace the `[To be designed]` placeholder with approved content.
+7. **Write**: that yes covers the write; do not ask again. Use `Edit` to replace the `[To be designed]` placeholder with approved content.
 
 After writing each section, update `production/session-state/active.md`.

@@ -14,6 +14,7 @@ var status: Status = Status.ACTIVE
 var time: float = 0.0
 var distance: float = 0.0
 var missiles_avoided: int = 0
+var stage: int = 0
 
 
 func _init(definition: MissionDefinition) -> void:
@@ -26,6 +27,7 @@ func reset() -> void:
 	time = 0.0
 	distance = 0.0
 	missiles_avoided = 0
+	stage = 0
 
 
 ## Totaux courants de la partie (valeurs absolues, pas des incréments).
@@ -50,7 +52,15 @@ func fail() -> void:
 		_set_status(Status.FAILED)
 
 
+func advance_operation(expected_stage: int) -> void:
+	if mission.is_operation() and status == Status.ACTIVE and stage == expected_stage:
+		stage += 1
+		_evaluate()
+
+
 func current_value() -> float:
+	if mission.is_operation():
+		return float(stage)
 	match mission.objective:
 		MissionDefinition.Objective.SURVIVE_TIME:
 			return time

@@ -68,6 +68,11 @@ func step(delta: float) -> void:
 	energy = minf(energy + profile.regen_rate * delta, profile.max_energy)
 
 
+## Énergie offerte par un signal intercepté.
+func refill(amount: float) -> void:
+	energy = minf(energy + amount, profile.max_energy)
+
+
 func ratio() -> float:
 	return energy / profile.max_energy
 

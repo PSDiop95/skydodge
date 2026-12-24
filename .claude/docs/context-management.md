@@ -74,8 +74,8 @@ After any disruption (compaction, crash, `/clear`), read the state file first.
 
 When creating multi-section documents (design docs, architecture docs, lore entries):
 
-1. Ask to create the file ("May I create [path] with the section skeleton?"), then
-   create it with every section header and empty bodies
+1. Create the file with every section header and empty bodies, unless it already
+   exists: the request for the document covers its skeleton
 2. Discuss and draft one section at a time in conversation
 3. Write each section to the file as soon as it's approved (a skill that writes
    once at the end, such as `/create-architecture`, records approved sections in

@@ -12,7 +12,7 @@ var _phase_offset: float = 0.0
 func _ready() -> void:
 	super._ready()
 	var visual: Node3D = _make_visual_root()
-	ThreatVisuals.build_drone(visual)
+	visual.add_child(preload("res://assets/recon/sentinel.glb").instantiate())
 	var engine: Node3D = EngineEffectScript.new()
 	engine.name = &"EngineEffect"
 	engine.set(&"color", Color(0.3, 0.8, 1.0))

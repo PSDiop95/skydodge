@@ -53,10 +53,8 @@ header, where the Phase 7 template shows them.
 
 ### RTM Output (rtm mode only)
 
-For `rtm` mode, use `AskUserQuestion`:
-- "May I write the full Requirements Traceability Matrix?"
-  - [A] Yes — write to `docs/architecture/requirements-traceability.md`
-  - [B] Not yet — show me the full RTM data first, then ask again
+In `rtm` mode, write the full Requirements Traceability Matrix to
+`docs/architecture/requirements-traceability.md`, without a separate permission question.
 
 RTM file format:
 
@@ -116,10 +114,7 @@ Requirements where the full chain is broken, prioritised by layer:
 
 ### TR Registry Update
 
-Also ask: "May I update `docs/architecture/tr-registry.yaml` with new requirement
-IDs from this review?"
-
-If yes, read the current `docs/architecture/tr-registry.yaml` again first:
+Option [A] above covers this update; ask nothing more. Read the current `docs/architecture/tr-registry.yaml` again first:
 the review read it at the start, and another skill or session may have changed
 it since. Build the update from that fresh read, never from the earlier copy,
 and keep every entry already in it. Then:

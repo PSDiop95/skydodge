@@ -183,3 +183,107 @@ Ajouts mesurés : explosions en 3 couches, écume au ras de l'eau, préchauffage
 
 **Session 2** (150 s, sans piqué, `session7.txt`, parties de 49 et 67 s) : 58–60 fps en début de partie ; **42–52 fps en fin de partie** avec ~100 draw calls (menaces nombreuses, chacune en plusieurs meshes + traînée + repère). Avant ces ajouts : 40–45 fps au même moment → pas de régression, mais non résolu. Le liseré plein écran n'était pas la cause principale. Écran de résultats à 53–55 fps (60 auparavant), cause non identifiée.
 → Phase 8 : fusionner les meshes des menaces (1 draw call par menace), mesurer le coût CPU des traînées.
+
+## Méridien — Spectre sur Samsung Galaxy A23
+
+Godot 4.7.2 debug, Adreno 610, Vulkan Mobile, écran 2408 × 1080, échelle 3D 0,75. Les PNG restent à 768 × 432. Tests automatisés dans un paquet séparé. La copie de référence et la copie optimisée ont le même pilote. Seuls les scripts de capture, d’optique nocturne et du compteur FPS diffèrent dans le jeu. Voir [protocole](../tests/mobile/README.md) et [données par passage](spectre_android.csv).
+
+Cinq passages par version dans chaque paire. Les FPS sont le nombre total de trames divisé par le temps réel cumulé. Le pic est la trame la plus lente d’un passage. Durée des fenêtres en secondes dans l’ordre du tableau — 2,8 / 0,4 / 4,6 / 0,7 / 1,4 / 0,9. L’initialisation est mesurée à part. La position est imposée pour l’extraction. Les coûts d’archivage incluent donc aussi le retour au centre, les récompenses et la transition de résultats.
+
+### Sans sondage mémoire pendant le vol
+
+Version optimisée testée en premier, puis référence. C’est le protocole privilégié pour le temps d’image.
+
+| Phase | FPS avant → après | Médiane des pics en ms | Maximum en ms |
+|---|---:|---:|---:|
+| Nuit | 59,5 → 59,5 | 18,3 → 18,1 | 60,5 → 64,4 |
+| Activation IR | 52,9 → 59,8 | 17,9 → 18,4 | 100,2 → 19,4 |
+| IR et zoom | 59,6 → 59,7 | 18,4 → 18,7 | 61,7 → 59,3 |
+| Déclenchement photo | 55,6 → 57,9 | 51,8 → 29,3 | 82,0 → 32,3 |
+| Retour | 59,9 → 59,9 | 18,1 → 18,0 | 19,9 → 18,4 |
+| Archive et résultats | 45,2 → 57,7 | 156,8 → 36,5 | 162,4 → 40,5 |
+
+### Avec relevés de mémoire pendant le vol
+
+Référence puis version optimisée. Le dernier échantillon PSS passe de 409,6 à 398,1 Mio. La température de batterie évolue de 29,3 à 30,1 °C entre le début et la fin de cette paire. Les sondages et les caches peuvent affecter les mesures. Il ne s’agit pas d’un test de fuite de longue durée.
+
+| Phase | FPS avant → après | Médiane des pics en ms | Maximum en ms |
+|---|---:|---:|---:|
+| Nuit | 59,5 → 58,1 | 18,3 → 56,3 | 44,5 → 62,4 |
+| Activation IR | 57,0 → 59,8 | 17,9 → 18,2 | 87,9 → 18,3 |
+| IR et zoom | 59,1 → 59,0 | 60,9 → 61,4 | 68,0 → 68,5 |
+| Déclenchement photo | 55,9 → 57,6 | 52,7 → 32,4 | 75,3 → 36,8 |
+| Retour | 59,4 → 59,8 | 18,8 → 17,9 | 54,1 → 19,0 |
+| Archive et résultats | 43,9 → 54,1 | 155,1 → 34,6 | 162,0 → 42,2 |
+
+### Interprétation
+
+Le shader IR est préparé sous le fondu initial. Le transfert GPU est asynchrone sur les textures RGBA8 compatibles et conserve la lecture standard en secours. La compression PNG est anticipée sur un travailleur pendant le retour. Le fichier est écrit uniquement après extraction. Le texte du compteur est actualisé lorsque la valeur change.
+
+Les gains les plus nets portent sur les pics du déclenchement et du débriefing. Le vol de nuit reste proche de 60 FPS en moyenne sans sondage, avec des pointes ponctuelles au-dessus de 33,3 ms. Le préchauffage déplace du travail au lancement, dont une trame de plus de 1,3 s dans le banc optimisé. Les fenêtres ne mesurent pas une partie prolongée sous forte charge de menaces. Les deux versions ont réussi chaque archivage. Le PNG thermique optimisé a été relu depuis le téléphone.
+
+## Endurance nocturne du 23 décembre 2026
+
+Samsung SM-A235F, Adreno 610, Godot 4.7.2 debug Vulkan Mobile. Le banc Android isolé alterne cinq Spectre et cinq Minuit, avec rapprochement et extraction imposés. Chaque groupe de cinq comporte un chargement depuis le hangar et quatre reprises. Le protocole figure dans [tests/mobile](../tests/mobile/README.md). Les durées sont mesurées entre signaux de trame Godot. Les maxima de chargement indiquent la pire interruption observée dans cette fenêtre, sans mesurer le temps jusqu’à la prise de contrôle. Une seule installation à froid par variante limite la précision de la comparaison.
+
+- [Référence](long0-android.csv) sur dix missions en 161,7 s. Le vol atteint 58,10 FPS. Le maximum atteint 3 472,54 ms au premier chargement et 88,05 ms à la bascule IR.
+- [Endurance](long1-android.csv) avec cache de ressources, écran de transition, hangar allégé et préchauffage par copies des maillages. Les 60 missions ont abouti en 936,2 s avec 30 photos sauvegardées et 30 frappes. Sur 42 730 trames en vol, 147 dépassent 33,33 ms et trois dépassent 50 ms, toutes à la première activation IR. Moyennes de 59,19 FPS en vol, 59,80 de nuit, 59,62 en IR et 57,81 pendant la photo. Premier chargement à 2 694 ms, bascule IR à 92,77 ms. Les dix premières missions atteignent 59,20 FPS et les dix dernières 59,27 FPS. La mémoire statique Godot au retour au hangar passe de 65 381 à 65 501 Kio. PSS finale de 379 959 Kio et batterie à 33,8 °C. Ce relevé ponctuel ne suffit pas à exclure une fuite native.
+- [Essai avec précompilation à l’export](long2-android.csv) sur dix missions. Pic de chargement de 2 705 ms et bascule IR à 89,79 ms. Option écartée en raison du faible gain et des 1,6 Mo supplémentaires.
+- [Version retenue](long3-android.csv) sur dix missions en 161,05 s. La vue thermique réelle est préparée sous le cache de transition puis restaurée avant affichage. Les dix missions ont réussi. Le vol passe de 58,10 à 59,51 FPS et de 68 à 8 trames au-dessus de 33,33 ms. Les deux interruptions au-dessus de 50 ms en vol surviennent au début de la première mission (maximum 88,38 ms). Les dix bascules IR restent sous 18,76 ms et le vol IR atteint 59,74 FPS. Pic du premier chargement à 2 819 ms, second à 200 ms. La première entrée au hangar passe de 519 à 427 ms. Le pic au menu initial augmente de 109 à 315 ms et celui des cinq photos de 33 à 46 ms. PSS finale de 403 764 Kio contre 384 948 Kio en référence. Batterie à 34,2 °C. Refaire une série longue sur cette dernière variante avant de conclure sur la mémoire.
+
+Les 16 suites totalisent 985 vérifications réussies et 105 scripts chargés. Le jeu standard skydodge_endurance.apk a été contrôlé, installé en mise à jour et lancé à froid. Le banc isolé a été désinstallé.
+
+## Chargement et cliché, contrôle prolongé sur Galaxy A23
+
+La création des nœuds précède désormais leur entrée dans la scène d’une trame. Le rendu initial précède le préchauffage des menaces. Le zoom prépare une caméra et un tampon de 768 × 432 désactivé entre les clichés. Le tampon appartient à la mission et est réutilisé sur les reprises. Sans zoom, la préparation se fait à la demande.
+
+### Série instrumentée
+
+[Mesures mémoire](long4-memory.csv) et [trames brutes de la série incomplète](long4-incomplete.csv). Dans les mesures mémoire, time est le dernier horodatage connu du banc en ms avant dumpsys. Les numéros de passage commencent à zéro. Sur 936,08 s et 60 tentatives, 30 photos enregistrées et 29 frappes confirmées. Le passage 49 a fini sans résultat de mission. La vérification automatique a rejeté la série. Le pilote à délai fixe n’attendait pas la confirmation du verrouillage et a tenté un retour prématuré au hangar. La cause précise de cette frappe manquée reste indéterminée.
+
+Les 42 relevés dumpsys meminfo donnent des médianes PSS par dix tentatives de 380,76 / 379,99 / 375,38 / 372,38 / 371,13 / 375,08 Mio. PSS au dernier retour de 369 562 Kio et RSS de 426 572 Kio. La mémoire statique Godot au hangar passe de 65 374 à 65 529 Kio. Aucune croissance continue détectée dans cette fenêtre. Les phases échantillonnées varient et la PSS inclut des pages partagées. La batterie termine à 32,7 °C. Les sondages sont susceptibles de perturber le rythme des images (31 trames de plus de 50 ms en vol). Le pic de la fenêtre photo atteint 37,02 ms.
+
+### Contrôle sans sondages mémoire en vol
+
+[60 missions vérifiées](long6-android.csv) en 936,35 s après réinstallation du banc. Le pilote attend le verrouillage jusqu’à 750 ms supplémentaires et s’arrête si le résultat manque. Les 30 clichés et les 30 frappes ont été confirmés. Sur 42 845 trames en vol à 59,35 FPS, 208 dépassent 33,33 ms dont 178 dans les dix premières missions. Une seule dépasse 50 ms (58,55 ms). Les mesures répétées de mémoire peuvent expliquer une partie des pics de la première série. Les différences entre lancements empêchent d’en attribuer la totalité au sondage.
+
+Le pic du premier chargement atteint 2 721,58 ms contre 2 483,22 ms avec sondages et 2 818,53 ms précédemment. Le second atteint 179,71 ms. Le briefing présente encore un pic de 300,51 ms. Les 30 fenêtres photo atteignent 57,34 FPS et un maximum de 35,04 ms contre 45,96 ms sur cinq photos auparavant. Nuit à 59,45 FPS et IR à 59,48 FPS. La bascule IR culmine à 34,82 ms contre 18,75 ms sur la série précédente, plus courte.
+
+Mémoire statique au hangar de 65 380 à 65 495 Kio. PSS finale de 344 470 Kio, RSS de 292 188 Kio et Swap PSS de 107 752 Kio. Le recours à la mémoire d’échange empêche d’interpréter la baisse de RSS comme une économie garantie. Batterie à 33,6 °C. Mesure réalisée sur une succession de missions courtes, sans validation de la charge maximale en survie.
+
+## V2 espionnage, 24 décembre 2026
+
+Samsung SM-A235F, banc `python tests/mobile/prepare.py --v2` (paquet isolé, fenêtres de 6 s en vol, une série par variante). Relevés bruts : [avant](v2-avant-android.txt), interrompu avant Ombre, et [après](v2-apres-android.txt).
+
+| Fenêtre | Avant (FPS) | Après (FPS) | p95 après (ms) |
+|---|---|---|---|
+| Hangar | 18,3 | 52,2 | 33,7 |
+| Survie | 56,9 | 57,5 | 19,9 |
+| Prisme | 41,8 | 49,4 | 34,3 |
+| Sillage | 44,9 | 54,2 | 32,7 |
+| Éclipse | 39,2 | 39,7 | 35,4 |
+| Murmure | 47,7 | 51,4 | 33,4 |
+| Ombre | non mesuré | 56,0 | 29,0 |
+| Spectre | non mesuré | 45,2 | 34,9 |
+| Minuit | non mesuré | 36,7 | 38,2 |
+| Zénith | non mesuré | 42,4 | 35,1 |
+
+Corrections : décor du hangar éclairé par sommet, lumière ponctuelle et reflets du ciel retirés ; balayage radar calculé par sommet. L'objectif de 60 FPS n'est PAS atteint dans les opérations. Coûts isolés sur Prisme (40,6 FPS) : sans océan 58,0, sans radar 50,5, sans nappes 46,2. Une seule série courte par variante : écarts de quelques FPS non significatifs.
+
+### Seconde passe, même jour
+
+[Relevé final](v2-final-android.txt), même banc et même appareil, une série de 6 s par chapitre.
+
+| Vol | Première passe (FPS) | Final (FPS) | p95 final (ms) |
+|---|---|---|---|
+| Survie | 57,5 | 58,4 | 18,5 |
+| Prisme | 49,4 | 59,0 | 17,6 |
+| Sillage | 54,2 | 58,9 | 17,7 |
+| Éclipse | 39,7 | 59,0 | 17,6 |
+| Murmure | 51,4 | 59,2 | 17,7 |
+| Ombre | 56,0 | 57,9 | 20,4 |
+| Spectre | 45,2 | 56,5 | 19,3 |
+| Minuit | 36,7 | 58,9 | 17,7 |
+| Zénith | 42,4 | 58,2 | 18,9 |
+
+Nappes radar réduites à leurs lignes (alpha par sommet), rideaux raccourcis, mipmaps sur le bruit de l'océan, échelle 3D de 0,65 au lieu de 0,75 en opération sur mobile. Restent trois images au-delà de 50 ms sur Spectre (maximum 108,5 ms, activation IR probable) et le hangar à 52,9 FPS. Pas de série longue : chauffe et mémoire prolongée non mesurées sur la V2.

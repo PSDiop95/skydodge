@@ -21,6 +21,8 @@ signal impact_avoided(source: Node)
 
 var resistance: float = 0.0
 var state: State = State.NORMAL
+## Partie gagnée ou échue : plus aucun dégât pendant la scène de fin.
+var sealed := false
 
 var _hurtbox: Area3D
 var _dodge: DodgeController
@@ -42,6 +44,7 @@ func _ready() -> void:
 ## Remet l'avion à pleine résistance (début de partie, réapparition de test).
 func reset() -> void:
 	resistance = profile.max_resistance
+	sealed = false
 	# Menaces protégées d'une partie précédente (pool réutilisé) : oubliées.
 	_shielded.clear()
 	_set_state(State.NORMAL)
@@ -93,7 +96,7 @@ func ratio() -> float:
 
 ## Applique des dégâts. Retourne les dégâts réellement appliqués (0 si détruit).
 func apply_damage(amount: float, source: Node = null) -> float:
-	if state == State.DESTROYED or amount <= 0.0:
+	if state == State.DESTROYED or sealed or amount <= 0.0:
 		return 0.0
 	var applied: float = minf(amount, resistance)
 	resistance -= applied

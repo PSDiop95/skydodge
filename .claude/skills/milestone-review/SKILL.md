@@ -237,11 +237,9 @@ Do not issue a GO against an OFF TRACK verdict; issue CONDITIONAL GO only if the
 
 Present the review to the user.
 
-Ask: "May I write this to `production/milestones/[milestone-name]-review.md`?"
+Write this to `production/milestones/[milestone-name]-review.md`.
 
-If yes, write the file, creating the directory if needed. Verdict: **COMPLETE** — milestone review saved.
-
-If no, stop here. Verdict: **BLOCKED** — user declined write.
+Create the directory if needed, and name the file in your reply. Verdict: **COMPLETE** — milestone review saved.
 
 ---
 

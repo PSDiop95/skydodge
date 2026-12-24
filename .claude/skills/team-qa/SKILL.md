@@ -91,7 +91,7 @@ Use the `Agent` tool to spawn each team member as a subagent:
 
 **End every agent prompt with a return contract:** "Write your full output to `[path]` — that named path is your write authorisation under the bounded exception below, so write it without a separate approval prompt. Return **only** (1) the path written, (2) a ≤5-bullet summary of decisions, (3) any BLOCKED/CONCERNS items, one line each. Do not restate the documents you read." Without it, an agent returns everything it read back into this session.
 
-> **Why this does not violate the Collaboration Protocol.** `CLAUDE.md` requires an agent to ask "May I write this to [filepath]?" before Write/Edit. A subagent spawned here writes **without** asking, and that is a deliberate, bounded exception rather than an oversight — the same call already made for `consistency-check` appending to `active.md`. The exception holds only when all three are true: (1) the path is one **you** named in the prompt, so the user approved the destination when they approved the phase; (2) it is a new artifact under `production/`, `docs/` or `tests/`, never an edit to existing source or config; (3) the phase that produced it is a phase gate as defined above — one the pipeline lists as ending in an `AskUserQuestion` before it advances, whatever the automation mode. Outside those three, the agent must ask. **Do not "fix" this by asking per subagent** — a prompt per agent per phase makes an orchestrator unusable, which is why the exception exists.
+> **Why this does not violate the Collaboration Protocol.** Once the user has approved the scope, files inside it are written without a question for each one. For a subagent spawned here, that approval (the **bounded exception**) holds only when all three are true: (1) the path is one **you** named in the prompt, so the user approved the destination when they approved the phase; (2) it is a new artifact under `production/`, `docs/` or `tests/`, never an edit to existing source or config; (3) the phase that produced it is a phase gate as defined above — one the pipeline lists as ending in an `AskUserQuestion` before it advances, whatever the automation mode. Outside those three, the agent must ask. **Do not "fix" this by asking per subagent** — a prompt per agent per phase makes an orchestrator unusable, which is why the exception exists.
 
 At `team.size: studio`, Phase 4 spawns one qa-tester per story, in parallel; below that, one spawn covers the whole group.
 
@@ -166,9 +166,7 @@ The test plan should cover:
 - **Entry Criteria**: what must be true before QA can begin. Always include: (1) Smoke check PASS or PASS WITH WARNINGS report exists at `production/qa/smoke-*.md`, (2) build is stable (no crashes on launch), (3) at sprint scope, all Must Have stories are `in-progress`, `review` or `done` in `production/sprint-status.yaml`; at `feature:` scope, every in-scope story file's Status is In Progress, In Review or Complete. Add any sprint-specific criteria beyond these.
 - **Exit Criteria**: what constitutes a completed QA cycle (all stories PASS or FAIL with bugs filed)
 
-Ask: "May I write the QA plan to `production/qa/qa-plan-[sprint]-[date].md`?"
-
-Write only after receiving approval.
+Show the QA plan, then write it to `production/qa/qa-plan-[sprint]-[date].md`.
 
 ### Phase 4: Test Case Writing (qa-tester)
 
@@ -236,9 +234,7 @@ evidence: ask the tester to save one of each screen or effect the story touched
 under `production/qa/evidence/[story-slug]/`, and confirm it is on disk —
 `/story-done` checks for a retained image, not just the write-up. A UI story is
 closed by those screenshots; a Visual/Feel story also needs the lead sign-off.
-Then ask "May I write the evidence for [story titles] to
-`production/qa/evidence/`?", once per story group, and write the evidence
-artifact `production/qa/evidence/[story-slug]-evidence.md` from
+Then write the evidence artifact `production/qa/evidence/[story-slug]-evidence.md` from
 `.claude/docs/templates/test-evidence.md`, carrying the sign-off table intact and
 referencing the screenshots. If no screenshot was saved, name that story in the
 Phase 5 summary as missing its retained evidence rather than writing a doc that
@@ -347,9 +343,7 @@ Next step guidance by verdict:
 - APPROVED WITH CONDITIONS: "Resolve conditions before advancing. S3/S4 bugs may be deferred to polish."
 - NOT APPROVED: "Resolve S1/S2 bugs and re-run `/team-qa` or targeted manual QA before advancing."
 
-Ask: "May I write this QA sign-off report to `production/qa/qa-signoff-[sprint]-[date].md`?"
-
-Write only after receiving approval.
+Write this QA sign-off report to `production/qa/qa-signoff-[sprint]-[date].md`.
 
 ## Error Recovery Protocol
 

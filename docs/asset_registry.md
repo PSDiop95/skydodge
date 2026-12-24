@@ -12,3 +12,29 @@ Notes : aucune livrée, logo ou marque réelle dans ces assets. Polyfork n'étai
 
 | UI-SHD-02 | canvas_ui_screen_damage | Shader (liseré de dégâts) | Écrit (Claude Code) | Projet | 2026-12-13 | .gdshader | — | 0 | 1 quad, ~6 ALU/pixel | `assets/ui/canvas_ui_screen_damage.gdshader` | Validé (tests + SM-A235F) |
 | ENV-CFG-01 | wind_ocean | Ressource (vent) | Écrit (Claude Code) | Projet | 2026-12-13 | .tres | — | — | — | `resources/environment/wind_ocean.tres` | Validé (tests) |
+## Opérations de reconnaissance
+
+| Élément | Source | Usage |
+|---|---|---|
+| Archipel au crépuscule | Illustration originale générée avec ImageGen, `assets/ui/archipel.png` | Menu, sans texte incorporé |
+| Emblème de vol | Dessin vectoriel du projet, `assets/ui/flight_icon.svg` | Icône Godot et Android |
+| Avion Falcon | `assets/recon/falcon.glb` • 684 triangles | Hangar et vol |
+| Drone Sentinel | `assets/recon/sentinel.glb` • 184 triangles | Menaces |
+| Observatoire | `assets/recon/observatory.glb` • 724 triangles | Superstructure destructible |
+| Annexes | `assets/recon/outpost.glb` • 264 triangles | Socle côtier permanent |
+| Pont et avions embarqués | `assets/recon/flight_deck.glb` • 920 triangles | Complément du porte-avions existant |
+
+Les cinq GLB sont des créations procédurales du projet, sans texture tierce. Blender MCP a lancé le script source `art_work/blender/operations.py` en instance isolée. La scène est conservée dans `art_work/blender/operations.blend`.
+
+## Méridien
+
+- Cartographie et animation du briefing produites par les primitives de dessin Godot dans `scripts/ui/intel_desk.gd`. Les points reprennent OceanLayout.
+- Palette nocturne et signatures infrarouges originales dans `scripts/environment/night_optics.gd` et `assets/environments/ocean/spatial_env_thermal.gdshader`. Les modèles existants sont réutilisés.
+- Les PNG sont créés en jeu sur l’appareil et ne font pas partie des ressources distribuées.
+
+## V2 : créations originales
+
+- `assets/fleet/*.glb` : raptor, rafale, blackbird, corbeau, bouée, signal, hangar. Source procédurale `art_work/blender/v2_kit.py`. Ni logo ni cocarde.
+- Sons et musiques V2 (`radio`, `signal`, `shutter`, `near_miss`, `exposed`, `detected`, `lock`, `medal`, `thunder`, `sonic`, `menu_v2`, `stealth_loop`, `danger_loop`) : synthèse par `art_work/audio_v2.py`.
+- Shaders `assets/effects/spatial_fx_{radar_sheet,radar_wall,beam}.gdshader` : originaux.
+- À vérifier avant une sortie commerciale : usage des noms F-16, F-22, Rafale et SR-71.

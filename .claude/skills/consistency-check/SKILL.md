@@ -281,17 +281,13 @@ current `design/registry/entities.yaml`, find the entry in its section, and
 anchor the Edit on the entry's current text, never on what Phase 1 saw. Append
 a new entry after the last existing entry of its section.
 
-If stale registry entries were found, ask:
-> "May I update `design/registry/entities.yaml` to fix the [N] stale entries?"
-
-For each stale entry:
+If stale registry entries were found, fix them in `design/registry/entities.yaml` and list them in the reply. For each stale entry:
 - Update the `value` / attribute field
 - Set `revised:` to today's date
 - Add a YAML comment with the old value: `# was: [old_value] before [date]`
 
-If new entries were found in GDDs that are not in the registry, ask:
-> "Found [N] entities/items mentioned in GDDs that aren't in the registry yet.
-> May I add them to `design/registry/entities.yaml`?"
+If new entries were found in GDDs that are not in the registry, add them to
+`design/registry/entities.yaml` and list them in the reply.
 
 Only add entries that appear in more than one GDD (true cross-system facts).
 
@@ -311,9 +307,8 @@ If conflicts remain unresolved: Verdict: **BLOCKED** — [N] conflicts need manu
 ### 6b: Append to Reflexion Log
 
 If any 🔴 CONFLICT entries were found (regardless of whether they were resolved),
-ask: "May I append [N] entries to `docs/consistency-failures.md` (creating it if
-absent)?" On yes, append an entry for each conflict; on no, say the conflicts
-were not logged.
+append an entry for each conflict to `docs/consistency-failures.md` (create it if
+absent).
 
 ```markdown
 ### [YYYY-MM-DD] — /consistency-check — 🔴 CONFLICT
@@ -337,7 +332,7 @@ If `docs/consistency-failures.md` does not exist, create it with this header bef
 |------|-------|-------|---------------|--------|
 ```
 
-Then append the new conflict entries. Never skip logging on your own — a missing file is not a reason to lose conflict history; only the user's "no" is.
+Then append the new conflict entries. Never skip logging — a missing file is not a reason to lose conflict history.
 
 ---
 

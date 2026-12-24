@@ -136,7 +136,7 @@ handoff widget is skipped.
    architecture; be clear about which do
 4. **Don't make design decisions** — flag contradictions and options, but never
    unilaterally decide which GDD is "right"
-5. **Ask before writing** — confirm before writing the report or updating the
-   systems index
+5. **Ask before changing a status** — write the report directly, and confirm before
+   updating the systems index
 6. **Be specific** — every issue must cite the exact GDD, section, and text
    involved; no vague warnings

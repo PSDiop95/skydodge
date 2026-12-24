@@ -391,9 +391,7 @@ At `workflow: standard` and `full`, the Polish → Release gate requires this re
 
 Present the report summary (executive summary + CRITICAL/HIGH findings only) in conversation.
 
-Ask: "May I write the full security audit report to `production/security/security-audit-[date]-[scope].md`?"
-
-Write only after approval.
+Write the full security audit report to `production/security/security-audit-[date]-[scope].md`.
 
 ---
 

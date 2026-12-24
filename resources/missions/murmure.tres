@@ -1,0 +1,28 @@
+[gd_resource type="Resource" script_class="MissionDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/missions/mission_definition.gd" id="1_m"]
+
+[resource]
+script = ExtResource("1_m")
+id = &"murmure"
+display_name = "MURMURE  /  ÉCOUTE"
+objective = 5
+target = 2.0
+difficulty = 1
+time_limit = 165.0
+track_carrier = true
+action_range = 260.0
+focus_seconds = 14.0
+watch_radius = 640.0
+detection_seconds = 6.5
+signals = 7
+pickets = 1
+sentinels = 2
+mood = &"dusk"
+chapter = 4
+title = "Murmure"
+subject = "La voix du convoi"
+orders = "Le porte-avions émet en continu, à très courte portée. Restez à moins de 260 m pendant 14 secondes au total. Plus vous êtes près, plus l’écoute est rapide."
+report = "La transmission cite un courrier. Il décolle à l’aube avec les codes du réseau Méridien."
+radio_intro = PackedStringArray("Pas de photo cette fois. Nous voulons leur voix.", "Tournez autour du navire, au ras de l’eau. Surveillez les projecteurs.")
+radio_done = "Transmission complète. Ils parlent d’un courrier. Rentrez."

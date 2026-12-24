@@ -146,9 +146,8 @@ the exact fabrication this skill's own header warns about.
 
 ## Phase 4: Generate Profiling Report
 
-**Write the report to `production/polish/[scope]-report-[date].md`**, asking first
-per the Collaboration Protocol: *"May I write this profiling report to
-`production/polish/[scope]-report-[date].md`?"* Create the directory if absent.
+**Write the report to `production/polish/[scope]-report-[date].md`**, without a separate permission
+question. Create the directory if absent, and name the file in the reply.
 
 > **Name the destination — do not just render the template into the
 > conversation.** A profile that lives only in the transcript is gone the moment

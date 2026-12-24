@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="AircraftFlightProfile" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/aircraft/aircraft_flight_profile.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+forward_speed = 42.0
+turn_rate_degrees = 84.0
+pitch_rate_degrees = 66.0
+rate_responsiveness = 7.5
+bank_responsiveness = 6.5

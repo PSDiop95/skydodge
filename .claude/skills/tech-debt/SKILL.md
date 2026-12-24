@@ -71,15 +71,11 @@ including when it is large and the count is genuinely zero.
 
 Present the findings to the user.
 
-Ask: "May I write these findings to `docs/tech-debt-register.md`?"
-
-If yes, update the register, never overwriting it. **Match before appending:** a
+Write these findings to `docs/tech-debt-register.md`: update the register, never overwriting it. **Match before appending:** a
 finding with the same file and the same kind of debt as an existing `Open` entry
 updates that entry instead of adding a duplicate. An existing `Open` entry whose
 pattern is no longer in its file is proposed as `Resolved [date]` — list those and
 include them in the same approval. Verdict: **COMPLETE** — scan findings written to register.
-
-If no, stop here. Verdict: **BLOCKED** — user declined write.
 
 ---
 
@@ -122,12 +118,8 @@ Present the complete new entry to the user.
 file and the same category, show it to the user and ask whether to update that
 entry instead of adding a duplicate.
 
-Ask: "May I append this entry to `docs/tech-debt-register.md`?" (or, on a match,
-"May I update the existing entry instead?")
-
-If yes, append the entry (or update the matched one). Verdict: **COMPLETE** — entry added to register.
-
-If no, stop here. Verdict: **BLOCKED** — user declined write.
+Append this entry to `docs/tech-debt-register.md`, or, on a match, update the existing
+entry instead. Say which you did. Verdict: **COMPLETE** — entry added to register.
 
 ---
 
@@ -147,11 +139,7 @@ Re-sort the register by priority score and recommend which items to include in t
 
 Present the re-prioritized register to the user.
 
-Ask: "May I write the re-prioritized register back to `docs/tech-debt-register.md`?"
-
-If yes, write the updated file. Verdict: **COMPLETE** — register re-prioritized and saved.
-
-If no, stop here. Verdict: **BLOCKED** — user declined write.
+Write the re-prioritized register back to `docs/tech-debt-register.md`. Verdict: **COMPLETE** — register re-prioritized and saved.
 
 ---
 

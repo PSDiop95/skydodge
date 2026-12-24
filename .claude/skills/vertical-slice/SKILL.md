@@ -105,8 +105,8 @@ Define in bullet points:
 - Specific, measurable success criteria for the validation question
 - Hard time limit: [X] days. If exceeded, scope was wrong — stop and reassess.
 
-Ask the user to confirm scope before building. Name the checkpoint file in that
-confirmation: "May I record this plan in `production/session-state/active.md`?"
+Ask the user to confirm scope before building. Say that the plan
+will be recorded in `production/session-state/active.md`.
 
 Once confirmed, write a session checkpoint to `production/session-state/active.md`
 (create `production/session-state/` if it does not exist). Include: concept name,
@@ -119,10 +119,8 @@ multi-week Engine builds will span many sessions.
 
 ## Phase 4: Implement
 
-Ask: "May I create the vertical slice directory at
-`prototypes/[concept-name]-vertical-slice/` and begin implementation?"
-
-If yes, create the directory. Every file must begin with:
+The confirmed scope is the go-ahead: create the vertical slice directory at
+`prototypes/[concept-name]-vertical-slice/` and begin. Every file must begin with:
 
 ```
 [comment] VERTICAL SLICE - NOT FOR PRODUCTION
@@ -278,11 +276,7 @@ the most honest production rate data you will ever have. Replace all placeholder
 text with real observations. The recommendation carries the Phase 5 verdict,
 NOT ASSESSED included, with its reason.
 
-Ask: "May I write this report to
-`prototypes/[concept-name]-vertical-slice/REPORT.md` and add its row to
-`prototypes/index.md`?"
-
-If yes, write the file. Then update `prototypes/index.md` (create if it does not
+Write this report to `prototypes/[concept-name]-vertical-slice/REPORT.md`. Then update `prototypes/index.md` (create if it does not
 exist) — append one row to the vertical slice table: concept name, date, verdict,
 and a link to the REPORT.md. Note whether this was a first-run slice or a re-run
 after a PIVOT. The velocity log in this report is some of the most valuable data in
@@ -320,10 +314,9 @@ CONCERNS or REJECT. Apply it to the recommendation:
   what was missing, then supply it and re-run the gate, or record
   `CD-PLAYTEST: NOT ASSESSED — [input]` in the report.
 
-When the director returned CONCERNS, REJECT or NOT ASSESSED, ask "May I update
-`prototypes/[concept-name]-vertical-slice/REPORT.md` and its
-`prototypes/index.md` row?", then record the director's verdict and reason in
-REPORT.md, and the final recommendation in both if it changed.
+When the director returned CONCERNS, REJECT or NOT ASSESSED, record the director's
+verdict and reason in `prototypes/[concept-name]-vertical-slice/REPORT.md`, and the final
+recommendation there and in its `prototypes/index.md` row if it changed.
 
 ---
 
@@ -359,9 +352,7 @@ two questions (plain text, one at a time):
 1. "What systems or mechanics worked at this quality level and should be preserved in the revised design?"
 2. "What specifically failed — the core loop, the architecture, the pipeline, or the fun?"
 
-Ask: "May I write this to `prototypes/[concept-name]-vertical-slice/PIVOT-NOTE.md`?"
-
-If yes, write the file with: what worked, what failed, the specific systems or
+Write `prototypes/[concept-name]-vertical-slice/PIVOT-NOTE.md` with: what worked, what failed, the specific systems or
 architecture decisions that need revision, and what the next slice should prove
 differently. When `/vertical-slice` is next run after a PIVOT, check the
 `prototypes/` directory for a `PIVOT-NOTE.md` — use it to frame the new validation
@@ -384,7 +375,7 @@ Before abandoning the concept, confirm the verdict is sound:
 If 2+ boxes apply → KILL verdict is sound. If 0–1 apply → one targeted PIVOT may recover the concept.
 
 **Document the kill in `prototypes/GRAVEYARD.md`** (create if it doesn't exist).
-Ask: "May I append this to `prototypes/GRAVEYARD.md`?" If yes, add one entry:
+Add one entry:
 
 ```
 ## [Concept Name] Vertical Slice — YYYY-MM-DD

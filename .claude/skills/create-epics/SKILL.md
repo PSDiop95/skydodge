@@ -179,11 +179,9 @@ Overview, Governing ADRs, GDD Requirements, Definition of Done) and leaves the
 `**Stories**` line and any `## Stories` table as they are: `/create-stories` wrote
 them, and resetting them orphans the stories already there.
 
-**New:** ask "May I write `production/epics/[epic-slug]/EPIC.md` and add its row to
-`production/epics/index.md`[, creating it]?" This is its own ask, one per epic, after
-the Phase 3 yes: that yes approved the epic, not the write. Write only on an explicit
-yes to it. Right
-before writing, run `bash .claude/scripts/write-guard.sh overwrite
+**New:** write `production/epics/[epic-slug]/EPIC.md` and add its row to
+`production/epics/index.md`, creating it if needed. The Phase 3 yes approved the epic; do
+not ask again for the file. Right before writing, run `bash .claude/scripts/write-guard.sh overwrite
 production/epics/[epic-slug]/EPIC.md`. It always prints a `checked` row; an
 `OVERWRITE` row back means the file exists after all, so write nothing and ask the
 update question instead.

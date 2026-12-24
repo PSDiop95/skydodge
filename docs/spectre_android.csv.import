@@ -1,0 +1,19 @@
+[remap]
+
+importer="csv_translation"
+type="Translation"
+uid="uid://dm4rjs0r1gama"
+
+[deps]
+
+files=["res://docs/spectre_android.phase.translation", "res://docs/spectre_android.passage.translation", "res://docs/spectre_android.images.translation", "res://docs/spectre_android.duree.translation", "res://docs/spectre_android.p95.translation", "res://docs/spectre_android.maximum.translation", "res://docs/spectre_android.draw.translation", "res://docs/spectre_android.godot.translation"]
+
+source_file="res://docs/spectre_android.csv"
+dest_files=["res://docs/spectre_android.phase.translation", "res://docs/spectre_android.passage.translation", "res://docs/spectre_android.images.translation", "res://docs/spectre_android.duree.translation", "res://docs/spectre_android.p95.translation", "res://docs/spectre_android.maximum.translation", "res://docs/spectre_android.draw.translation", "res://docs/spectre_android.godot.translation"]
+
+[params]
+
+compress=1
+delimiter=0
+unescape_keys=false
+unescape_translations=true

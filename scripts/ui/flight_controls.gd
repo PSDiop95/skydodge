@@ -6,6 +6,8 @@ extends CanvasLayer
 ## systèmes de survie (lecture seule : l'UI ne modifie jamais leur état).
 
 signal pause_requested
+## Abandon demandé depuis la pause.
+signal quit_requested
 
 @onready var joystick: TouchJoystick = %Joystick
 @onready var pause_button: TouchActionButton = %PauseButton
@@ -23,11 +25,31 @@ var _shown_stock: int = -1
 
 
 func _ready() -> void:
+	perf_label.visible = OS.is_debug_build()
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	pause_button.pressed.connect(pause_requested.emit)
 	GameManager.state_changed.connect(_on_state_changed)
 	pause_overlay.visible = GameManager.current_state == GameManager.State.PAUSED
 	set_process(false)
+	_build_pause_menu()
+
+
+## Menu de pause : reprendre ou abandonner la partie sans récompense.
+func _build_pause_menu() -> void:
+	(pause_overlay.get_node("PauseHint") as Control).hide()
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 28)
+	pause_overlay.add_child(row)
+	row.set_anchors_preset(Control.PRESET_CENTER)
+	row.offset_left = -420
+	row.offset_right = 420
+	row.offset_top = 90
+	row.offset_bottom = 200
+	for entry: Array in [["ABANDONNER", "secondary", quit_requested], ["REPRENDRE", "primary", pause_requested]]:
+		var b := UiKit.button(entry[0], 38, entry[1], 108)
+		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		b.pressed.connect((entry[2] as Signal).emit)
+		row.add_child(b)
 
 
 ## Relie les boutons aux systèmes de survie de l'avion (jauge, stock, cooldown).

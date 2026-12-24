@@ -12,7 +12,7 @@ const _TRANSITIONS: Dictionary = {
 	State.MAIN_MENU: [State.HANGAR, State.PLAYING],
 	State.HANGAR: [State.MAIN_MENU, State.PLAYING],
 	State.PLAYING: [State.PAUSED, State.RESULTS],
-	State.PAUSED: [State.PLAYING, State.MAIN_MENU],
+	State.PAUSED: [State.PLAYING, State.MAIN_MENU, State.HANGAR],
 	State.RESULTS: [State.MAIN_MENU, State.HANGAR, State.PLAYING],
 }
 

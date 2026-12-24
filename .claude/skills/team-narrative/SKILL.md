@@ -121,7 +121,7 @@ cover, so **you** write those after one approval (see "Write the finals"):
 > run to invent one, which defeats it. `/team-qa` Phase 4 carries the same
 > requirement for the same reason.
 
-> **Why this does not violate the Collaboration Protocol.** `CLAUDE.md` requires an agent to ask "May I write this to [filepath]?" before Write/Edit. A subagent spawned here writes **without** asking, and that is a deliberate, bounded exception rather than an oversight — the same call already made for `consistency-check` appending to `active.md`. The exception holds only when all three are true: (1) the path is one **you** named in the prompt, so the user approved the destination when they approved the phase; (2) it is a new artifact under `production/`, `docs/` or `tests/`, never an edit to existing source or config; (3) the phase that produced it is itself gated by an `AskUserQuestion` before the pipeline advances. Outside those three, the agent must ask. **Do not "fix" this by asking per subagent** — a prompt per agent per phase makes an orchestrator unusable, which is why the exception exists.
+> **Why this does not violate the Collaboration Protocol.** Once the user has approved the scope, files inside it are written without a question for each one. For a subagent spawned here, that approval (the **bounded exception**) holds only when all three are true: (1) the path is one **you** named in the prompt, so the user approved the destination when they approved the phase; (2) it is a new artifact under `production/`, `docs/` or `tests/`, never an edit to existing source or config; (3) the phase that produced it is itself gated by an `AskUserQuestion` before the pipeline advances. Outside those three, the agent must ask. **Do not "fix" this by asking per subagent** — a prompt per agent per phase makes an orchestrator unusable, which is why the exception exists.
 
 Launch independent agents in parallel where the pipeline allows it (e.g., Phase 2 agents can run simultaneously).
 
@@ -185,9 +185,9 @@ Delegate in parallel — issue every `Agent` call before waiting for any result:
 - **world-builder**: Finalize canon levels for all new lore entries
 
 ### Write the finals
-You hold every draft. List the final documents from the table above, then ask once
-via `AskUserQuestion` — "May I write these [N] narrative documents to
-`design/narrative/`?" — and write them on approval. The drafts under
+You hold every draft. Show the final documents from the table above, then ask once
+via `AskUserQuestion` whether their content is right. On the yes, write them to
+`design/narrative/`. The drafts under
 `production/narrative/[content-slug]/` stay as the working record.
 
 ## Error Recovery Protocol
@@ -218,8 +218,8 @@ not violate the Collaboration Protocol" — the path is one you named, the artif
 is new under `production/`, `docs/` or `tests/`, and the phase is gated by an
 `AskUserQuestion`. A sub-agent does **not** prompt per write inside those bounds;
 outside them it must ask. The **one exception is the final documents under
-`design/narrative/`**: you hold every draft, so you write those yourself after
-the single "May I write …?" in "Write the finals".
+`design/narrative/`**: you hold every draft, so you write those yourself once the
+user has approved their content in "Write the finals".
 
 ## Output
 

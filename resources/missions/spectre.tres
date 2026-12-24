@@ -1,0 +1,29 @@
+[gd_resource type="Resource" script_class="MissionDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/missions/mission_definition.gd" id="1_m"]
+
+[resource]
+script = ExtResource("1_m")
+id = &"spectre"
+display_name = "SPECTRE  /  IR"
+objective = 3
+target = 2.0
+difficulty = 1
+time_limit = 150.0
+night = true
+track_carrier = true
+action_range = 430.0
+focus_seconds = 3.0
+watch_radius = 640.0
+detection_seconds = 6.5
+aim_degrees = 16.0
+signals = 8
+pickets = 1
+sentinels = 2
+chapter = 6
+title = "Spectre"
+subject = "Le navire fantôme"
+orders = "Le convoi navigue tous feux éteints. Activez l’IR et suivez la signature claire du porte-avions au zoom pendant 3 secondes. Rapportez une preuve thermique."
+report = "La signature thermique confirme la présence du convoi. Un relais de secours a repris la diffusion."
+radio_intro = PackedStringArray("Ils naviguent tous feux éteints. L’infrarouge les trahira.", "De nuit, les projecteurs se voient de loin. Profitez-en.")
+radio_done = "Signature confirmée. Le navire fantôme existe. Rentrez."

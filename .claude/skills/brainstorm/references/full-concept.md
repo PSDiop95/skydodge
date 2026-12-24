@@ -156,8 +156,7 @@ one-line visual rule, 2-3 supporting principles with design tests, and the colou
 The Core Identity table's Estimated Scope matches the full-vision timeline in Scope Tiers: write
 "Large (X–Y months, solo)" or "Large (X–Y months, team of N)", not "Large".
 
-Ask, as its own question: "Game concept is ready. May I write it to `design/gdd/game-concept.md`?"
-`Yes — write it` / `Not yet — revise a section first`. Write only on an explicit yes to this
+Ask, as its own question: "Is this the game you want to make?" `Yes — write it` / `Not yet — revise a section first`. Write only on an explicit yes to this
 question. A revision: ask which section (`Elevator Pitch` / `Core Fantasy & Unique Hook` /
 `Pillars` / `Core Loop` / `MVP Definition` / `Scope Tiers` / `Risks` / `Something else — I'll
 describe`), show it before and after, then ask "Ready to write the updated concept document?"
@@ -166,7 +165,7 @@ describe`), show it before and after, then ask "Ready to write the updated conce
 - `guided`: ask once, apply the revision and write.
 - `autonomous`: do not ask; write and log the decision.
 
-Write the file, creating folders as needed. Never write `design/game-brief.md` at this tier.
+Write `design/gdd/game-concept.md`, creating folders as needed. Never write `design/game-brief.md` at this tier.
 
 ## Phase 8: Next steps
 

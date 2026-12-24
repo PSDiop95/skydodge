@@ -689,3 +689,6 @@ Le MVP est validé si :
 - Chaque phase doit être validée avant la suivante.
 
 **FIN DU GDD SKY DODGE V1.2**
+## Annexe V2 : espionnage
+
+Huit chapitres (photo, frappe, écoute, filature), trois médailles chacun (objectif, fantôme, signaux ou trace). Zones radar visibles avec plafond sûr, bouées, projecteurs. Contrat du jour hors ligne avec série plafonnée à 7 jours. Quatre avions ouverts par médailles et crédits, cinq améliorations, six livrées par niveau. Points de style avec combo jusqu'à ×5. Valeurs dans `resources/`.

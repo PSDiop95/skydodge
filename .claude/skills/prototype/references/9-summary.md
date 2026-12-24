@@ -36,9 +36,7 @@ two questions (plain text, one at a time):
 1. "What specifically worked in this prototype that we should preserve in the next version?"
 2. "What is the single most important thing to change?"
 
-Ask: "May I write this to `[folder]/PIVOT-NOTE.md`?"
-
-If yes, write the file with: original hypothesis, what to keep, what to change, and
+Write `[folder]/PIVOT-NOTE.md` with: original hypothesis, what to keep, what to change, and
 the revised hypothesis for the next prototype. The next `/prototype` run picks it
 up at the start of Phase 1.
 
@@ -58,7 +56,7 @@ Before moving on, run this check to confirm the verdict is sound and not tempora
 If 2+ boxes apply → KILL verdict is sound. If 0–1 apply → consider one more focused PIVOT before killing.
 
 **Document the kill in `prototypes/GRAVEYARD.md`** (create if it doesn't exist).
-Ask: "May I append this concept to `prototypes/GRAVEYARD.md`?" If yes, add one entry:
+Add one entry:
 
 ```
 ## [Concept Name] — YYYY-MM-DD

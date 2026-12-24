@@ -1,10 +1,13 @@
-[gd_resource type="Resource" script_class="AircraftCatalog" load_steps=4 format=3]
+[gd_resource type="Resource" script_class="AircraftCatalog" load_steps=7 format=3]
 
-[ext_resource type="Script" path="res://scripts/progression/aircraft_catalog.gd" id="1_cat"]
-[ext_resource type="Resource" path="res://resources/aircraft/f16_definition.tres" id="2_f16"]
-[ext_resource type="Script" path="res://scripts/progression/aircraft_definition.gd" id="3_def"]
+[ext_resource type="Script" path="res://scripts/progression/aircraft_catalog.gd" id="cat"]
+[ext_resource type="Script" path="res://scripts/progression/aircraft_definition.gd" id="def"]
+[ext_resource type="Resource" path="res://resources/aircraft/f16_definition.tres" id="f16"]
+[ext_resource type="Resource" path="res://resources/aircraft/rafale_definition.tres" id="rafale"]
+[ext_resource type="Resource" path="res://resources/aircraft/raptor_definition.tres" id="raptor"]
+[ext_resource type="Resource" path="res://resources/aircraft/blackbird_definition.tres" id="blackbird"]
 
 [resource]
-script = ExtResource("1_cat")
-aircraft = Array[ExtResource("3_def")]([ExtResource("2_f16")])
+script = ExtResource("cat")
+aircraft = Array[ExtResource("def")]([ExtResource("f16"), ExtResource("rafale"), ExtResource("raptor"), ExtResource("blackbird")])
 default_aircraft_id = &"f16"

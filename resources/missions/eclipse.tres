@@ -1,0 +1,24 @@
+[gd_resource type="Resource" script_class="MissionDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/missions/mission_definition.gd" id="1_m"]
+
+[resource]
+script = ExtResource("1_m")
+id = &"eclipse"
+display_name = "ÉCLIPSE  /  FRAPPE"
+objective = 4
+target = 2.0
+difficulty = 1
+time_limit = 140.0
+action_range = 270.0
+focus_seconds = 1.25
+signals = 7
+pickets = 2
+sentinels = 1
+chapter = 3
+title = "Éclipse"
+subject = "Silence radio"
+orders = "Les transmissions identifient un relais côtier. Cadrez la station à moins de 270 m et frappez. La riposte est certaine. Gardez des leurres pour le retour."
+report = "Le relais s’est tu. Une transmission résiduelle signale pourtant un mouvement de nuit."
+radio_intro = PackedStringArray("Un drone sentinelle balaie la côte. Évitez son faisceau.", "Après la frappe, tout le ciel saura que vous êtes là.")
+radio_done = "Relais détruit ! Missiles en approche, dégagez !"

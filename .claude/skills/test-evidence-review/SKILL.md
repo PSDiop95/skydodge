@@ -330,11 +330,8 @@ in scope was waived, and the report names each waived story either way.
 
 Present the report in conversation.
 
-Ask: "May I write this test evidence review to
-`production/qa/evidence-review-[date].md`?"
-
-This is optional — the report is useful standalone. Write only if the user
-wants a persistent record.
+Write it to `production/qa/evidence-review-[date].md` when the user asked for a saved
+report. Otherwise the report in the conversation is enough: offer the file in one line.
 
 After the report:
 
@@ -357,4 +354,4 @@ Verdict: **COMPLETE** — evidence review finished. Use CONCERNS if BLOCKING ite
   tests that are functioning and comprehensive enough to give confidence
 - **BLOCKING vs. ADVISORY distinction is important** — only flag BLOCKING when
   the gap leaves a story criterion genuinely unverified
-- **Ask before writing** — the report file is optional; always confirm before writing
+- **The report file is optional** — write it when the user wants a saved copy

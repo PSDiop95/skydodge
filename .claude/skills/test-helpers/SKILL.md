@@ -440,7 +440,7 @@ System helpers ([mode]):
 - [helper root]/[system]_factory.[ext]  ← from [system] GDD
 ```
 
-Ask: "May I write these helper files to `[helper root]`?"
+Write these helper files to `[helper root]`.
 
 **Never overwrite existing files.** If a file already exists, report:
 "Skipping `[path]` — already exists. Remove the file manually if you want it
@@ -464,7 +464,7 @@ After writing: Verdict: **COMPLETE** — helper files created.
   the code exists
 - **Helpers should reflect the GDD** — bounds and constants in helpers should
   trace to GDD Formulas sections, not invented values
-- **Ask before writing** — always confirm before creating files in `tests/`
+- **Write, then report** — name every helper file created in the reply
 
 ## Next Steps
 

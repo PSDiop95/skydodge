@@ -1,11 +1,19 @@
-[gd_resource type="Resource" script_class="MissionCatalog" load_steps=6 format=3]
+[gd_resource type="Resource" script_class="MissionCatalog" load_steps=14 format=3]
 
 [ext_resource type="Script" path="res://scripts/missions/mission_catalog.gd" id="1_cat"]
 [ext_resource type="Script" path="res://scripts/missions/mission_definition.gd" id="2_def"]
-[ext_resource type="Resource" path="res://resources/missions/survive_90s.tres" id="3_a"]
-[ext_resource type="Resource" path="res://resources/missions/avoid_6_missiles.tres" id="4_b"]
-[ext_resource type="Resource" path="res://resources/missions/fly_5km.tres" id="5_c"]
+[ext_resource type="Resource" path="res://resources/missions/survive_90s.tres" id="m_survive_90s"]
+[ext_resource type="Resource" path="res://resources/missions/avoid_6_missiles.tres" id="m_avoid_6_missiles"]
+[ext_resource type="Resource" path="res://resources/missions/fly_5km.tres" id="m_fly_5km"]
+[ext_resource type="Resource" path="res://resources/missions/prisme.tres" id="m_prisme"]
+[ext_resource type="Resource" path="res://resources/missions/sillage.tres" id="m_sillage"]
+[ext_resource type="Resource" path="res://resources/missions/eclipse.tres" id="m_eclipse"]
+[ext_resource type="Resource" path="res://resources/missions/murmure.tres" id="m_murmure"]
+[ext_resource type="Resource" path="res://resources/missions/ombre.tres" id="m_ombre"]
+[ext_resource type="Resource" path="res://resources/missions/spectre.tres" id="m_spectre"]
+[ext_resource type="Resource" path="res://resources/missions/minuit.tres" id="m_minuit"]
+[ext_resource type="Resource" path="res://resources/missions/zenith.tres" id="m_zenith"]
 
 [resource]
 script = ExtResource("1_cat")
-missions = Array[ExtResource("2_def")]([ExtResource("3_a"), ExtResource("4_b"), ExtResource("5_c")])
+missions = Array[ExtResource("2_def")]([ExtResource("m_survive_90s"), ExtResource("m_avoid_6_missiles"), ExtResource("m_fly_5km"), ExtResource("m_prisme"), ExtResource("m_sillage"), ExtResource("m_eclipse"), ExtResource("m_murmure"), ExtResource("m_ombre"), ExtResource("m_spectre"), ExtResource("m_minuit"), ExtResource("m_zenith")])

@@ -1,0 +1,30 @@
+[gd_resource type="Resource" script_class="MissionDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/missions/mission_definition.gd" id="1_m"]
+
+[resource]
+script = ExtResource("1_m")
+id = &"zenith"
+display_name = "ZÉNITH  /  ORAGE"
+objective = 4
+target = 2.0
+difficulty = 1
+time_limit = 165.0
+night = true
+storm = true
+track_carrier = true
+action_range = 300.0
+focus_seconds = 1.8
+watch_radius = 640.0
+detection_seconds = 5.5
+aim_degrees = 18.0
+signals = 9
+pickets = 2
+sentinels = 3
+chapter = 8
+title = "Zénith"
+subject = "L’œil du réseau"
+orders = "Le navire de commandement s’abrite dans l’orage. Activez l’IR, traversez les sentinelles et frappez la passerelle à moins de 300 m. Puis survivez au retour."
+report = "Le réseau est coupé et le navire de commandement est hors de combat. L’opération Méridien est terminée. Une seule question demeure : qui payait le courrier ?"
+radio_intro = PackedStringArray("Tout mène ici, Ombre. Le navire de commandement.", "L’orage couvre votre approche. Il couvre aussi la leur.")
+radio_done = "Impact confirmé ! Méridien est mort. Rentrez, Ombre. Rentrez vivant."

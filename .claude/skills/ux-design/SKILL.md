@@ -161,10 +161,10 @@ This skill follows the collaborative design principle at every step:
 1. **Question -> Options -> Decision -> Draft -> Approval** for every section
 2. **AskUserQuestion** at every decision point (Explain -> Capture pattern):
    - Phase 2: "Ready to start, or need more context?"
-   - Phase 3: "May I create the skeleton?"
+   - Phase 3: no question; the skeleton follows the Phase 2 yes
    - Phase 4 (each section): design questions, approach options, draft approval
    - Phase 5: "Run cross-reference check? What's next?"
-3. **"May I write to [filepath]?"** before the skeleton and before each section write
+3. **One approval per section**: the yes to the draft is also the yes to write it
 4. **Incremental writing**: Each section is written to file immediately after approval
 5. **Session state updates**: After every section write
 

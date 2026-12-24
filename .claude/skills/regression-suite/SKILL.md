@@ -286,15 +286,15 @@ Tests that are flaky or disabled (do not run in CI):
 
 ## 7. Write Output
 
-In `update` or `audit` mode, ask: "May I write/update `tests/regression-suite.md` with the current
-regression suite manifest?"
+In `update` or `audit` mode, write the current regression suite manifest to
+`tests/regression-suite.md`, without a separate permission question.
 
 For `update` mode: append new entries; never remove existing entries
 (use `Edit` with targeted insertions).
 For `audit` mode: rewrite the full manifest with updated coverage data.
 For `report` mode: do not write anything.
 
-After writing (if approved):
+After writing:
 
 - For each HIGH priority gap: "Consider creating the missing regression test
   before the next sprint. Run `/test-helpers` to scaffold the test file."
@@ -314,7 +314,6 @@ Verdict, first match wins:
 - **NOT ASSESSED** — coverage came back `Coverage: NOT ASSESSED — [reason]` (no GDDs or
   no test files); name the reason. Never report COMPLETE over a coverage figure
   that was not computed.
-- **BLOCKED** — `update` or `audit` mode and the user declined the write.
 - **COMPLETE** — `update` / `audit`: regression suite updated; `report`: coverage
   report shown (report mode writes nothing).
 
@@ -334,4 +333,4 @@ describe what collaborative mode requires, not universal behavior.
 - **Quarantine is not deletion** — tests with intermittent failures should be
   quarantined (noted in manifest) but not removed; they should be fixed by
   `/test-flakiness`
-- **Ask before writing** — always confirm before creating or updating the manifest
+- **Write, then report** — say what changed in the manifest; removing an entry still needs the user's yes

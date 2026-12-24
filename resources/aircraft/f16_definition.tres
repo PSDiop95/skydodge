@@ -1,12 +1,17 @@
-[gd_resource type="Resource" script_class="AircraftDefinition" load_steps=5 format=3]
+[gd_resource type="Resource" script_class="AircraftDefinition" load_steps=10 format=3]
 
-[ext_resource type="Script" path="res://scripts/progression/aircraft_definition.gd" id="1_def"]
-[ext_resource type="Resource" path="res://resources/aircraft/f16_flight_profile.tres" id="2_flight"]
-[ext_resource type="Resource" path="res://resources/upgrades/engine.tres" id="3_engine"]
-[ext_resource type="Script" path="res://scripts/progression/upgrade_definition.gd" id="4_updef"]
+[ext_resource type="Script" path="res://scripts/progression/aircraft_definition.gd" id="def"]
+[ext_resource type="Script" path="res://scripts/progression/upgrade_definition.gd" id="updef"]
+[ext_resource type="PackedScene" path="res://assets/recon/falcon.glb" id="model"]
+[ext_resource type="Resource" path="res://resources/aircraft/f16_flight_profile.tres" id="flight"]
+[ext_resource type="Resource" path="res://resources/upgrades/engine.tres" id="u_engine"]
+[ext_resource type="Resource" path="res://resources/upgrades/coating.tres" id="u_coating"]
+[ext_resource type="Resource" path="res://resources/upgrades/optics.tres" id="u_optics"]
+[ext_resource type="Resource" path="res://resources/upgrades/dispenser.tres" id="u_dispenser"]
+[ext_resource type="Resource" path="res://resources/upgrades/armor.tres" id="u_armor"]
 
 [resource]
-script = ExtResource("1_def")
+script = ExtResource("def")
 id = &"f16"
 display_name = "F-16 FIGHTING FALCON"
 origin = 0
@@ -20,5 +25,13 @@ base_flares = 55
 base_boost = 55
 unlocked_by_default = true
 unlock_cost_credits = 0
-flight_profile = ExtResource("2_flight")
-upgrades = Array[ExtResource("4_updef")]([ExtResource("3_engine")])
+flight_profile = ExtResource("flight")
+upgrades = Array[ExtResource("updef")]([ExtResource("u_engine"), ExtResource("u_coating"), ExtResource("u_optics"), ExtResource("u_dispenser"), ExtResource("u_armor")])
+unlock_medals = 0
+specialty = "Polyvalent, sans point faible."
+model = ExtResource("model")
+exposure_factor = 1.0
+focus_factor = 1.0
+engines = PackedVector3Array(0, 0, 1.6)
+engine_radius = 0.14
+wing_tip = Vector3(1.5, 0, 0.5)

@@ -12,6 +12,7 @@ var _elapsed: float = 0.0
 var _total: float = 0.0
 var _frames: int = 0
 var _worst_frame: float = 0.0
+var _last_fps := -1
 var _pipelines: int = 0
 
 
@@ -31,7 +32,10 @@ func _process(delta: float) -> void:
 			Performance.get_monitor(Performance.TIME_PROCESS) * 1000.0,
 			Performance.get_monitor(Performance.TIME_PHYSICS_PROCESS) * 1000.0])
 	_pipelines = pipelines
-	text = "%d FPS" % Engine.get_frames_per_second()
+	var fps := Engine.get_frames_per_second()
+	if visible and fps != _last_fps:
+		_last_fps = fps
+		text = "%d FPS" % fps
 	if _elapsed >= log_interval:
 		print("PERF t=%.0f fps_avg=%.1f fps_min=%.1f frame_max_ms=%.1f draw_calls=%d" % [
 			_total, _frames / _elapsed, 1.0 / _worst_frame, _worst_frame * 1000.0,

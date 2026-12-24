@@ -128,9 +128,9 @@ say it found none]
 
 Present the onboarding document to the user.
 
-Ask: "May I write this to `production/onboarding/onboard-[role]-[date].md`?"
+Write this to `production/onboarding/onboard-[role]-[date].md`.
 
-If yes, write the file, creating the directory if needed.
+Create the directory if needed, and name the file in your reply.
 
 ---
 

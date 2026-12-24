@@ -9,7 +9,7 @@ signal released
 
 @export var action: StringName
 @export var label: String = ""
-@export var color: Color = Color(1, 1, 1, 0.3)
+@export var color: Color = Color(0.02, 0.09, 0.18, 0.66)
 @export var pressed_color: Color = Color(1, 0.75, 0.2, 0.75)
 @export var font_size: int = 34
 
@@ -121,15 +121,36 @@ func _draw() -> void:
 	if progress >= 0.0:
 		var ring: Color = progress_color if available else Color(0.8, 0.8, 0.8, 0.7)
 		draw_arc(c, r - 9.0, -PI * 0.5, -PI * 0.5 + TAU * clampf(progress, 0.0, 1.0), 48, ring, 10.0, true)
-	var font: Font = get_theme_default_font()
+	_draw_icon(c + Vector2(0, -r * 0.4), r * 0.27, Color(1, 1, 1, 0.45 + 0.55 * dim))
+	var font: Font = UiKit.font("strong")
 	var text_color := Color(1, 1, 1, 0.5 + 0.5 * dim)
 	if label != "":
 		var text_size: Vector2 = font.get_string_size(label, HORIZONTAL_ALIGNMENT_CENTER, -1, font_size)
-		var y: float = font_size * (0.1 if badge != "" else 0.35)
+		var y: float = (r * 0.28 if action != &"" else font_size * 0.35)
 		draw_string(font, c + Vector2(-text_size.x * 0.5, y), label,
 			HORIZONTAL_ALIGNMENT_CENTER, -1, font_size, text_color)
 	if badge != "":
 		var bs: int = int(font_size * 1.1)
 		var bsize: Vector2 = font.get_string_size(badge, HORIZONTAL_ALIGNMENT_CENTER, -1, bs)
-		draw_string(font, c + Vector2(-bsize.x * 0.5, font_size * 0.1 + bs), badge,
+		draw_string(font, c + Vector2(-bsize.x * 0.5, r * 0.34 + bs * 0.9), badge,
 			HORIZONTAL_ALIGNMENT_CENTER, -1, bs, text_color)
+
+
+## Pictogramme de l'action : reconnaissable sans lire.
+func _draw_icon(at: Vector2, s: float, tint: Color) -> void:
+	match action:
+		&"boost":
+			for i: int in 3:
+				var y := s * (0.75 - 0.62 * i)
+				draw_polyline(PackedVector2Array([at + Vector2(-s * 0.8, y), at + Vector2(0, y - s * 0.7), at + Vector2(s * 0.8, y)]),
+					Color(tint, tint.a * (0.4 + 0.3 * i)), s * 0.24, true)
+		&"flares":
+			for i: int in 8:
+				var ray := Vector2.from_angle(TAU * i / 8.0)
+				draw_line(at + ray * s * 0.42, at + ray * s * (1.0 if i % 2 == 0 else 0.72), Color(tint, tint.a), s * 0.17, true)
+			draw_circle(at, s * 0.26, tint)
+		&"dodge":
+			draw_arc(at, s * 0.78, -PI * 0.95, PI * 0.45, 24, tint, s * 0.2, true)
+			var tip := at + Vector2.from_angle(PI * 0.45) * s * 0.78
+			draw_colored_polygon(PackedVector2Array([tip + Vector2(-s * 0.55, 0), tip + Vector2(s * 0.2, -s * 0.45), tip + Vector2(s * 0.15, s * 0.45)]), tint)
+			draw_circle(at, s * 0.2, tint)

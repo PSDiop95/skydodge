@@ -401,3 +401,9 @@ Appareil SM-A235F : hangar, mission (HUD), résultats avec récompenses, persist
 - Limite : en headless, le MultiMesh ne restitue pas ses transformations ; les tests lisent les calculs (`TrailEffect.puff`, `WaterSpray.spot_transform`). L'avertissement Vulkan de l'écume (mesh de hauteur nulle) n'est détectable qu'en rendu réel : vérifié par un lancement fenêtré (18 avertissements avant, 0 après).
 
 - 2026-12-13 : essai manuel sur SM-A235F par l'utilisateur — crash décor/eau, fumées, leurres, vent et rubans d'aile **validés**. `wind_tests.gd` (21) couvre le ruban : pointe fine au saumon, élargissement, ondulation croissante, filets plus longs en boost.
+
+## Contrôles Méridien
+
+Depuis la racine après import Godot, exécuter `./tests/check_scripts.ps1` puis `./tests/capture_campaign.ps1`. Les scripts sont chargés après les autoloads. Les captures à 60 Hz sont enregistrées dans `build/visual/` avec un profil séparé. Les positions de vol et les trois premiers chapitres sont préparés pour ce contrôle visuel. Les durées affichées ne servent pas à l’équilibrage. La procédure vérifie aussi les erreurs GDScript dans les journaux.
+
+Après export, `./tests/install_latest.ps1` contrôle le dernier APK avec `tests/check_apk.py`, installe la mise à jour sur le téléphone branché et vérifie le package. Le filtre Android exclut les fichiers de travail de build. Un échec du contrôle bloque l’installation.

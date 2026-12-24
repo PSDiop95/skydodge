@@ -231,9 +231,8 @@ ADR: its content stays.
 
 ## Phase 8: The traceability index
 
-When `docs/architecture/requirements-traceability.md` exists, ask "May I add the
-changed requirements to the traceability index?" On yes, add a row per changed
-requirement:
+When `docs/architecture/requirements-traceability.md` exists, add a row per
+changed requirement:
 
 ```markdown
 ## Superseded Requirements
@@ -244,8 +243,8 @@ requirement:
 
 ## Phase 9: The change impact document
 
-Ask "May I write the change impact report to
-`docs/architecture/change-impact-[date]-[system-slug].md`?" It holds the change
+Write the change impact report to
+`docs/architecture/change-impact-[date]-[system-slug].md`. It holds the change
 summary, the impact analysis, the resolution chosen for each ADR, and the ADRs that
 need writing or updating.
 
@@ -259,5 +258,4 @@ From the resolutions:
 - Many ADRs affected: "Run `/architecture-review` once they are updated, to check
   the traceability matrix still holds together."
 
-End with `Verdict: COMPLETE — change impact report saved` after the Phase 9 write,
-or `Verdict: BLOCKED — user declined the write` when declined.
+End with `Verdict: COMPLETE — change impact report saved` after the Phase 9 write.

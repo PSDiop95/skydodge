@@ -21,17 +21,32 @@ signal hangar_requested
 ## Résultat et reçu actuellement affichés.
 var shown: Dictionary = {}
 var shown_receipt: Dictionary = {}
+var _medal_row: MedalRow
+var _goal_label: Label
 
 
 func _ready() -> void:
 	visible = false
 	replay_button.pressed.connect(_on_replay_pressed)
 	hangar_button.pressed.connect(_on_hangar_pressed)
+	($Panel as PanelContainer).add_theme_stylebox_override("panel", UiKit.panel())
+	UiKit.dress(replay_button, "primary", 44)
+	UiKit.dress(hangar_button, "secondary", 44)
+	for l: Label in [_title, _score_value]:
+		l.add_theme_font_override("font", UiKit.font("title"))
+	for l: Label in [_mission_label, _reward_label, _progress_label, _time_value, _distance_value, _level_value]:
+		l.add_theme_font_override("font", UiKit.font("strong"))
+	_medal_row = MedalRow.new()
+	_mission_label.add_sibling(_medal_row)
+	_goal_label = UiKit.label("", 28, UiKit.GOLD, "strong")
+	_goal_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_progress_label.add_sibling(_goal_label)
 
 
 ## `mission` : définition de la mission jouée (null en Survie). `receipt` : reçu de
 ## ProgressionService.apply_run_result (vide si aucune progression n'est branchée).
-func show_result(result: Dictionary, receipt: Dictionary = {}, mission: MissionDefinition = null) -> void:
+## `goal` : prochain but à atteindre, affiché pour donner envie de repartir.
+func show_result(result: Dictionary, receipt: Dictionary = {}, mission: MissionDefinition = null, goal: String = "") -> void:
 	shown = result
 	shown_receipt = receipt
 	_score_value.text = SurvivalHud.format_score(result["score"])
@@ -40,6 +55,10 @@ func show_result(result: Dictionary, receipt: Dictionary = {}, mission: MissionD
 	_level_value.text = "%d / %d" % [result["level"], result["max_level"]]
 	_show_outcome(result, mission)
 	_show_rewards(receipt)
+	_medal_row.visible = mission != null and mission.is_operation()
+	if _medal_row.visible:
+		_medal_row.present(mission, int(result.get("medals", 0)), int(receipt.get("new_medals", 0)))
+	_goal_label.text = "PROCHAIN OBJECTIF     %s" % goal if goal != "" else ""
 	visible = true
 	_fade_in()
 	replay_button.disabled = false
@@ -62,6 +81,9 @@ func _show_outcome(result: Dictionary, mission: MissionDefinition) -> void:
 	_mission_label.visible = mission != null
 	if mission != null:
 		_mission_label.text = mission.display_name
+		if mission.is_operation():
+			var stage := int(result.get("operation_stage", 0))
+			_mission_label.text += ["  /  Cible manquée", "  /  Extraction ratée", "  /  Extraction réussie"][stage]
 	match status:
 		"completed":
 			_title.text = "MISSION RÉUSSIE"
@@ -85,10 +107,14 @@ func _show_rewards(receipt: Dictionary) -> void:
 	var lines: PackedStringArray = PackedStringArray()
 	if receipt.get("mission_first_completion", false):
 		lines.append("PRIME DE MISSION +%d" % receipt["mission_credits"])
+	if int(receipt.get("new_medals", 0)) > 0:
+		lines.append("MÉDAILLES +%d" % ProgressionService.medal_bits(receipt["new_medals"]))
+	if int(receipt.get("daily_credits", 0)) > 0:
+		lines.append("CONTRAT +%d   SÉRIE %d J" % [receipt["daily_credits"], receipt["daily_streak"]])
 	if receipt.get("new_best", false):
 		lines.append("NOUVEAU RECORD")
 	if receipt.get("level_up", false):
-		lines.append("NIVEAU PILOTE %d" % receipt["pilot_level"])
+		lines.append("NIVEAU %d  %s" % [receipt["pilot_level"], Livery.rank(receipt["pilot_level"])])
 	_progress_label.text = "   ·   ".join(lines)
 
 
@@ -118,3 +144,41 @@ func _on_hangar_pressed() -> void:
 	replay_button.disabled = true
 	hangar_button.disabled = true
 	hangar_requested.emit()
+
+var dossier: VBoxContainer
+
+
+func show_intel(op: IslandOperation) -> void:
+	if dossier:
+		dossier.queue_free()
+	dossier = VBoxContainer.new()
+	add_child(dossier)
+	dossier.anchor_top = 0.5
+	dossier.anchor_bottom = 0.5
+	dossier.offset_left = 36
+	dossier.offset_right = 405
+	dossier.offset_top = -165
+	dossier.offset_bottom = 165
+	var caption := Label.new()
+	caption.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	caption.add_theme_font_size_override("font_size", 25)
+	caption.text = "APPROCHE DISCRÈTE" if op.approach_clear else "APPROCHE INCOMPLÈTE"
+	if op.watch.detected:
+		caption.text = "INTERCEPTION"
+	dossier.add_child(caption)
+	if op.photo and op.film.image:
+		var preview := TextureRect.new()
+		preview.texture = ImageTexture.create_from_image(op.film.image)
+		preview.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		preview.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		preview.custom_minimum_size = Vector2(369, 208)
+		dossier.add_child(preview)
+		var note := Label.new()
+		note.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		note.add_theme_font_size_override("font_size", 23)
+		note.text = "%s   ×%d" % [String(op.session.mission.id).to_upper(), op.film.magnification]
+		if op.film.saved:
+			note.text += "   /   ARCHIVÉ"
+		dossier.add_child(note)
+	elif op.intel:
+		caption.text += "\nDOSSIER PRISME   −35 %"

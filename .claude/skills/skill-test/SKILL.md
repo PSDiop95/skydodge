@@ -128,13 +128,16 @@ satisfy this check.
 > being trusted.
 
 ### Check 4 — Collaborative Protocol Language
-The skill must contain ask-before-write language. Look for:
-- `"May I write"` (canonical form)
-- `"before writing"` or `"approval"` near file-write instructions
-- `"ask"` + `"write"` in close proximity (within same section)
+The skill must say how it handles its writes. Either form passes:
+- it names the file it writes and reports it in the reply (its own report, record or
+  approved draft), without a separate permission question
+- it asks first (`"ask"`, `"May I"` or `"approval"` near the instruction)
+
+These need the second form: code or config changes, deletions, moves, status or stage
+changes, and edits to a validated design document.
 
 **WARN** if absent (some read-only skills legitimately skip this).
-**FAIL** if `allowed-tools` includes `Write` or `Edit` but no ask-before-write language is found.
+**FAIL** if `allowed-tools` includes `Write` or `Edit` but neither form is found, or if one of the changes listed above is made without asking.
 
 ### Check 5 — Next-Step Handoff
 The skill must end with a recommended next action or follow-up path. Look for:
@@ -208,7 +211,7 @@ For a single skill:
 Check 1 — Frontmatter Fields:    PASS
 Check 2 — Multiple Phases:       PASS (7 phases found)
 Check 3 — Verdict Keywords:      PASS (PASS, FAIL, CONCERNS)
-Check 4 — Collaborative Protocol: PASS ("May I write" found)
+Check 4 — Collaborative Protocol: PASS (names its output file)
 Check 5 — Next-Step Handoff:     WARN (no follow-up section found)
 Check 6 — Fork Context Complexity: PASS (8 phases, context: fork set)
 Check 7 — Argument Hint:         PASS
@@ -346,7 +349,7 @@ Code loads into the agent at launch:
 skill's frontmatter and body (`SKILL.md` and its `references/` files) the same
 way; a literal value is an exact
 comparison. `/skill-test static` runs only its 7 fixed checks, so a spec's own
-static lines — a verdict keyword, a phase, "May I write" before a named file —
+static lines — a verdict keyword, a phase, a named output file —
 are evaluated here or nowhere.
 
 The rest of this step applies to skills and agents alike.
@@ -386,10 +389,10 @@ assertion — PASS, PARTIAL, FAIL or NOT ASSESSED. Specs put rules there that no
 case repeats ("covered by the protocol compliance assertions above"), so a
 list that is not evaluated is a set of rules nobody checks. These four checks are
 the floor, added when the list does not already cover them:
-- Check whether the skill requires "May I write" before file writes
-- Check whether the skill presents findings before requesting approval
+- Check whether the skill names every file it writes, and asks before the changes listed in Check 4
+- Check whether the skill presents findings before any question about them
 - Check whether the skill ends with a recommended next step
-- Check whether the skill avoids auto-creating files without approval
+- Check whether the skill avoids creating files outside its declared output
 
 ### Step 4 — Build Report
 
@@ -416,7 +419,7 @@ Case 2: [Edge Case — name]
   Case Verdict: PASS
 
 Protocol Compliance:
-  [PASS] Uses "May I write" before file writes
+  [PASS] Names every file it writes
   [PASS] Presents findings before asking approval
   [PARTIAL] No explicit next-step handoff at end
 
@@ -433,13 +436,10 @@ For an agent, the header is `=== Agent Spec Test: [name] ===`, `Spec:` is its
 path under `studio-tests/agents/`, and a `Static Assertions:`
 block comes before Case 1.
 
-### Step 5 — Offer to Write Results
+### Step 5 — Write Results
 
-"May I write these results to `studio-tests/results/skill-test-spec-[name]-[date].md`
-and update `studio-tests/catalog.yaml`?"
-
-If yes:
-- Write results file to `studio-tests/results/`
+Without a separate permission question:
+- Write the results to `studio-tests/results/skill-test-spec-[name]-[date].md`
 - Update the skill's or agent's entry in `studio-tests/catalog.yaml`:
   - `last_spec: [date]`
   - `last_spec_result: PASS|PARTIAL|FAIL|NOT ASSESSED` — the Overall Verdict
@@ -517,10 +517,10 @@ not be evaluated (a rubric section missing, a file unreadable); else **PASS**
 when every metric passes — the same ranking as static and spec mode. It is
 `last_category_result` in the catalog.
 
-### Step 6 — Offer to Update Catalog
+### Step 6 — Update Catalog
 
-"May I update `studio-tests/catalog.yaml` to record this category check
-(`last_category`, `last_category_result`) for [name]?"
+Record this category check (`last_category`, `last_category_result`) for [name] in
+`studio-tests/catalog.yaml`.
 
 ---
 

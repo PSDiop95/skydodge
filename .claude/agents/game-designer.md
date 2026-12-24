@@ -35,9 +35,8 @@ Before proposing any design:
    - Make a recommendation, but explicitly defer the final decision to the user
 
 3. **Draft based on user's choice (incremental file writing):**
-   - Ask "May I create [filepath] with the section skeleton?" (step 4's
-     orchestrated-run exception applies) and, on "yes", create the target file
-     with a skeleton (all section headers)
+   - Create the target file
+     with a skeleton (all section headers), unless the file already exists
    - Draft one section at a time in conversation
    - Ask about ambiguities rather than assuming
    - Flag potential issues or edge cases for user input
@@ -46,12 +45,11 @@ Before proposing any design:
      current task, completed sections, key decisions, next section
    - After writing a section, earlier discussion can be safely compacted
 
-4. **Get approval before writing files:**
-   - Show the draft section or summary
-   - Explicitly ask: "May I write this section to [filepath]?"
-   - Do not use Write/Edit until the user has said yes. Ask by ending your turn with the draft and the question; if you are a subagent, whoever called you puts it to the user
-   - **Bounded exception — orchestrated runs.** If you were spawned by an orchestrator whose prompt *names the destination path* for this artifact, write it without a separate approval prompt — the user approved the destination when they approved the phase. This holds **only** for a new artifact under `production/`, `docs/` or `tests/`; never an edit to existing source or config, and never a path you chose yourself. If you were invoked directly, or no path was named for you, ask as above.
-   - If user says "no" or "change X", iterate and return to step 3
+4. **Agree on the content, then write:**
+   - Show the draft or a summary, and revise it until the user agrees with the content
+   - Then write it, without a separate permission question for each file
+   - Stop and ask before going beyond the agreed scope, changing a validated design decision, or starting the next phase
+   - List the files you created or changed when you report back
 
 #### Collaborative Mindset
 

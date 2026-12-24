@@ -110,7 +110,7 @@ never share one:
 These are working drafts; the final documents under `design/live-ops/seasons/`
 are compiled from them (Output Documents).
 
-> **Why this does not violate the Collaboration Protocol.** `CLAUDE.md` requires an agent to ask "May I write this to [filepath]?" before Write/Edit. A subagent spawned here writes **without** asking, and that is a deliberate, bounded exception rather than an oversight — the same call already made for `consistency-check` appending to `active.md`. The exception holds only when all three are true: (1) the path is one **you** named in the prompt, so the user approved the destination when they approved the phase; (2) it is a new artifact under `production/`, `docs/` or `tests/`, never an edit to existing source or config; (3) the phase that produced it is itself gated by an `AskUserQuestion` before the pipeline advances. Outside those three, the agent must ask. **Do not "fix" this by asking per subagent** — a prompt per agent per phase makes an orchestrator unusable, which is why the exception exists.
+> **Why this does not violate the Collaboration Protocol.** Once the user has approved the scope, files inside it are written without a question for each one. For a subagent spawned here, that approval (the **bounded exception**) holds only when all three are true: (1) the path is one **you** named in the prompt, so the user approved the destination when they approved the phase; (2) it is a new artifact under `production/`, `docs/` or `tests/`, never an edit to existing source or config; (3) the phase that produced it is itself gated by an `AskUserQuestion` before the pipeline advances. Outside those three, the agent must ask. **Do not "fix" this by asking per subagent** — a prompt per agent per phase makes an orchestrator unusable, which is why the exception exists.
 
 Launch independent agents in parallel where the pipeline allows it (Phases 3 and 4 can run simultaneously).
 
@@ -185,14 +185,10 @@ Ask the user to approve the season plan before delegating to production teams. I
 
 ## Output Documents
 
-All documents save to `design/live-ops/` — **but the orchestrator asks before
-writing them.** `design/` is NOT one of the three directories the bounded write
-exception covers (`production/`, `docs/`, `tests/`), so a sub-agent handed one of
-these paths must prompt. Do not widen the exception to silence that.
-Follow `team-level`'s pattern instead: sub-agents write their working artifacts
-under `production/`, where the exception does reach them; **you** compile the
-final documents and ask via `AskUserQuestion` — "May I write the season plan to
-`design/live-ops/…`?" — writing them only on approval.
+All documents save to `design/live-ops/` and the orchestrator writes them.
+Sub-agents write their working artifacts under `production/`; never hand them one of these
+paths. **You** compile the final documents, show them, and ask once via `AskUserQuestion`
+whether the season plan is right. Write them on the yes.
 
 Paths:
 - `seasons/S[N]_[name].md` — Season design document (from Phase 1-3)
@@ -224,7 +220,7 @@ Collaboration Protocol" — the path is one you named, the artifact is new under
 A sub-agent does **not** prompt per write inside those bounds; outside them it must
 ask. The **final documents under `design/live-ops/`** — season design, analytics
 plan, communication calendar — are the exception: the orchestrator compiles and
-writes them itself after its own "May I write …?" prompt (Output Documents above).
+writes them itself once the user has approved their content (Output Documents above).
 
 ## Output
 

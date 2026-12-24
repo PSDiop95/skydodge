@@ -33,7 +33,7 @@ See `.claude/docs/director-gates.md` for the full check pattern. Individual gate
 Every `AskUserQuestion` call follows `.claude/docs/automation-modes.md`
 (collaborative asks always · guided major-only · autonomous logs and proceeds;
 `automation_always_ask` categories always prompt). In collaborative mode the
-system list, dependency, priority and write approvals are separate questions:
+system list, dependency and priority approvals are separate questions:
 each waits for its answer before the next step runs.
 
 **`docs.density`** — it controls per-section *depth*, where `workflow`
@@ -297,7 +297,7 @@ systems index with all data from Phases 2-4:
 - Fill the high-risk systems
 - Fill progress tracker (all systems "Not Started" initially, unless GDDs already exist)
 
-### Step 5b: Approval
+### Step 5b: Summary and write
 
 Present a summary of the document:
 - Total systems count by category
@@ -305,15 +305,9 @@ Present a summary of the document:
 - First 3 systems in the design order
 - Any high-risk items
 
-**At `automation: collaborative`** — ask: "May I write the systems index to
-`design/gdd/systems-index.md`?" Wait for approval. Write the file only after
-"yes."
-
-**At `automation: guided`** — a **new** index gets the same "May I write …?"
-question, because `.claude/docs/automation-modes.md` has `guided` ask "May I
-write?" for new files. When the index already exists, present the summary above,
-name the destination (`design/gdd/systems-index.md`), and write the update without
-waiting for an explicit "yes". Say what you wrote afterwards.
+The user has already approved the systems, their dependencies and their priorities, so in
+every automation mode write the systems index to `design/gdd/systems-index.md` without a
+separate permission question. Say what you wrote afterwards.
 
 **Review mode check** — apply before spawning CD-SYSTEMS:
 - `solo` → skip. Note: "CD-SYSTEMS skipped — Solo mode." Proceed to Step 5c.
@@ -343,7 +337,6 @@ After writing, create `production/session-state/active.md` if it does not exist,
 - Next: Design individual system GDDs
 
 **Verdict: COMPLETE** — systems index written to `design/gdd/systems-index.md`.
-If the user declined: **Verdict: BLOCKED** — user did not approve the write.
 
 ---
 
@@ -424,9 +417,8 @@ This skill follows the collaborative design principle at every phase:
    - Phase 2: "Missing systems? Combine or split?"
    - Phase 3: "Dependency ordering correct?"
    - Phase 4: "Priority assignments match your vision?"
-   - Phase 5: "May I write the systems index?"
    - Phase 6: "Start designing, pick different, or stop?" then hand off to `/design-system`
-3. **"May I write to [filepath]?"** before every file write
+3. **No separate write question**: approved content is written, then reported
 4. **Incremental writing**: Update the systems index after each system is designed
 5. **Handoff**: Individual GDD authoring is owned by `/design-system`, which handles
    incremental section writing, cross-referencing, design review, and index updates

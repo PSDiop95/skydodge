@@ -38,6 +38,15 @@ static func xp_for_level(profile: EconomyProfile, level: int) -> int:
 	return profile.pilot_xp_base * level * (level - 1) / 2
 
 
+## Part du niveau courant déjà parcourue (0..1).
+static func level_progress(profile: EconomyProfile, xp: int) -> float:
+	var level: int = pilot_level(profile, xp)
+	if level >= profile.pilot_max_level:
+		return 1.0
+	var floor_xp: int = xp_for_level(profile, level)
+	return float(xp - floor_xp) / float(xp_for_level(profile, level + 1) - floor_xp)
+
+
 static func pilot_level(profile: EconomyProfile, xp: int) -> int:
 	var level: int = 1
 	while level < profile.pilot_max_level and xp >= xp_for_level(profile, level + 1):

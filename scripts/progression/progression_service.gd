@@ -6,7 +6,7 @@ extends RefCounted
 ## appelé après chaque transaction importante.
 
 enum UpgradeResult { OK, UNKNOWN, LOCKED, MAX_LEVEL, INSUFFICIENT }
-enum UnlockResult { OK, UNKNOWN, ALREADY_UNLOCKED, NOT_PURCHASABLE, INSUFFICIENT }
+enum UnlockResult { OK, UNKNOWN, ALREADY_UNLOCKED, NOT_PURCHASABLE, INSUFFICIENT, NEED_MEDALS }
 
 signal changed
 
@@ -68,6 +68,8 @@ func unlock_aircraft(aircraft_id: StringName) -> UnlockResult:
 		return UnlockResult.ALREADY_UNLOCKED
 	if def.unlock_cost_credits <= 0:
 		return UnlockResult.NOT_PURCHASABLE
+	if medal_count() < def.unlock_medals:
+		return UnlockResult.NEED_MEDALS
 	if not inventory.spend(def.unlock_cost_credits):
 		return UnlockResult.INSUFFICIENT
 	data.unlocked_aircraft.append(String(aircraft_id))
@@ -137,6 +139,88 @@ func is_mission_completed(mission_id: StringName) -> bool:
 	return data.completed_missions.has(String(mission_id))
 
 
+func medals(mission_id: StringName) -> int:
+	return int(data.medals.get(String(mission_id), 0))
+
+
+## Total des médailles de campagne. Une ancienne réussite sans médaille compte pour une.
+func medal_count() -> int:
+	var total: int = 0
+	for m: MissionDefinition in mission_catalog.campaign():
+		total += medal_bits(medals(m.id) | (1 if is_mission_completed(m.id) else 0))
+	return total
+
+
+static func medal_bits(mask: int) -> int:
+	return (mask & 1) + ((mask >> 1) & 1) + ((mask >> 2) & 1)
+
+
+func pilot_level() -> int:
+	return RewardCalculator.pilot_level(economy, data.pilot_xp)
+
+
+# --- Contrat du jour ------------------------------------------------------------
+
+func is_daily_done(day: String) -> bool:
+	return data.daily_day == day
+
+
+## Série qui serait atteinte en réussissant le contrat de `day`.
+func next_streak(day: String) -> int:
+	return data.daily_streak + 1 if data.daily_day == DailyContract.previous_day(day) else 1
+
+
+func daily_reward(day: String) -> Dictionary:
+	var bonus: int = mini(next_streak(day) - 1, economy.daily_streak_cap - 1) * economy.daily_streak_credits
+	return {"credits": economy.daily_credits + bonus,
+		"materials": {String(economy.material_id): economy.daily_materials}}
+
+
+# --- Livrées --------------------------------------------------------------------
+
+func livery(aircraft_id: StringName) -> StringName:
+	var id := StringName(data.liveries.get(String(aircraft_id), Livery.DEFAULT))
+	return id if Livery.is_unlocked(id, pilot_level()) else Livery.DEFAULT
+
+
+func select_livery(aircraft_id: StringName, livery_id: StringName) -> bool:
+	if not is_unlocked(aircraft_id) or not Livery.is_unlocked(livery_id, pilot_level()):
+		return false
+	data.liveries[String(aircraft_id)] = String(livery_id)
+	_commit()
+	return true
+
+
+func setting(key: String, fallback: Variant) -> Variant:
+	var value: Variant = data.settings.get(key, fallback)
+	return value if typeof(value) == typeof(fallback) else fallback
+
+
+func set_setting(key: String, value: Variant) -> void:
+	data.settings[key] = value
+	_commit()
+
+
+## Prochain but concret à montrer au joueur, "" si tout est acquis.
+func next_goal(day: String) -> String:
+	for def: AircraftDefinition in aircraft_catalog.aircraft:
+		if is_unlocked(def.id) or def.unlock_cost_credits <= 0:
+			continue
+		var missing: int = def.unlock_medals - medal_count()
+		if missing > 0:
+			return "%s : encore %d médaille%s" % [def.display_name, missing, "s" if missing > 1 else ""]
+		var short: int = def.unlock_cost_credits - inventory.credits()
+		if short > 0:
+			return "%s : encore %d crédits" % [def.display_name, short]
+		return "%s disponible au hangar" % def.display_name
+	if not is_daily_done(day):
+		return "Contrat du jour disponible"
+	for m: MissionDefinition in mission_catalog.campaign():
+		if medal_bits(medals(m.id)) < 3:
+			return "%s : %d médaille%s sur 3" % [m.title, medal_bits(medals(m.id)), "s" if medal_bits(medals(m.id)) > 1 else ""]
+	return ""
+
+
 # --- Fin de partie ------------------------------------------------------------
 
 ## Crédite une partie terminée (résultat figé de SurvivalSession). N'est appliquée
@@ -168,6 +252,22 @@ func apply_run_result(result: Dictionary) -> Dictionary:
 			total_materials[key] = int(total_materials.get(key, 0)) + reward["materials"][key]
 		data.completed_missions.append(String(mission.id))
 		first_completion = true
+	var new_medals: int = 0
+	if mission != null and mission.chapter > 0 and mission_status == "completed":
+		new_medals = int(result.get("medals", 0)) & 7 & ~medals(mission.id)
+		data.medals[mission_id] = medals(mission.id) | new_medals
+		total_credits += medal_bits(new_medals) * economy.medal_credits
+	var daily_credits: int = 0
+	var day: String = str(result.get("daily_day", ""))
+	if day != "" and mission_status == "completed" and not is_daily_done(day):
+		var daily: Dictionary = daily_reward(day)
+		daily_credits = daily["credits"]
+		total_credits += daily_credits
+		for key: String in daily["materials"]:
+			total_materials[key] = int(total_materials.get(key, 0)) + daily["materials"][key]
+		data.daily_streak = next_streak(day)
+		data.daily_best_streak = maxi(data.daily_best_streak, data.daily_streak)
+		data.daily_day = day
 	inventory.add(total_credits, total_materials)
 
 	var level_before: int = RewardCalculator.pilot_level(economy, data.pilot_xp)
@@ -188,7 +288,8 @@ func apply_run_result(result: Dictionary) -> Dictionary:
 		"mission_status": mission_status, "mission_credits": mission_credits,
 		"mission_first_completion": first_completion,
 		"xp": xp, "pilot_level": level_after, "level_up": level_after > level_before,
-		"new_best": new_best,
+		"new_best": new_best, "new_medals": new_medals,
+		"daily_credits": daily_credits, "daily_streak": data.daily_streak,
 	}
 
 

@@ -1,0 +1,143 @@
+<!doctype html><html lang="fr"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>SKY DODGE • Rapport produit</title>
+<style>
+body{margin:0;color:#122940;background:#eef3f5;font:17px/1.58 "Segoe UI",sans-serif}main{max-width:940px;margin:auto;background:white;padding:clamp(18px,5vw,64px)}
+header{background:#0a2238;color:#5ff1cd;padding:22px 6%;letter-spacing:3px;font:700 13px monospace;border-bottom:4px solid #e5a234}
+h1{font-size:clamp(30px,5vw,52px);line-height:1.12;letter-spacing:-1px}h2{margin-top:2em;border-top:2px solid #088975;padding-top:14px;font-size:1.55em}h3,a{color:#006858}
+table{border-collapse:collapse;width:100%;font-size:.91em}th,td{vertical-align:top;text-align:left;padding:12px;border-bottom:1px solid #d4e3e7}th{background:#14364a;color:white}tr:nth-child(even){background:#eff7f7}li{margin-bottom:9px}
+@media(max-width:640px){table{display:block;overflow:auto}td{min-width:145px}}
+@media print{body{font-size:10pt;background:white}main{padding:0}tr,h2,h3,p{break-inside:avoid}h2,h3{break-after:avoid}th{color:black}header{color:#006858}}
+</style><header>SKY DODGE &nbsp; / &nbsp; STRATÉGIE PRODUIT</header><main><h1 id="sky-dodge-du-prototype-au-lancement-commercial">SKY DODGE — Du prototype au lancement commercial</h1>
+<p><strong>Rapport de décision • 23 décembre 2026 • Android 0.1.0 debug</strong></p>
+<h2 id="decision-proposee">1. Décision proposée</h2>
+<p>Financer d’abord une version pilote centrée sur la reconnaissance aérienne. Le moment à vendre est celui où le joueur retrouve dans son dossier le cliché qu’il a risqué son avion pour rapporter. Une vidéo de dix secondes doit montrer l’approche au ras de l’eau, la silhouette thermique du navire, la capture puis le retour sous alerte missile.</p>
+<p>Je propose de mesurer le Top 5 dans le classement gratuit des jeux d’action en France, sur chaque boutique séparément, pendant sept jours consécutifs, si la catégorie retenue est bien disponible et pertinente. Consigner le rang quotidien à heure fixe. Suivre séparément le classement général et le chiffre d’affaires. Ce périmètre et ce pays restent à valider. Aucun résultat actuel ne permet de prévoir un rang, un volume de téléchargements nécessaire ou un bénéfice.</p>
+<h2 id="ce-qui-existe-aujourdhui">2. Ce qui existe aujourd’hui</h2>
+<table>
+<thead>
+<tr>
+<th>Domaine</th>
+<th>Travail réalisé</th>
+<th>Limite actuelle</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Vol</td>
+<td>Pilotage tactile, boost, esquive, leurres, alertes, résistance, survie et récompenses</td>
+<td>Un seul appareil jouable au catalogue. Refaire le test de virage continu avant de promettre une difficulté équilibrée</td>
+</tr>
+<tr>
+<td>Océan</td>
+<td>Trois dispositions reproductibles, île, plateformes, convoi, porte-avions, vagues et effets de vitesse</td>
+<td>La variété visuelle repose sur le même théâtre d’opérations</td>
+</tr>
+<tr>
+<td>Campagne Méridien</td>
+<td>Prisme, Sillage, Éclipse, Spectre et Minuit. Briefings, rapports, furtivité, photos avec zoom, frappes et extraction</td>
+<td>Cinq chapitres. Les essais automatisés prolongés concernent surtout Spectre et Minuit</td>
+</tr>
+<tr>
+<td>Photo</td>
+<td>Caméra dédiée sans HUD, IR, compression en arrière-plan, galerie locale</td>
+<td>Un chemin PNG par mission. Rejouer peut remplacer le cliché précédent</td>
+</tr>
+<tr>
+<td>Optimisation</td>
+<td>Chargement en arrière-plan, préparation des effets, tampon photo réutilisé, radar séparé du fond de carte</td>
+<td>Un Galaxy A23 mesuré. Aucun résultat iPhone ni build de distribution validé</td>
+</tr>
+<tr>
+<td>Commercial</td>
+<td>Progression et monnaie du jeu</td>
+<td>Aucune vente, rétention, attribution publicitaire ou rentabilité démontrée</td>
+</tr>
+</tbody>
+</table>
+<h2 id="ameliorations-par-ordre-de-priorite">3. Améliorations par ordre de priorité</h2>
+<h3 id="p0-rendre-la-premiere-mission-comprehensible-et-stable">P0 — Rendre la première mission compréhensible et stable</h3>
+<ol>
+<li>Tester Prisme avec dix nouveaux joueurs sans aide orale. Observer où ils perdent la cible, confondent altitude et distance ou oublient l’extraction. Viser huit réussites autonomes sur dix avant une cohorte plus large.</li>
+<li>Au viseur, afficher la seule cause qui empêche le cliché, par exemple « cible masquée », « rapprochez-vous » ou « stabilisez le cadre ». Au retour, montrer le cliché, le renseignement découvert et sa conséquence sur Sillage.</li>
+<li>Proposer un briefing accélérable, un rappel de l’objectif en vol, des sous-titres et une option de réduction des animations. Vérifier le contraste IR, le jeu en mode silencieux et les commandes pour gauchers.</li>
+<li>Mesurer du toucher Décoller à la première commande réellement prise en compte. Cibler un p95 sous 2 s à froid et sous 500 ms à chaud sur le matériel de référence. Répéter vingt fois, tester aussi les interruptions, la reprise, la saturation du stockage et une sauvegarde après mise à jour.</li>
+<li>Produire une version Android de distribution, retirer les entrées de débogage, préparer un export iOS et tester sur plusieurs GPU et au moins deux générations d’iPhone. Surveiller les crashs et blocages par modèle dans <a href="https://developer.android.com/topic/performance/vitals">Android vitals</a>.</li>
+</ol>
+<h3 id="p1-donner-envie-de-revenir">P1 — Donner envie de revenir</h3>
+<table>
+<thead>
+<tr>
+<th>Prototype</th>
+<th>Intérêt pour le joueur</th>
+<th>Critère de décision</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Double exposition</strong></td>
+<td>Comparer deux photos du même port à des heures différentes et repérer le navire disparu</td>
+<td>Les joueurs comprennent le changement sans marqueur permanent</td>
+</tr>
+<tr>
+<td><strong>Faux signal</strong></td>
+<td>Distinguer le vrai convoi d’un leurre en recoupant photo et IR</td>
+<td>Les échecs sont expliqués au débriefing et donnent envie de réessayer</td>
+</tr>
+<tr>
+<td><strong>Dernière fenêtre</strong></td>
+<td>Choisir entre rentrer avec une preuve suffisante et risquer un second passage pour une meilleure image</td>
+<td>Les deux choix sont utilisés par les testeurs</td>
+</tr>
+<tr>
+<td><strong>Album de renseignement</strong></td>
+<td>Conserver le meilleur cliché et le dernier, annoter la découverte, partager une carte sans données personnelles</td>
+<td>Mesurer la réouverture volontaire de la galerie et le coût de stockage</td>
+</tr>
+<tr>
+<td><strong>Contrat hebdomadaire</strong></td>
+<td>Même trajet pour tous, notes de discrétion, cadrage et extraction</td>
+<td>Comparer le retour à sept jours avec un groupe témoin</td>
+</tr>
+</tbody>
+</table>
+<p>Introduire ensuite un avion de reconnaissance stable au zoom et un intercepteur agile, chacun avec une contrepartie. Valider les trajectoires, la lisibilité et le coût GPU. Reporter les grands environnements supplémentaires, le multijoueur et les saisons payantes jusqu’à validation du plaisir de rejouer.</p>
+<h2 id="modele-economique-a-tester">4. Modèle économique à tester</h2>
+<p>Conserver la campagne initiale accessible. Tester d’abord un pack de livrées et d’insignes à 2,99 € puis une extension narrative complète à 4,99 €. Ces prix sont des hypothèses à localiser. Ne vendre ni précision de visée ni avantage de furtivité. Si les joueurs le demandent, tester une publicité volontaire après un débriefing contre une décoration. Garder un groupe sans publicité et arrêter si la rétention se dégrade.</p>
+<p><strong>Exemple de calcul, entièrement fictif.</strong> Sur 10 000 installations, 3 % d’acheteurs dépensant 8 € nets en moyenne produisent 2 400 €. Avec 0,06 € de publicité nette par installation, ajouter 600 €. Après 400 € de coûts variables hors acquisition, il reste 2 600 €, soit 0,26 € par installation avant acquisition et coûts fixes. Si chaque installation coûte 0,35 €, la perte atteint 900 € avant coûts fixes. À 0,18 €, il reste 800 € pour couvrir les coûts fixes. Avec 4 000 € de coûts fixes sur la même période, il faudrait 50 000 installations à marge identique pour atteindre l’équilibre.</p>
+<p>Calculer les revenus nets après commissions, remboursements et prélèvements applicables, sans double déduction. Séparer les installations payantes et organiques. Mesurer par pays, système et canal sur une même période. N’augmenter le budget que si les recettes nettes par joueur moins les coûts variables couvrent le coût d’acquisition avec une marge de sécurité, sur plusieurs cohortes. Un bon classement peut coexister avec des pertes.</p>
+<h2 id="plan-de-lancement-et-indicateurs">5. Plan de lancement et indicateurs</h2>
+<table>
+<thead>
+<tr>
+<th>Étape indicative</th>
+<th>Livraison</th>
+<th>Condition pour poursuivre</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Semaines 1–2</td>
+<td>Première mission, captures de performance, parcours instrumenté, tests utilisateurs</td>
+<td>8/10 débutants autonomes, aucun défaut bloquant de sauvegarde ou d’extraction</td>
+</tr>
+<tr>
+<td>Semaines 3–5</td>
+<td>Deux prototypes de missions, album, version iOS de test, essais sur appareils modestes</td>
+<td>Progression et achats de test restaurables si activés. Vérifier l’autonomie et la mémoire sur 30 minutes</td>
+</tr>
+<tr>
+<td>Semaines 6–8</td>
+<td>Lancement limité, deux variantes de page et une offre cosmétique</td>
+<td>Étudier les cohortes J1 et J7, les désinstallations, les avis et les achats remboursés</td>
+</tr>
+<tr>
+<td>Semaines 9–12 et au-delà</td>
+<td>Analyse J30, correction des abandons, acquisition plafonnée</td>
+<td>Élargir uniquement après validation de la marge et d’un rythme de production soutenable</td>
+</tr>
+</tbody>
+</table>
+<p>Propositions de seuils internes à réviser après le pilote, sans valeur de référence sectorielle ni garantie de classement. Viser 75 % de première mission terminée, 35 % de retour le lendemain, 15 % à J7 et 6 % à J30. Définir le retour comme une session le jour concerné parmi les nouveaux joueurs du jour zéro. Pour 1 000 joueurs et 15 % de retour observé, l’incertitude statistique approximative à 95 % est de ±2,2 points. Éviter de décider sur quelques achats.</p>
+<p>Instrumenter ouverture du briefing, décollage, premier verrouillage, photo, extraction, cause d’échec, reprise, ouverture de galerie et achat confirmé. Mesurer les durées et les abandons par étape. Ne pas transmettre les PNG dans l’analytique. Vérifier les déclarations de confidentialité, les droits des modèles, noms, sons et polices et les parcours d’achat avant publication.</p>
+<p>Tester un visuel de porte-avions en IR face à une poursuite de jour, avec la même promesse et le même budget. Comparer la conversion de la page puis la qualité des installations à J7. Utiliser les outils officiels <a href="https://developer.apple.com/app-store/product-page-optimization/">Apple Product Page Optimization</a> et <a href="https://play.google.com/console/about/store-listing-experiments/">Google Play Store Listing Experiments</a>. Préparer textes et vidéos en français et en anglais à partir du jeu réel.</p>
+<p><strong>Décisions du propriétaire.</strong> Valider le territoire et le classement visé, le budget maximal de perte du pilote et le choix entre cosmétiques seuls ou cosmétiques avec extension. Aucun achat publicitaire, paiement ou envoi aux boutiques n’a été effectué.</p>
+</main></html>

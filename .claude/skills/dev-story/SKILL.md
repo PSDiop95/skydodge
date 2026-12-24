@@ -111,11 +111,8 @@ Any stop above: no agent runs. Go to Phase 7 and write the BLOCKED checkpoint.
 
 ## Phase 3: Mark it In Progress
 
-Before any agent, ask once: "May I mark this story In Progress? This sets `Status`
-and `Last Updated` in [story path] and its entry in `production/sprint-status.yaml`,
-and at the end lists the files changed under its `## Files`." Leave the sprint file
-out of the question when it does not exist. Put what you will do next before the
-question: the question is the last thing in the reply. On yes:
+Before any agent, say in one line what you will do next, then mark the story In Progress.
+Running `/dev-story` on it is the go-ahead, so do not ask:
 
 - `bash .claude/scripts/md-section.sh set-field <story> Status "In Progress"`, then
   `set-field <story> "Last Updated" <YYYY-MM-DD> --after Status`. At `minimal` the
@@ -123,9 +120,6 @@ question: the question is the last thing in the reply. On yes:
 - `production/sprint-status.yaml`: this story's entry gets `status: in-progress` and
   the top-level `updated` today. No file: say `Sprint status not updated:
   production/sprint-status.yaml absent`.
-
-Declined: change neither, print `Story not marked In Progress — declined` in the
-summary, and go on.
 
 ## Phase 4: Who implements it
 
@@ -327,11 +321,10 @@ or UI story with no retained image, add: "A retained screenshot under
 Visual/Feel, the sign-off in `production/qa/evidence/[story-slug]-evidence.md`).
 
 **`## Files`.** Replace the section's body with the list of changed code and test
-files, one per line, as the Phase 3 ask said:
+files, one per line:
 `bash .claude/scripts/md-section.sh replace <story> "Files"` with the list on stdin.
 A story with no such section: add `## Files` and the list at its end, with a file
-edit, never a shell command (a shell write skips the project's write checks). Skip
-this when the Phase 3 ask was declined.
+edit, never a shell command (a shell write skips the project's write checks).
 
 **The checkpoint**, on every outcome. Pipe the block to
 `bash .claude/scripts/session-state.sh checkpoint`, which replaces the old one:

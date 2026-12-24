@@ -31,6 +31,7 @@ const SPLASH_COLOR := Color(0.9, 0.96, 1.0)
 
 var markers: ReferenceMarkers
 var spray: WaterSpray
+var vortices: WingVortices
 ## Nature du décor percuté lors du dernier crash ("" si aucun).
 var crashed_into: String = ""
 var _respawn_left: float = 0.0
@@ -38,7 +39,7 @@ var _boost_held: bool = false
 
 
 func _ready() -> void:
-	scenery.apply_variant(0)
+	scenery.apply_variant(_initial_variant())
 	_enter_playing()
 	camera.set_target(aircraft)
 	controls.pause_requested.connect(_toggle_pause)
@@ -66,6 +67,17 @@ func _ready() -> void:
 	spray.water_level = aircraft.zone.water_level
 	add_child(spray)
 	_setup_wind()
+	if get_node("/root/SceneTransit").is_covered():
+		# Le cache opaque couvre cette première image du ciel et du HUD.
+		var layers := camera.cull_mask
+		camera.cull_mask = 0
+		await RenderingServer.frame_post_draw
+		if not is_inside_tree():
+			return
+		camera.cull_mask = layers
+		await RenderingServer.frame_post_draw
+		if not is_inside_tree():
+			return
 	_warm_shaders.call_deferred()
 
 
@@ -77,7 +89,7 @@ func _setup_wind() -> void:
 	buffet.aircraft = aircraft
 	buffet.boost = boost
 	aircraft.add_child(buffet)
-	var vortices := WingVortices.new()
+	vortices = WingVortices.new()
 	vortices.name = &"WingVortices"
 	vortices.aircraft = aircraft
 	vortices.boost = boost
@@ -100,6 +112,10 @@ func _warm_shaders() -> void:
 	var scenes: Array[PackedScene] = [threats.air_to_air_scene, threats.surface_to_air_scene,
 		threats.kamikaze_scene]
 	ShaderWarmup.run(self, camera, scenes, explosions)
+
+
+func _initial_variant() -> int:
+	return 0
 
 
 func _enter_playing() -> void:
@@ -212,7 +228,7 @@ func _check_crash() -> void:
 func _play_destruction() -> void:
 	AudioCue.play(&"destroyed")
 	explosions.spawn(aircraft.global_position, 9.0, 1.1)
-	if aircraft.touching_water:
+	if aircraft.touching_water or aircraft.position.y <= aircraft.zone.min_altitude():
 		# Gerbe blanche : l'avion s'abîme en mer.
 		explosions.spawn(aircraft.global_position, SPLASH_SIZE, 1.4, SPLASH_COLOR)
 	aircraft.set_process(false)

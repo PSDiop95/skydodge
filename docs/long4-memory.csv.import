@@ -1,0 +1,19 @@
+[remap]
+
+importer="csv_translation"
+type="Translation"
+uid="uid://ddx0lcd5swncg"
+
+[deps]
+
+files=["res://docs/long4-memory.lap.translation", "res://docs/long4-memory.phase.translation", "res://docs/long4-memory.pss.translation", "res://docs/long4-memory.rss.translation"]
+
+source_file="res://docs/long4-memory.csv"
+dest_files=["res://docs/long4-memory.lap.translation", "res://docs/long4-memory.phase.translation", "res://docs/long4-memory.pss.translation", "res://docs/long4-memory.rss.translation"]
+
+[params]
+
+compress=1
+delimiter=0
+unescape_keys=false
+unescape_translations=true

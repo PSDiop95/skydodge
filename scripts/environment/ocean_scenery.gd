@@ -1,7 +1,7 @@
 class_name OceanScenery
 extends Node3D
 ## Instancie les décors du kit Blender (`ocean_kit.glb`) selon `OceanLayout`.
-## Décors sans collision, un seul GLB chargé, matériaux partagés par le kit.
+## Décors avec volumes simplifiés, un seul GLB chargé, matériaux partagés par le kit.
 
 ## Sillage : blanc translucide, non éclairé (peu coûteux, ne masque pas la mer).
 static var _wake_material: StandardMaterial3D
@@ -17,6 +17,9 @@ const CONE_BASE_SHARE: float = 0.85
 
 const KIT_PATH: String = "res://assets/environments/ocean/ocean_kit.glb"
 
+var escort_meshes: Array[MeshInstance3D] = []
+var carrier: MeshInstance3D
+var main_island: MeshInstance3D
 var variant: int = 0
 var _kit: Node
 var _spawned: int = 0
@@ -43,6 +46,9 @@ func apply_variant(v: int) -> void:
 	_ships.clear()
 	_colliders.clear()
 	_clouds.clear()
+	escort_meshes.clear()
+	carrier = null
+	main_island = null
 	_spawned = 0
 	if _kit == null:
 		var packed: PackedScene = load(KIT_PATH) as PackedScene
@@ -56,6 +62,11 @@ func apply_variant(v: int) -> void:
 
 func _place(e: Dictionary) -> void:
 	var node: MeshInstance3D = _add_piece(String(e["name"]), e)
+	if e["name"] == "ship_carrier":
+		carrier = node
+		carrier.add_child(preload("res://assets/recon/flight_deck.glb").instantiate())
+	if e["kind"] == "main_island":
+		main_island = node
 	if node != null and String(e["kind"]) == "cloud":
 		_clouds.append(node)
 	if node != null and SOLID_KINDS.has(String(e["kind"])):
@@ -64,6 +75,8 @@ func _place(e: Dictionary) -> void:
 	if String(e["foam"]) != "":
 		_add_piece(String(e["foam"]), e)
 	if String(e["kind"]) == "ship" and node != null:
+		if node != carrier:
+			escort_meshes.append(node)
 		var wake: MeshInstance3D = _add_piece(String(e["wake"]), e)
 		var range_s: Vector2 = OceanLayout.ship_range(e)
 		_ships.append({"node": node, "wake": wake, "base": e["position"], "dir": e["dir"], "yaw": e["yaw"],
@@ -81,6 +94,13 @@ func _process(delta: float) -> void:
 		if float(ship["s"]) > float(ship["max"]):
 			ship["s"] = float(ship["min"])
 		_move_ship(ship)
+
+
+func reset_carrier() -> void:
+	for ship: Dictionary in _ships:
+		if ship["node"] == carrier:
+			ship["s"] = 0.0
+			_move_ship(ship)
 
 
 func _move_ship(ship: Dictionary) -> void:
@@ -113,6 +133,16 @@ func _add_piece(piece: String, e: Dictionary) -> MeshInstance3D:
 	return inst
 
 
+## Couleur des nuages pour l'ambiance de cette partie (matériau propre au niveau).
+func tint_clouds(color: Color) -> void:
+	var mat := _cloud().duplicate() as StandardMaterial3D
+	mat.albedo_color = color
+	mat.emission = color
+	mat.emission_energy_multiplier = 0.35
+	for c: Node3D in _clouds:
+		(c as MeshInstance3D).material_override = mat
+
+
 func cloud_count() -> int:
 	return _clouds.size()
 
@@ -128,6 +158,20 @@ func drift_clouds(delta: float, wind: Vector3) -> void:
 		c.position = p
 
 
+func register_station(station: Node3D) -> void:
+	_colliders.append({"node": station, "aabb": AABB(Vector3(-13, 12, -13), Vector3(26, 50, 26)), "cone": false, "kind": "radar"})
+	_colliders.append({"node": station, "aabb": AABB(Vector3(-24, 0, -24), Vector3(48, 12, 48)), "cone": false, "kind": "deck"})
+
+
+func register_buoy(node: Node3D) -> void:
+	_colliders.append({"node": node, "aabb": AABB(Vector3(-4, -3, -4), Vector3(8, 31, 8)), "cone": false, "kind": "buoy"})
+
+
+func register_annex(node: Node3D) -> void:
+	for side in [-1, 1]:
+		_colliders.append({"node": node, "aabb": AABB(Vector3(side * 18 - 4, 11, -9), Vector3(8, 9, 18)), "cone": false, "kind": "annex"})
+
+
 func solid_count() -> int:
 	return _colliders.size()
 
@@ -137,6 +181,8 @@ func solid_count() -> int:
 func hit_test(at: Vector3, radius: float) -> String:
 	for c: Dictionary in _colliders:
 		var node: Node3D = c["node"]
+		if c["kind"] == "radar" and not node.visible:
+			continue
 		var xf: Transform3D = node.global_transform
 		var local: Vector3 = xf.affine_inverse() * at
 		var r: float = radius / xf.basis.get_scale().x

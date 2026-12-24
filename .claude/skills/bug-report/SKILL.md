@@ -178,13 +178,9 @@ highest number and add 1, zero-padded to four digits (`BUG-0001` when there are
 none). Several reports in one run (analyze mode) take consecutive IDs from
 there, one each — never the same ID twice.
 
-Ask: "May I write this to `production/qa/bugs/BUG-[NNNN].md`?" For several
-reports, ask once and name every file: "May I write these to
-`production/qa/bugs/BUG-[NNNN].md`, `production/qa/bugs/BUG-[NNNN+1].md`, …?"
+Write it to `production/qa/bugs/BUG-[NNNN].md`. Several reports take one file each: `BUG-[NNNN].md`, `BUG-[NNNN+1].md`, …
 
-If yes, write the file, creating the directory if needed. Verdict: **COMPLETE** — bug report filed.
-
-If no, stop here. Verdict: **BLOCKED** — user declined write.
+Create the directory if needed, and name the file in your reply. Verdict: **COMPLETE** — bug report filed.
 
 ---
 

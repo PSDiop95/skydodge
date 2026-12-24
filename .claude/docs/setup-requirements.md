@@ -128,8 +128,8 @@ these routes go around it:
 - **The Desktop app**, which remembers the mode you last picked for a folder and
   uses that instead.
 
-In any mode that accepts edits without asking, the framework's "May I write?" is
-an instruction to the model, not a stop.
+In any mode that accepts edits without asking, the framework's approval rules
+(`.claude/docs/automation-modes.md`) are instructions to the model, not a stop.
 
 To start terminal sessions in a different mode, set `permissions.defaultMode` in
 `.claude/settings.local.json`, which takes precedence. Terminal sessions accept

@@ -5,7 +5,7 @@ extends Resource
 
 @export var id: StringName = &"engine"
 @export var display_name: String = "MOTEUR"
-## Statistique /100 affichée et modifiée (voir AircraftDefinition.STAT_IDS).
+## Statistique modifiée : voir AircraftDefinition.STAT_IDS, plus "stealth" et "optics".
 @export var stat_id: StringName = &"speed"
 @export var material_id: StringName = &"turbine"
 @export_range(1, 20, 1) var max_level: int = 10
@@ -15,8 +15,10 @@ extends Resource
 @export var material_costs: PackedInt32Array = PackedInt32Array()
 ## Points de statistique /100 gagnés par niveau (affichage).
 @export_range(0.0, 20.0, 0.1) var stat_points_per_level: float = 2.0
-## Effet de jeu par niveau : fraction de la vitesse de croisière (0,03 = +3 %).
+## Effet de jeu par niveau, en fraction de la valeur de base (0,03 = 3 %).
 @export_range(0.0, 0.5, 0.005) var effect_per_level: float = 0.03
+## Effet affiché à l'atelier, par exemple "Vitesse +%d %%".
+@export var effect_text: String = "Vitesse +%d %%"
 
 
 func is_valid() -> bool:

@@ -14,14 +14,9 @@ Once all sections are approved, write the complete document to
 `docs/architecture/architecture.md`.
 
 In an update (Phase 0e `[A]`, or a focus-area argument), write only the chosen
-sections instead, replacing each in place with `Edit`, and raise `Version`; the
-ask below then names those sections and the version change.
+sections instead, replacing each in place with `Edit`, and raise `Version`; name those sections and the version change in the reply.
 
-Display a one-paragraph summary of what the document will contain (layers, modules, data flows, ADR gaps). Then use `AskUserQuestion`:
-- "All sections approved. May I write the master architecture document?"
-  - [A] Yes — write to `docs/architecture/architecture.md` now
-  - [B] Show me the full draft inline first, then ask again
-  - [C] Not yet — I have more changes to discuss
+Display a one-paragraph summary of what the document will contain (layers, modules, data flows, ADR gaps). The user has approved every section, so write the master architecture document to `docs/architecture/architecture.md` now, without a separate permission question.
 
 The document structure:
 
@@ -101,9 +96,6 @@ Update the Document Status section:
 - LP-FEASIBILITY: [date] — FEASIBLE / CONCERNS (accepted) / REVISED after CONCERNS / REVISED after INFEASIBLE / NOT ASSESSED — [missing input] / skipped — [mode] mode
 ```
 
-Show the proposed Document Status block inline, then use `AskUserQuestion`:
-- "May I update the Document Status section with the sign-off results?"
-  - [A] Yes — apply to `docs/architecture/architecture.md`
-  - [B] Not yet — I want to revisit the concerns first
+Apply it to `docs/architecture/architecture.md` and show the updated block in the reply.
 
 ---

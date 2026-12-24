@@ -37,6 +37,10 @@ var mission: MissionDefinition
 var mission_tracker: MissionTracker
 ## Identifiant unique de la partie courante.
 var run_id: String = ""
+## Médailles gagnées, fournies par l'opération en cours (Callable -> int). Facultatif.
+var medal_provider: Callable
+## Jour du contrat joué ("" hors contrat du jour).
+var daily_day: String = ""
 ## Missiles (air-air et sol-air) évités pendant la partie.
 var missiles_avoided: int = 0
 ## Résultat figé de la dernière partie (vide tant qu'aucune n'est terminée).
@@ -91,11 +95,11 @@ func start_run() -> void:
 		mission_tracker.completed.connect(_on_mission_completed)
 		mission_tracker.failed.connect(_on_mission_failed)
 	_ending_left = 0.0
-	_last_position = aircraft.global_position
 	director.reset()
 	director.start()
 	phase = Phase.RUNNING
 	run_started.emit()
+	_last_position = aircraft.global_position
 
 
 func is_running() -> bool:
@@ -169,9 +173,13 @@ func _begin_ending(outcome: String, delay: float) -> void:
 		"missiles_avoided": missiles_avoided,
 		"mission_id": String(mission.id) if mission != null else "",
 		"mission_status": mission_status,
+		"operation_stage": mission_tracker.stage if mission_tracker else 0,
+		"medals": int(medal_provider.call()) if medal_provider.is_valid() and mission_status == "completed" else 0,
+		"daily_day": daily_day,
 	}
 	result.make_read_only()
 	_ending_left = delay
+	health.sealed = true
 	run_ending.emit(result)
 
 

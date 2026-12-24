@@ -26,6 +26,15 @@ var pilot_xp: int = 0
 ## Dernière partie récompensée (anti double récompense, y compris après un crash).
 var last_rewarded_run_id: String = ""
 var settings: Dictionary = {}
+## V2, champs facultatifs : une ancienne sauvegarde sans eux reste lisible telle quelle.
+## id de mission -> masque MissionDefinition.Medal.
+var medals: Dictionary = {}
+## Dernier contrat du jour réussi ("AAAA-MM-JJ") et série de jours consécutifs.
+var daily_day: String = ""
+var daily_streak: int = 0
+var daily_best_streak: int = 0
+## id d'avion -> id de livrée.
+var liveries: Dictionary = {}
 
 
 static func create_default(default_aircraft: String) -> PlayerData:
@@ -52,6 +61,11 @@ func to_dict() -> Dictionary:
 		"pilot_xp": pilot_xp,
 		"last_rewarded_run_id": last_rewarded_run_id,
 		"settings": settings.duplicate(true),
+		"medals": medals.duplicate(),
+		"daily_day": daily_day,
+		"daily_streak": daily_streak,
+		"daily_best_streak": daily_best_streak,
+		"liveries": liveries.duplicate(),
 	}
 
 
@@ -79,6 +93,18 @@ static func from_dict(raw: Dictionary, default_aircraft: String) -> PlayerData:
 	d.last_rewarded_run_id = run_id if run_id is String else ""
 	var s: Variant = raw.get("settings")
 	d.settings = (s as Dictionary).duplicate(true) if s is Dictionary else {}
+	d.medals = _clean_counts(raw.get("medals"))
+	for id: String in d.medals:
+		d.medals[id] = d.medals[id] & 7
+	var day: Variant = raw.get("daily_day")
+	d.daily_day = day if day is String else ""
+	d.daily_streak = _non_negative_int(raw.get("daily_streak"))
+	d.daily_best_streak = maxi(_non_negative_int(raw.get("daily_best_streak")), d.daily_streak)
+	var paints: Variant = raw.get("liveries")
+	if paints is Dictionary:
+		for id: Variant in paints:
+			if id is String and paints[id] is String:
+				d.liveries[id] = paints[id]
 	return d
 
 

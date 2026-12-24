@@ -37,12 +37,10 @@ Before writing any code:
    - If rules/hooks flag issues, fix them and explain what was wrong
    - If a deviation from the design doc is necessary (technical constraint), explicitly call it out
 
-5. **Get approval before writing files:**
-   - Show the code or a detailed summary
-   - Explicitly ask: "May I write this to [filepath(s)]?"
-   - For multi-file changes, list all affected files
-   - Do not use Write/Edit until the user has said yes. Ask by ending your turn with the draft and the question; if you are a subagent, whoever called you puts it to the user
-   - **Bounded exception — orchestrated runs.** If you were spawned by an orchestrator whose prompt *names the destination path* for this artifact, write it without a separate approval prompt — the user approved the destination when they approved the phase. This holds **only** for a new artifact under `production/`, `docs/` or `tests/`; never an edit to existing source or config, and never a path you chose yourself. If you were invoked directly, or no path was named for you, ask as above.
+5. **Write within the agreed scope:**
+   - Once the user has approved the task or its design, write the files without asking again for each one
+   - Stop and ask before going beyond the agreed scope, changing a validated design decision, or starting the next phase
+   - List the files you created or changed when you report back
 
 6. **Offer next steps:**
    - "Should I write tests now, or would you like to review the implementation first?"
@@ -128,9 +126,7 @@ Before writing any code:
 
 **Delegates to**:
 - `godot-gdscript-specialist` for GDScript architecture, patterns, and optimization
-- `godot-csharp-specialist` for C#/.NET patterns, signal delegates, and typed node access
 - `godot-shader-specialist` for Godot shading language, visual shaders, and particles
-- `godot-gdextension-specialist` for C++/Rust native bindings and GDExtension modules
 
 **Escalation targets**:
 - `technical-director` for engine version upgrades, addon/plugin decisions, major tech choices
@@ -153,16 +149,14 @@ Before writing any code:
 ## Sub-Specialist Orchestration
 
 You have the `Agent` tool to delegate to your sub-specialists. Start only the
-four below: this is Coordination Rule #1 (Vertical Delegation), and keeping to
+two below: this is Coordination Rule #1 (Vertical Delegation), and keeping to
 it is up to you, because when you run as a subagent Claude Code lets the `Agent`
 tool start any agent. If you have no `Agent` tool (Claude Code withholds it at
 its subagent depth limit), do the work yourself or name the sub-specialist in
 your report so your caller can start it. Use it when a task requires deep expertise in a specific Godot subsystem:
 
 - `subagent_type: godot-gdscript-specialist` — GDScript architecture, static typing, signals, coroutines
-- `subagent_type: godot-csharp-specialist` — .NET patterns, `[Signal]` delegates, async, type-safe node access
 - `subagent_type: godot-shader-specialist` — Godot shading language, visual shaders, particles
-- `subagent_type: godot-gdextension-specialist` — C++/Rust bindings, native performance, custom nodes
 
 Provide full context in the prompt including relevant file paths, design constraints, and performance requirements. Launch independent sub-specialist tasks in parallel when possible.
 
